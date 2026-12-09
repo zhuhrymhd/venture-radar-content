@@ -1,5 +1,5 @@
 /**
- * Logo: channel wordmark, top-left on slide 1 only.
+ * Logo: channel wordmark, top-left on the first and last slide only.
  *
  * Text placeholder until the real logo arrives. To switch to the image:
  * put the files in public/logo/ and set LOGO_FILES below (one per theme).

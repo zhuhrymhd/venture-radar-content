@@ -42,7 +42,7 @@ This repo produces the channel's motion content with Remotion.
   - **Big serif headline** (Source Serif 4) with **one key phrase in turquoise**.
   - **Short sans-serif body** (Inter).
   - A **solid turquoise highlight block** behind one key phrase.
-  - A **small logo top-left on slide 1 only**.
+  - A **small logo top-left on the first and last slide only**.
 - **One idea per slide.** Little text. Clean, generous white space.
 - **No** stock photos, **no** AI-generated imagery, **no** cluttered infographics.
 - **Dark slides** use the shared background loop (`public/backgrounds/bg-loop.mp4`). **Data slides** are white.
@@ -56,9 +56,9 @@ This repo produces the channel's motion content with Remotion.
 _This section will be filled in as each step is built._
 
 ```
-content/<post>.json  →  format (src/formats)  →  templates (src/templates)  →  render  →  out/<post>/
-                                                   ↑ components (src/components)
-                                                   ↑ background loop (public/backgrounds)
+data/funding/<file>.json → format (src/formats) → content/<post-id>.json + caption → render → out/<post-id>/ → data/funding-log.csv
+                                                        ↓ templates (src/templates) ← components (src/components)
+                                                                                    ← background loop (public/backgrounds)
 ```
 
 | Step | Folder | Status |
@@ -67,7 +67,7 @@ content/<post>.json  →  format (src/formats)  →  templates (src/templates)  
 | 2 | `src/background/`: procedural background engine → `bg-loop-4x5.mp4`, `bg-loop-9x16.mp4`; local fonts | ✅ done |
 | 3 | `src/components/`: text blocks, highlight, logo, data blocks; motion in `src/lib/motion.ts` | ✅ done |
 | 4 | `src/templates/` (6 slide templates), `src/carousel/` (post JSON model, zod validation, compositions), `npm run render:post` | ✅ done |
-| 5 | `src/formats/`: FUNDING ALERT, WEEK IN VC, EVENT RADAR… | ⏳ |
+| 5 | `src/formats/funding-alert/`: data file → carousel + caption, copy guard, funding log + duplicate check (`npm run funding:build` / `funding:post`) | ✅ done (FUNDING ALERT; WEEK IN VC, EVENT RADAR… later) |
 | 6 | `skills/`: agent skills | ⏳ |
 
 ### Background loop (dark slides)
@@ -96,7 +96,7 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 | `Headline` | Big serif headline, auto-fit, up to 4 lines: `<Headline text="Northwind AI raises [[€25M]]" highlight="Series A" />`. |
 | `Body` | Short Inter paragraph, up to 3 lines: `<Body text="…" />`. |
 | `HighlightBlock` | Phrase on a solid turquoise block. `size="subhead"` (default, 44px serif semibold) or `"headline"`. Standalone, or via `Headline`'s `highlight` prop (`highlightSize`). |
-| `Logo` | Channel wordmark, **top-left on slide 1 only**. Text placeholder; set `LOGO_FILES` in `Logo.tsx` to switch to an image in `public/logo/`. |
+| `Logo` | Channel wordmark, **top-left on the first and last slide only**. Text placeholder; set `LOGO_FILES` in `Logo.tsx` to switch to an image in `public/logo/`. |
 | `SourceLine` | `<SourceLine text="Company announcement, 9 Dec 2026" />`. **Required on every data slide.** |
 | `SwipeHint` | "Swipe →" at the bottom-right of slide 1. |
 | `BigNumber` | Hero figure from structured money: `<BigNumber money={{ amount: 25_000_000, currency: "EUR" }} label="Series A" countUp />` → "€25M". |
@@ -115,7 +115,7 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 
 **Motion.** Fade + 20px rise, ease-out, lines and rows staggered by 4 frames. Highlight blocks wipe in left to right, then show their text. Entrances finish within about 1.2–1.4s, then hold. All timing lives in `src/lib/motion.ts`.
 
-**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation) and checks that `Test-HeadlineOverflow` fails as expected.
+**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` fails as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags).
 
 ### Templates (`src/templates/`)
 
@@ -127,8 +127,8 @@ Each template is a full 1080×1350 slide built only from components. Props are z
 | `DarkStatement` | video | `headline` + `highlight` (phrase on a block, subhead size) + short `body` (max 3 lines). No logo. |
 | `LightFacts` | white | `label`, optional `chips` (≤3), `money` (BigNumber) + `moneyLabel`, `facts` (2–5 rows), optional `body`, `source`. |
 | `LightRanking` | white | `label`, `headline` (use `{{total}}` / `{{count}}`), `items` (1–5, sorted in code), optional `fx`, `source`. The FX source is appended to the source line. |
-| `LightText` | white | `label`, `kind` (`"context"` or `"analysis"`), `headline`, `body`, `source`. `kind: "analysis"` requires a label starting with "Analysis". |
-| `Outro` | video | Last slide only. Logo (requested exception to the slide-1 logo rule), tagline (default from `src/config/channel.ts`), "Follow @handle" (placeholder `@[HANDLE]` in `channel.ts`), and the post's source names. Optional `tagline` override; Roads2Rome / VentureFit Lens mentions are rejected. |
+| `LightText` | white | `label`, `kind` (`"context"` or `"analysis"`), `headline`, `body` (block centred vertically), `source` (pinned at the bottom). `kind: "analysis"` requires a label starting with "Analysis". |
+| `Outro` | video | Last slide only. Logo, tagline (default from `src/config/channel.ts`), "Follow @handle" (placeholder `@[HANDLE]` in `channel.ts`), and the post's source names. Optional `tagline` override; Roads2Rome / VentureFit Lens mentions are rejected. |
 
 Dark slides seed their `BackgroundLoop` from `<post id>:<slide index>`, so each starts at a different point in the loop.
 
@@ -165,7 +165,52 @@ Each slide can set `durationSeconds` (3–15, default 6: entrance ~1.4s, then ho
 - `cover.png`: final frame of slide 1,
 - `contact-sheet.png`: final frames of all slides, for quick review.
 
-About 1 minute for a 5-slide post. **Studio** (→ Carousel): `Slide` (one slide; props `{ post, index }`), `Post-Preview` (all slides in sequence), `ContactSheet`. They default to `content/sample-funding-alert.json`.
+About 1 minute for a 5-slide post. **Studio** (→ Carousel): `Slide` (one slide; props `{ post, index }`), `Post-Preview` (all slides in sequence), `ContactSheet`. They default to `content/sample-funding-alert-northwind-ai.json`.
+
+### FUNDING ALERT format (`src/formats/funding-alert/`)
+
+**Agents never assemble slides for this format.** Fill in one data file; the format builds the carousel JSON and the Instagram caption.
+
+**Workflow**
+1. Write `data/funding/<YYYY-MM-DD>-<company-slug>.json` (date = post date; slug = company name, e.g. `northwind-ai`).
+2. `npm run funding:build -- data/funding/<file>.json`: validates the data, runs the duplicate check, writes `content/<post-id>.json` (post id `<date>-funding-alert-<slug>`) and `out/<post-id>/caption.txt`. No render. Review the caption here.
+3. `npm run funding:post -- data/funding/<file>.json`: build + render + caption. Output in `out/<post-id>/`: `slide-NN.mp4`, `cover.png`, `contact-sheet.png`, `caption.txt`.
+4. Only after a successful render, a row goes into `data/funding-log.csv` (commit it with the data file). Re-rendering the same post replaces its row.
+
+Samples (`data/funding/sample-<slug>.json` with `"sample": true`) use fictional data and log to `out/funding-log.sample.csv`, never the real log.
+
+**Data fields** (zod, `schema.ts`; unknown fields are rejected)
+
+| Field | Rules |
+|---|---|
+| `company.name`, `website`, `hq { city, country }` | required; the file slug must match the name |
+| `company.oneLiner` | ≤ 15 words, starts lowercase, no final period: it completes "<Company> …" (e.g. "automates customs paperwork for freight forwarders") |
+| `round.amount`, `currency` | number in major units + ISO code (e.g. `25000000`, `"EUR"`) |
+| `round.stage` | `pre-seed`, `seed`, `series-a` … `series-f`, `growth`, `debt`, `grant`, `undisclosed-stage` |
+| `round.status` | `confirmed` (default) or `reported` (see sources) |
+| `round.announcedDate` | `YYYY-MM-DD`, not after the post date |
+| `round.leadInvestors`, `otherInvestors` | confirmed names only (may be empty) |
+| `tags.sector` | 1–3 from `src/config/sectors.ts` |
+| `tags.region` | `europe`, `north-america`, `middle-east`, `other` |
+| `context.useOfFunds` | optional, full sentence(s), facts slide body + caption |
+| `context.whyItMatters` | 1–2 factual sentences, statement slide body + caption |
+| `context.analysis { headline, body }` | optional opinion → "Analysis" slide + "Our read:" in the caption |
+| `copy.headline` | one `[[accent]]`; write `{{amount}}` / `{{company}}`, never a typed amount |
+| `copy.statement` + `copy.highlight` | optional, together: the DarkStatement slide (highlight ≤ 40 chars) |
+| `sources[] { name, url, date, type }` | `type` is `official` (company/investor announcement) or `media`. Confirmed rounds need ≥ 1 official source. `reported` rounds may use media only, but the headline must say "reportedly" |
+| `isUpdate` + `updateReason` | only to post a follow-up on a round already logged (see duplicates) |
+
+**Slides built:** DarkHero (label "Funding alert", headline, highlight = stage label) → DarkStatement (only with `copy.statement`) → LightFacts (BigNumber; rows Company, Lead investor(s), Investors (max 3 names + "N more"), HQ, Announced/Reported; chips = sectors + region; body = useOfFunds; source line) → LightText "Analysis" (only with `context.analysis`) → Outro.
+
+**Caption rules** (`caption.ts`), written to `caption.txt` and the post JSON:
+- Line 1: the headline without `[[ ]]`.
+- Main text, **50–100 words** (otherwise the build fails with the count): facts first (who raised how much in which round, led by whom, with whom; where the company is based and what it does; use of funds), then "Why it matters:", then "Our read:" (analysis, if any). Facts and analysis are never mixed.
+- "Source:"/"Sources:" line with source names (Instagram captions can't link; URLs stay in the data file).
+- 5–8 hashtags, picked only from the curated lists in `src/config/funding.ts` and `src/config/sectors.ts` by stage, sector and region. Never add hashtags by hand.
+
+**Copy guard** (`src/lib/copyGuard.ts`, shared by all formats). Banned hype words (`src/config/copy.ts`: revolutionary, game-changing, unbelievable, disrupt, groundbreaking, …, with their word forms) fail the build when found in the headline, statement, highlight, analysis or caption, **unless** the word is inside a quote with attribution (`"…," said Jane Doe`, `Jane Doe said: "…"`, `"…" — Jane Doe`). Typed figures in `copy.*` fail too.
+
+**Duplicate rule** (`src/lib/fundingLog.ts`). Before building: same company (name compared without case or punctuation) + same stage, announced within **90 days** of a logged row → fail. Set `"isUpdate": true` with an `"updateReason"` for a genuine follow-up. The log columns are `date, announced_date, company, stage, amount, currency, lead_investors, region, sectors, source_url, post_id`.
 
 ### Fonts
 
@@ -174,7 +219,7 @@ Fonts are **local files** in `public/fonts/` (Source Serif 4 and Inter, Google's
 Terms:
 - **Canvas**: output size (`carousel`, `reel`), defined in `tokens.canvas`.
 - **Format**: editorial format (FUNDING ALERT, etc.), in `src/formats/`.
-- **Template**: one slide layout (`dark-hero`, `light-data`), in `src/templates/`.
+- **Template**: one slide layout (`DarkHero`, `LightFacts`, …), in `src/templates/`.
 
 ---
 
@@ -184,8 +229,10 @@ Terms:
 npm install                                        # install dependencies
 npm run dev                                        # open Remotion Studio (preview)
 npm run typecheck                                  # TypeScript check
-npm test                                           # component tests (auto-fit, overflow, money)
-npm run render:post -- content/<post>.json         # render a carousel post → out/<post-id>/
+npm test                                           # renderer tests + funding alert tests (tests/*.test.mts)
+npm run funding:build -- data/funding/<file>.json  # funding alert: validate + build content JSON + caption (no render)
+npm run funding:post -- data/funding/<file>.json   # funding alert: build + render + log
+npm run render:post -- content/<post>.json         # render any carousel post JSON → out/<post-id>/
 npm run render:backgrounds                         # re-render the background loops (rarely needed)
 npx remotion still Background-TextTest-4x5 out/text-test.png  # readability check still
 ```

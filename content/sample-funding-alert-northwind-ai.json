@@ -1,0 +1,90 @@
+{
+  "id": "sample-funding-alert-northwind-ai",
+  "date": "2026-12-09",
+  "format": "funding-alert",
+  "caption": "Northwind AI raises €25M to automate freight paperwork\n\nNorthwind AI has raised €25M in a Series A round led by Harbor Lane Capital, with participation from Lumen Ventures and Atlas Partners. Based in Rotterdam, Netherlands, the company automates customs and carrier paperwork checks for freight forwarders. Northwind plans to expand into Germany and the Nordics in 2027.\n\nWhy it matters: Customs errors still hold up cross-border freight. Catching them before departure cuts delays.\n\nOur read: Tighter EU customs rules make automation a budget line, not a nice-to-have.\n\nSources: Northwind AI press release; Freight Tech Weekly\n\n#startupfunding #seriesa #logistics #artificialintelligence #europeanstartups #supplychain #ai #techeurope\n",
+  "sources": [
+    {
+      "name": "Northwind AI press release",
+      "url": "https://example.com/northwind-ai/series-a",
+      "date": "2026-12-09"
+    },
+    {
+      "name": "Freight Tech Weekly",
+      "url": "https://example.com/freight-tech-weekly/northwind-ai",
+      "date": "2026-12-09"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Funding alert",
+        "headline": "Northwind AI raises [[€25M]] to automate freight paperwork",
+        "highlight": "Series A"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Freight paperwork is still [[largely manual]], Northwind says.",
+        "highlight": "Its pitch: automate the checks.",
+        "body": "Customs errors still hold up cross-border freight. Catching them before departure cuts delays."
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Funding alert",
+        "chips": [
+          "Logistics",
+          "AI",
+          "Europe"
+        ],
+        "money": {
+          "amount": 25000000,
+          "currency": "EUR"
+        },
+        "moneyLabel": "Series A",
+        "facts": [
+          {
+            "label": "Company",
+            "value": "Northwind AI"
+          },
+          {
+            "label": "Lead investor",
+            "value": "Harbor Lane Capital"
+          },
+          {
+            "label": "Investors",
+            "value": "Lumen Ventures, Atlas Partners"
+          },
+          {
+            "label": "HQ",
+            "value": "Rotterdam, Netherlands"
+          },
+          {
+            "label": "Announced",
+            "value": "9 Dec 2026"
+          }
+        ],
+        "body": "Northwind plans to expand into Germany and the Nordics in 2027.",
+        "source": "Northwind AI press release; Freight Tech Weekly, 9 Dec 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Compliance software is becoming [[a funding magnet]] in logistics",
+        "body": "Tighter EU customs rules make automation a budget line, not a nice-to-have.",
+        "source": "Tech & Venture Radar analysis; Northwind AI press release"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {}
+    }
+  ]
+}

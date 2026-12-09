@@ -9,7 +9,7 @@
  */
 
 import { z } from "zod";
-import { resolveRanking } from "../templates/LightRanking";
+import { resolveRanking } from "../templates/ranking";
 import {
   darkHeroSchema,
   darkStatementSchema,

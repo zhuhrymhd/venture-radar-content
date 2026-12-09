@@ -12,7 +12,7 @@ import { formatMoney } from "../../lib/money";
 import { assertNoTypedFigures, fillPlaceholders } from "../../lib/placeholders";
 import { computeTotal, DataRuleError, rankByAmount, type Fx } from "../../lib/totals";
 import { validatePost } from "../../carousel/schema";
-import samplePost from "../../../content/sample-funding-alert.json";
+import samplePost from "../../../content/sample-funding-alert-northwind-ai.json";
 import { Headline } from "../Headline";
 import { useContentWidth } from "../SafeArea";
 import { parseAccent, stripAccent } from "../text/accent";

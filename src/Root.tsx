@@ -24,7 +24,7 @@ import {
   slideMetadata,
 } from "./carousel/compositions";
 import { secondsToFrames } from "./lib/timing";
-import samplePost from "../content/sample-funding-alert.json";
+import samplePost from "../content/sample-funding-alert-northwind-ai.json";
 
 /** Background duration always equals one loop, so the rendered MP4 loops cleanly. */
 const backgroundMetadata: CalculateMetadataFunction<NetworkBackgroundProps> = ({ props }) => ({

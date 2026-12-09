@@ -22,7 +22,7 @@ npm install
 npm run dev        # opens Remotion Studio at http://localhost:3000
 ```
 
-In Studio, open **Carousel → Post-Preview** to play the sample post (`content/sample-funding-alert.json`).
+In Studio, open **Carousel → Post-Preview** to play the sample post (`content/sample-funding-alert-northwind-ai.json`).
 
 ## Scripts
 
@@ -31,6 +31,8 @@ In Studio, open **Carousel → Post-Preview** to play the sample post (`content/
 | `npm run dev` | Start Remotion Studio (preview) |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Component tests: auto-fit, overflow errors, money formatting |
+| `npm run funding:build -- data/funding/<file>.json` | Funding alert: validate data, build content JSON + caption (no render) |
+| `npm run funding:post -- data/funding/<file>.json` | Funding alert: build + render + append to `data/funding-log.csv` |
 | `npm run render:post -- content/<file>.json` | Render a carousel post to `out/<post-id>/` (slide MP4s, cover, contact sheet) |
 | `npm run render:backgrounds` | Re-render the background loops in `public/backgrounds/` (rarely needed) |
 | `npm run fetch:fonts` | Re-download the local font files (only to add a subset) |
@@ -39,7 +41,7 @@ In Studio, open **Carousel → Post-Preview** to play the sample post (`content/
 Render the sample post:
 
 ```bash
-npm run render:post -- content/sample-funding-alert.json
+npm run render:post -- content/sample-funding-alert-northwind-ai.json
 ```
 
 ## Structure
@@ -55,16 +57,20 @@ npm run render:post -- content/sample-funding-alert.json
 │  │  └─ fonts.ts         # loads Source Serif 4 + Inter
 │  ├─ background/         # procedural background engine + BackgroundLoop
 │  ├─ components/         # text + data components, showcases, tests
-│  ├─ templates/          # (step 4) dark-hero, light-data
-│  ├─ formats/            # (step 5) FUNDING ALERT, WEEK IN VC, EVENT RADAR…
-│  └─ lib/                # helpers (random, loop, timing, colour, motion, money)
-├─ content/               # one input JSON per post
+│  ├─ templates/          # slide templates (DarkHero, LightFacts, …) + zod props
+│  ├─ carousel/           # post JSON schema, validation, Slide/Post-Preview/ContactSheet
+│  ├─ formats/            # FUNDING ALERT (WEEK IN VC, EVENT RADAR… later)
+│  ├─ config/             # channel, sectors, stages/regions/hashtags, banned words
+│  └─ lib/                # helpers (random, motion, money, totals, copy guard, funding log…)
+├─ data/                  # funding data files + funding-log.csv
+├─ content/               # one carousel post JSON per post (funding alerts are generated)
+├─ tests/                 # node tests (tsx)
 ├─ public/
 │  ├─ backgrounds/        # rendered bg-loop-4x5.mp4 / bg-loop-9x16.mp4 (committed)
 │  ├─ fonts/              # Source Serif 4 + Inter (local, OFL)
 │  └─ logo/               # channel logo
 ├─ skills/                # (step 6) agent skills
-├─ scripts/               # CLI scripts (render…)
+├─ scripts/               # CLI scripts (render:post, funding, backgrounds, tests)
 └─ out/                   # rendered output (git-ignored)
 ```
 

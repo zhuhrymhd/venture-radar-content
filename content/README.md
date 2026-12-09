@@ -12,4 +12,6 @@ The shape (id, date, format, caption, sources, slides) and the validation rules 
 - Totals, counts and rankings are computed (`{{total}}`, `{{count}}`), never typed.
 - No rumours. If it isn't confirmed, it doesn't go in.
 
-`sample-funding-alert.json` uses fictional companies and example.com URLs. It's a sample, not a post.
+Funding alerts are **generated** here by `npm run funding:build` from `data/funding/`; don't edit them by hand (edit the data file and rebuild).
+
+`sample-funding-alert-northwind-ai.json` is generated from `data/funding/sample-northwind-ai.json` (fictional company, example.com URLs). It's a sample, not a post.

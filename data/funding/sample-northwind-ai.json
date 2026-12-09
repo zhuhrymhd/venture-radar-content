@@ -1,0 +1,49 @@
+{
+  "sample": true,
+  "company": {
+    "name": "Northwind AI",
+    "website": "https://example.com/northwind-ai",
+    "hq": { "city": "Rotterdam", "country": "Netherlands" },
+    "oneLiner": "automates customs and carrier paperwork checks for freight forwarders"
+  },
+  "round": {
+    "amount": 25000000,
+    "currency": "EUR",
+    "stage": "series-a",
+    "status": "confirmed",
+    "announcedDate": "2026-12-09",
+    "leadInvestors": ["Harbor Lane Capital"],
+    "otherInvestors": ["Lumen Ventures", "Atlas Partners"]
+  },
+  "tags": {
+    "sector": ["logistics", "ai"],
+    "region": "europe"
+  },
+  "context": {
+    "useOfFunds": "Northwind plans to expand into Germany and the Nordics in 2027.",
+    "whyItMatters": "Customs errors still hold up cross-border freight. Catching them before departure cuts delays.",
+    "analysis": {
+      "headline": "Compliance software is becoming [[a funding magnet]] in logistics",
+      "body": "Tighter EU customs rules make automation a budget line, not a nice-to-have."
+    }
+  },
+  "copy": {
+    "headline": "{{company}} raises [[{{amount}}]] to automate freight paperwork",
+    "statement": "Freight paperwork is still [[largely manual]], Northwind says.",
+    "highlight": "Its pitch: automate the checks."
+  },
+  "sources": [
+    {
+      "name": "Northwind AI press release",
+      "url": "https://example.com/northwind-ai/series-a",
+      "date": "2026-12-09",
+      "type": "official"
+    },
+    {
+      "name": "Freight Tech Weekly",
+      "url": "https://example.com/freight-tech-weekly/northwind-ai",
+      "date": "2026-12-09",
+      "type": "media"
+    }
+  ]
+}

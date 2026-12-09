@@ -12,10 +12,12 @@
     "studio": "remotion studio",
     "typecheck": "tsc --noEmit",
     "render:post": "node scripts/render-post.mjs",
+    "funding:build": "tsx scripts/funding.mts build",
+    "funding:post": "tsx scripts/funding.mts post",
     "upgrade": "remotion upgrade",
     "render:backgrounds": "node scripts/render-backgrounds.mjs",
     "fetch:fonts": "node scripts/fetch-fonts.mjs",
-    "test": "node scripts/test-components.mjs"
+    "test": "node scripts/test-components.mjs && tsx --test tests/*.test.mts"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.549",
@@ -32,6 +34,7 @@
   "devDependencies": {
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "tsx": "4.23.15",
     "typescript": "^7.0.2"
   }
 }

@@ -14,26 +14,9 @@ import { Label } from "../components/Label";
 import { RankList } from "../components/RankList";
 import { SafeArea } from "../components/SafeArea";
 import { SourceLine } from "../components/SourceLine";
-import { assertNoTypedFigures, fillPlaceholders } from "../lib/placeholders";
-import { computeTotal } from "../lib/totals";
 import type { SlideContext } from "./context";
+import { resolveRanking } from "./ranking";
 import type { LightRankingProps } from "./schemas";
-
-/** Resolves the headline and source text. Also used by validation, so errors surface before rendering. */
-export const resolveRanking = (props: LightRankingProps) => {
-  assertNoTypedFigures(
-    props.headline,
-    "LightRanking headline",
-    "Totals must be computed: write {{total}} instead of typing the amount.",
-  );
-  const needsTotal = /\{\{\s*total\s*\}\}/.test(props.headline);
-  const total = needsTotal ? computeTotal(props.items.map((i) => i.money), props.fx) : null;
-  const values: Record<string, string> = { count: String(props.items.length) };
-  if (total) values.total = total.text;
-  const headline = fillPlaceholders(props.headline, values, "LightRanking headline");
-  const source = total?.approx && total.fx ? `${props.source}. FX: ${total.fx.source}, ${total.fx.rateDate}` : props.source;
-  return { headline, source };
-};
 
 export const LightRanking: React.FC<{ props: LightRankingProps; ctx: SlideContext }> = ({ props, ctx }) => {
   const { headline, source } = resolveRanking(props);
