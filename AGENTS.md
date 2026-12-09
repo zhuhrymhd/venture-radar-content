@@ -68,7 +68,7 @@ data/funding/<file>.json → format (src/formats) → content/<post-id>.json + c
 | 3 | `src/components/`: text blocks, highlight, logo, data blocks; motion in `src/lib/motion.ts` | ✅ done |
 | 4 | `src/templates/` (6 slide templates), `src/carousel/` (post JSON model, zod validation, compositions), `npm run render:post` | ✅ done |
 | 5 | `src/formats/funding-alert/`: data file → carousel + caption, copy guard, funding log + duplicate check (`npm run funding:build` / `funding:post`) | ✅ done (FUNDING ALERT; WEEK IN VC, EVENT RADAR… later) |
-| 6 | `skills/`: agent skills | ⏳ |
+| 6 | `.claude/skills/`: `funding-alert` (end-to-end workflow), `verify-sources` (shared verification rules) | ✅ done |
 
 ### Background loop (dark slides)
 
@@ -194,6 +194,7 @@ Samples (`data/funding/sample-<slug>.json` with `"sample": true`) use fictional 
 | `tags.region` | `europe`, `north-america`, `middle-east`, `other` |
 | `context.useOfFunds` | optional, full sentence(s), facts slide body + caption |
 | `context.whyItMatters` | 1–2 factual sentences, statement slide body + caption |
+| `context.whyItMattersSource` | **required**: index (0-based) into `sources` of the source backing whyItMatters. No source → move the sentence into `context.analysis` |
 | `context.analysis { headline, body }` | optional opinion → "Analysis" slide + "Our read:" in the caption |
 | `copy.headline` | one `[[accent]]`; write `{{amount}}` / `{{company}}`, never a typed amount |
 | `copy.statement` + `copy.highlight` | optional, together: the DarkStatement slide (highlight ≤ 40 chars) |
@@ -206,11 +207,22 @@ Samples (`data/funding/sample-<slug>.json` with `"sample": true`) use fictional 
 - Line 1: the headline without `[[ ]]`.
 - Main text, **50–100 words** (otherwise the build fails with the count): facts first (who raised how much in which round, led by whom, with whom; where the company is based and what it does; use of funds), then "Why it matters:", then "Our read:" (analysis, if any). Facts and analysis are never mixed.
 - "Source:"/"Sources:" line with source names (Instagram captions can't link; URLs stay in the data file).
-- 5–8 hashtags, picked only from the curated lists in `src/config/funding.ts` and `src/config/sectors.ts` by stage, sector and region. Never add hashtags by hand.
+- 5–8 hashtags in CamelCase (`#StartupFunding`, `#SeriesA`, `#AI`), picked only from the curated lists in `src/config/funding.ts` and `src/config/sectors.ts` by stage, sector and region. The lists have no near-duplicates (`#AI`, not also `#ArtificialIntelligence`). Never add hashtags by hand.
 
 **Copy guard** (`src/lib/copyGuard.ts`, shared by all formats). Banned hype words (`src/config/copy.ts`: revolutionary, game-changing, unbelievable, disrupt, groundbreaking, …, with their word forms) fail the build when found in the headline, statement, highlight, analysis or caption, **unless** the word is inside a quote with attribution (`"…," said Jane Doe`, `Jane Doe said: "…"`, `"…" — Jane Doe`). Typed figures in `copy.*` fail too.
 
 **Duplicate rule** (`src/lib/fundingLog.ts`). Before building: same company (name compared without case or punctuation) + same stage, announced within **90 days** of a logged row → fail. Set `"isUpdate": true` with an `"updateReason"` for a genuine follow-up. The log columns are `date, announced_date, company, stage, amount, currency, lead_investors, region, sectors, source_url, post_id`.
+
+### Agent skills (`.claude/skills/`)
+
+Claude Code discovers skills here. Other agents can read the same `SKILL.md` files.
+
+| Skill | Use |
+|---|---|
+| `funding-alert` | "Make today's funding alerts": scope (last 48h, Europe / North America / Middle East, tech) → search → dedupe against `data/funding-log.csv` and `data/funding/` → select up to 4 (targets, not quotas) → verify → write data files → `funding:build` + self-review checklist → `funding:post` → report produced and skipped items. Never publishes or schedules. |
+| `verify-sources` | Shared by all formats. Source tiers (1 official, 2 reputable media, 3 not enough), confirmed vs reported vs skip, field-by-field checks (amount and currency never converted, announcement date not article date, only confirmed investors), conflicts, verification notes. |
+
+`CLAUDE.md` at the repo root imports this file, so Claude Code always loads it.
 
 ### Fonts
 

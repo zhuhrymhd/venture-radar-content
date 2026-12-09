@@ -74,6 +74,8 @@ export const fundingDataSchema = z
         (s) => sentenceCount(s) >= 1 && sentenceCount(s) <= 2,
         "whyItMatters must be 1–2 sentences.",
       ),
+      /** Index (0-based) into `sources` of the source that backs whyItMatters. Required. */
+      whyItMattersSource: z.number().int().min(0).optional(),
       /** Opinion. Becomes an "Analysis" slide and an "Our read:" paragraph. */
       analysis: z.strictObject({ headline: text, body: text }).optional(),
     }),
@@ -102,6 +104,17 @@ export const fundingDataSchema = z
 
     if (d.isUpdate && !d.updateReason) issue(["updateReason"], 'isUpdate: true needs an "updateReason".');
     if (d.updateReason && !d.isUpdate) issue(["isUpdate"], 'updateReason is set but isUpdate is not true.');
+
+    const wim = d.context.whyItMattersSource;
+    if (wim === undefined) {
+      issue(
+        ["context", "whyItMattersSource"],
+        "whyItMatters must be backed by a source: set context.whyItMattersSource to the index of that source in `sources` " +
+          "(add the source if it's missing), or move the sentence into context.analysis (opinion).",
+      );
+    } else if (wim >= d.sources.length) {
+      issue(["context", "whyItMattersSource"], `whyItMattersSource is ${wim}, but sources has ${d.sources.length} entr${d.sources.length === 1 ? "y" : "ies"} (0-based index).`);
+    }
 
     const reported = d.round.status === "reported";
     if (reported && !/\breportedly\b/i.test(d.copy.headline)) {

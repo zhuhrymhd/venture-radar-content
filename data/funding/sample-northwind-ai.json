@@ -22,6 +22,7 @@
   "context": {
     "useOfFunds": "Northwind plans to expand into Germany and the Nordics in 2027.",
     "whyItMatters": "Customs errors still hold up cross-border freight. Catching them before departure cuts delays.",
+    "whyItMattersSource": 0,
     "analysis": {
       "headline": "Compliance software is becoming [[a funding magnet]] in logistics",
       "body": "Tighter EU customs rules make automation a budget line, not a nice-to-have."

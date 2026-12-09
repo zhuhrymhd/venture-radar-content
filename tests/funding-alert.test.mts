@@ -147,6 +147,12 @@ test("data validation: file name, sample flag, oneLiner, sectors", () => {
   throwsWith(() => build((d) => (d.isUpdate = true)), "updateReason");
 });
 
+test("whyItMatters must be backed by a source (whyItMattersSource)", () => {
+  throwsWith(() => build((d) => delete d.context.whyItMattersSource), "whyItMattersSource", "add the source", "context.analysis");
+  throwsWith(() => build((d) => (d.context.whyItMattersSource = 5)), "whyItMattersSource is 5", "2 entries");
+  build((d) => (d.context.whyItMattersSource = 1));
+});
+
 // --- Duplicate check + log ----------------------------------------------------------
 
 const row = (over: Partial<LogRow> = {}): LogRow => ({
@@ -194,22 +200,20 @@ test("funding log: CSV round-trip, append and replace by post id", () => {
 
 test("hashtags: curated only, 5–8, chosen by stage, sector and region", () => {
   assert.deepEqual(build().caption.hashtags, [
-    "#startupfunding",
-    "#seriesa",
-    "#logistics",
-    "#artificialintelligence",
-    "#europeanstartups",
-    "#supplychain",
-    "#ai",
-    "#techeurope",
+    "#StartupFunding",
+    "#SeriesA",
+    "#Logistics",
+    "#AI",
+    "#EuropeanStartups",
+    "#SupplyChain",
   ]);
   // Few specific tags → filled from the general list.
   assert.deepEqual(selectHashtags({ stage: "undisclosed-stage", sectors: ["fintech"], region: "other" }), [
-    "#startupfunding",
-    "#fintech",
-    "#venturecapital",
-    "#startups",
-    "#funding",
+    "#StartupFunding",
+    "#FinTech",
+    "#VentureCapital",
+    "#Startups",
+    "#TechNews",
   ]);
   const curated = new Set<string>([
     ...FUNDING_HASHTAGS.core,
@@ -226,4 +230,8 @@ test("hashtags: curated only, 5–8, chosen by stage, sector and region", () => 
         assert.equal(new Set(tags).size, tags.length, "no duplicates");
         for (const t of tags) assert.ok(curated.has(t), `${t} not curated`);
       }
+  // Curated list: CamelCase and no case-insensitive duplicates.
+  for (const t of curated) assert.match(t, /^#[A-Z0-9][A-Za-z0-9]*$/, `${t} is not CamelCase`);
+  assert.equal(new Set([...curated].map((t) => t.toLowerCase())).size, curated.size);
+  assert.ok(!curated.has("#ArtificialIntelligence"));
 });

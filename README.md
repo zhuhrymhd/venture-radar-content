@@ -44,10 +44,23 @@ Render the sample post:
 npm run render:post -- content/sample-funding-alert-northwind-ai.json
 ```
 
+## Using the agent
+
+Open the repo in Claude Code (it loads `AGENTS.md` via `CLAUDE.md` and finds the skills in `.claude/skills/`) and ask in plain words:
+
+- "Make today's funding alerts": searches the last 48 hours, verifies, builds and renders up to 4 alerts, then reports what it made and what it skipped and why.
+- "Make a funding alert for <company> from <url>": one alert from a given announcement.
+- "Check yesterday's alerts for duplicates": compares recent data files against `data/funding-log.csv`.
+- "Verify this round: <url>": source check only, with verification notes.
+
+Output lands in `out/<post-id>/` (slides, cover, contact sheet, caption) for human review. The agent never publishes or schedules posts.
+
 ## Structure
 
 ```
-├─ AGENTS.md              # editorial + visual rules for agents
+├─ AGENTS.md              # editorial + visual rules for agents (source of truth)
+├─ CLAUDE.md              # imports AGENTS.md for Claude Code
+├─ .claude/skills/        # agent skills: funding-alert, verify-sources
 ├─ remotion.config.ts
 ├─ src/
 │  ├─ index.ts            # Remotion entry
@@ -69,7 +82,6 @@ npm run render:post -- content/sample-funding-alert-northwind-ai.json
 │  ├─ backgrounds/        # rendered bg-loop-4x5.mp4 / bg-loop-9x16.mp4 (committed)
 │  ├─ fonts/              # Source Serif 4 + Inter (local, OFL)
 │  └─ logo/               # channel logo
-├─ skills/                # (step 6) agent skills
 ├─ scripts/               # CLI scripts (render:post, funding, backgrounds, tests)
 └─ out/                   # rendered output (git-ignored)
 ```
