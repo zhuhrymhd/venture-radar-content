@@ -12,7 +12,7 @@ import { HighlightBlock } from "../components/HighlightBlock";
 import { Logo } from "../components/Logo";
 import { SafeArea } from "../components/SafeArea";
 import { SourceLine } from "../components/SourceLine";
-import { channel } from "../config/channel";
+import { channel, handleIsSet } from "../config/channel";
 import type { SlideContext } from "./context";
 import type { OutroProps } from "./schemas";
 
@@ -25,8 +25,12 @@ export const Outro: React.FC<{ props: OutroProps; ctx: SlideContext }> = ({ prop
         <Logo delay={0} static={ctx.isStatic} />
         <div style={{ flex: 1 }} />
         <Headline text={props.tagline ?? channel.tagline} maxWidth={900} delay={4} static={ctx.isStatic} />
-        <div style={{ height: spacing.xl }} />
-        <HighlightBlock text={`Follow ${channel.handle}`} delay={14} static={ctx.isStatic} />
+        {handleIsSet(channel.handle) ? (
+          <>
+            <div style={{ height: spacing.xl }} />
+            <HighlightBlock text={`Follow ${channel.handle}`} delay={14} static={ctx.isStatic} />
+          </>
+        ) : null}
         <div style={{ flex: 1.2 }} />
         <SourceLine prefix="Sources: " text={names} delay={18} static={ctx.isStatic} />
       </SafeArea>

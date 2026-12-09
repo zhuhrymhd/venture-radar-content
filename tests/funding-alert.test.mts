@@ -268,3 +268,12 @@ test("hashtags: curated only, 5–8, chosen by stage, sector and region", () => 
   assert.equal(new Set([...curated].map((t) => t.toLowerCase())).size, curated.size);
   assert.ok(!curated.has("#ArtificialIntelligence"));
 });
+
+test("Outro Follow line: handle is only shown when set", async () => {
+  const { channel, handleIsSet } = await import("../src/config/channel");
+  assert.equal(channel.handle, null, "no handle decided yet: keep null, never invent one");
+  assert.equal(handleIsSet(null), false);
+  assert.equal(handleIsSet(""), false);
+  assert.equal(handleIsSet("@[HANDLE]"), false);
+  assert.equal(handleIsSet("@techventureradar"), true);
+});

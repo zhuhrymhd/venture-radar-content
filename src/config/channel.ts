@@ -1,13 +1,17 @@
 /**
  * Channel settings used by templates (e.g. the Outro).
- * TODO: replace the placeholder handle once the Instagram account exists.
  */
 export const channel = {
   name: "Tech & Venture Radar",
-  /** Instagram handle shown on the Outro. Placeholder until confirmed. */
-  handle: "@[HANDLE]",
+  /**
+   * Instagram handle shown on the Outro ("Follow @handle"), e.g. "@techventureradar".
+   * null = not decided yet: the Outro hides the Follow line. Never invent one.
+   */
+  handle: null as string | null,
   /** Default Outro line. Editorial, no sales message. */
   tagline: "Daily funding news for founders, tech and VC",
 } as const;
 
-export const HANDLE_IS_PLACEHOLDER = channel.handle.includes("[");
+/** True when a real handle is set (not null, empty or a "[…]" placeholder). */
+export const handleIsSet = (handle: string | null = channel.handle): handle is string =>
+  Boolean(handle && handle.trim() && !handle.includes("["));
