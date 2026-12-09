@@ -84,8 +84,21 @@ test("caption: one line per event, link in bio, curated hashtags, ≤ 150 words"
   );
 });
 
-test("date block text", () => {
-  assert.deepEqual(dateBlockText("2027-01-14", "2027-01-16"), { days: "14–16", month: "JAN" });
-  assert.deepEqual(dateBlockText("2027-01-14", "2027-01-14"), { days: "14", month: "JAN" });
-  assert.deepEqual(dateBlockText("2026-12-29", "2027-01-02"), { days: "29–2", month: "DEC–JAN" });
+test("date block text: same month stacked, across months as a full range", () => {
+  assert.deepEqual(dateBlockText("2027-01-13", "2027-01-14"), { text: "13–14 JAN", parts: [{ day: "13–14", month: "JAN" }] });
+  assert.deepEqual(dateBlockText("2027-01-14", "2027-01-14"), { text: "14 JAN", parts: [{ day: "14", month: "JAN" }] });
+  const cross = dateBlockText("2026-12-29", "2027-01-02");
+  assert.equal(cross.text, "29 DEC – 2 JAN");
+  assert.deepEqual(cross.parts, [{ day: "29", month: "DEC" }, { day: "2", month: "JAN" }]);
+  assert.equal(dateBlockText("2027-02-27", "2027-03-01").text, "27 FEB – 1 MAR");
+  assert.ok(!/\d+–\d+ \w{3}–\w{3}/.test(cross.text), 'no "29–2 / DEC–JAN" style');
+});
+
+test("event slide props keep dates; the cross-month event renders as one range", () => {
+  const built = buildEventRadar(validate());
+  const riyadh = built.post.slides
+    .flatMap((s) => (s.template === "LightEventList" ? (s.props as { events: { name: string; startDate: string; endDate: string }[] }).events : []))
+    .find((e) => e.name === "Riyadh Startup Expo")!;
+  assert.equal(dateBlockText(riyadh.startDate, riyadh.endDate).text, "29 DEC – 2 JAN");
+  assert.match(built.caption.text, /• Riyadh Startup Expo: 29 Dec 2026 – 2 Jan 2027, Riyadh/);
 });

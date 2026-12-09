@@ -2,7 +2,7 @@
   "id": "sample-week-in-vc-2026-11-30",
   "date": "2026-12-07",
   "format": "week-in-vc",
-  "caption": "This week: 6 rounds worth approx. USD 232M\n\nTech & Venture Radar tracked 6 verified funding rounds announced 30 Nov – 6 Dec 2026, worth approx. USD 232M in total. The largest were Corvid Security ($85M, Series C), Halcyon Grid ($60M, Series B) and Qasr Pay (AED 150M, Series A). Most active sector: AI (3 rounds). By region: Europe 3, North America 2, Middle East 1. Amounts are converted to USD at Sample FX rates (fictional) of 4 Dec 2026, for ranking and the total only.\n\nOur read: Most AI-tagged rounds this week sell into a specific industry, such as health, security or rail, rather than general-purpose tools.\n\nSources: Halcyon Grid press release; Lumora Health announcement; Qasr Pay press release; Ferrovia Labs blog; Corvid Security press release; Tessel Data announcement; FX: Sample FX rates (fictional)\n\n#StartupFunding #VentureCapital #AI #ClimateTech #Cybersecurity #EuropeanStartups #NorthAmericanStartups #MENAStartups\n",
+  "caption": "This week: 6 rounds totalling approx. USD 232M\n\nWe tracked 6 verified funding rounds announced 30 Nov – 6 Dec 2026, totalling approx. USD 232M. The largest were Corvid Security ($85M, Series C), Halcyon Grid ($60M, Series B) and Qasr Pay (AED 150M, Series A). Also tracked: Tessel Data (€4M, Data, Europe). By primary sector: AI 2; 4 other sectors with 1 round each. By region: Europe 3, North America 2, Middle East 1. USD conversion (ranking and total only): Sample FX rates (fictional), 4 Dec 2026.\n\nOur read: This week's AI-led rounds build for specific industries, health and rail, rather than general-purpose models.\n\nSources: Halcyon Grid press release; Lumora Health announcement; Qasr Pay press release; Ferrovia Labs blog; Corvid Security press release; Tessel Data announcement; FX: Sample FX rates (fictional)\n\n#StartupFunding #VentureCapital #AI #Cybersecurity #DataEngineering #EuropeanStartups #NorthAmericanStartups #MENAStartups\n",
   "sources": [
     {
       "name": "Halcyon Grid press release",
@@ -45,7 +45,7 @@
       "template": "DarkHero",
       "props": {
         "label": "The Week in VC",
-        "headline": "This week: [[6 rounds]] worth approx. USD 232M",
+        "headline": "This week: [[6 rounds]] totalling approx. USD 232M",
         "highlight": "30 Nov – 6 Dec 2026"
       }
     },
@@ -85,7 +85,7 @@
               "amount": 28000000,
               "currency": "EUR"
             },
-            "descriptor": "Series A · Healthtech · Europe"
+            "descriptor": "Series A · AI · Europe"
           },
           {
             "company": "Ferrovia Labs",
@@ -93,7 +93,7 @@
               "amount": 9500000,
               "currency": "GBP"
             },
-            "descriptor": "Seed · Robotics · Europe"
+            "descriptor": "Seed · AI · Europe"
           }
         ],
         "fx": {
@@ -114,8 +114,8 @@
       "props": {
         "label": "Sector watch",
         "kind": "context",
-        "headline": "[[AI]] led with 3 of 6 rounds",
-        "body": "Top sectors: AI 3, Climate tech 1, Cybersecurity 1. By region: Europe 3, North America 2, Middle East 1.",
+        "headline": "[[AI]] led with 2 of 6 rounds",
+        "body": "By primary sector: AI 2; 4 other sectors with 1 round each. By region: Europe 3, North America 2, Middle East 1.",
         "source": "Tech & Venture Radar funding log, 30 Nov – 6 Dec 2026"
       }
     },
@@ -124,8 +124,8 @@
       "props": {
         "label": "Analysis",
         "kind": "analysis",
-        "headline": "AI shows up [[across sectors]], not as a sector",
-        "body": "Most AI-tagged rounds this week sell into a specific industry, such as health, security or rail, rather than general-purpose tools.",
+        "headline": "AI money goes to [[applied tools]]",
+        "body": "This week's AI-led rounds build for specific industries, health and rail, rather than general-purpose models.",
         "source": "Tech & Venture Radar analysis of funding alerts, 30 Nov – 6 Dec 2026"
       }
     },

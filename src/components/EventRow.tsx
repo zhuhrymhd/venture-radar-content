@@ -43,7 +43,8 @@ const Row: React.FC<{ item: EventItem; width: number; theme: Theme; delay: numbe
   const roles = themes[theme];
   const b = typeScale.body;
   const l = typeScale.label;
-  const { days, month } = dateBlockText(item.startDate, item.endDate);
+  const block = dateBlockText(item.startDate, item.endDate);
+  const crossMonth = block.parts.length === 2;
   const textWidth = width - DATE_COLUMN - COLUMN_GAP;
   const nameFit = useFit({
     component: "EventRow name",
@@ -67,7 +68,8 @@ const Row: React.FC<{ item: EventItem; width: number; theme: Theme; delay: numbe
   });
   const daysFit = useFit({
     component: "EventRow date",
-    text: days,
+    // Same month: "14–16" on its own line. Across months: the longer of "29 DEC –" / "2 JAN" lines (day part).
+    text: crossMonth ? block.parts.map((p) => p.day).join("  ") : block.parts[0].day,
     fontFamily: b.family,
     fontWeight: fontWeights.bold,
     fontVariantNumeric: "tabular-nums",
@@ -77,6 +79,22 @@ const Row: React.FC<{ item: EventItem; width: number; theme: Theme; delay: numbe
     minSize: sizes.caption,
   });
   if (!nameFit || !placeFit || !daysFit) return null;
+  const dayStyle: React.CSSProperties = {
+    fontFamily: b.family,
+    fontWeight: fontWeights.bold,
+    fontSize: daysFit.fontSize,
+    fontVariantNumeric: "tabular-nums",
+    color: roles.number,
+    whiteSpace: "nowrap",
+  };
+  const monthStyle: React.CSSProperties = {
+    fontFamily: l.family,
+    fontWeight: l.weight,
+    fontSize: sizes.caption,
+    letterSpacing: l.letterSpacing,
+    color: roles.muted,
+    whiteSpace: "nowrap",
+  };
   return (
     <div
       style={{
@@ -89,32 +107,23 @@ const Row: React.FC<{ item: EventItem; width: number; theme: Theme; delay: numbe
       }}
     >
       <div style={{ width: DATE_COLUMN, flexShrink: 0 }}>
-        <div
-          style={{
-            fontFamily: b.family,
-            fontWeight: fontWeights.bold,
-            fontSize: daysFit.fontSize,
-            fontVariantNumeric: "tabular-nums",
-            lineHeight: 1.05,
-            color: roles.number,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {days}
-        </div>
-        <div
-          style={{
-            marginTop: spacing.xxs,
-            fontFamily: l.family,
-            fontWeight: l.weight,
-            fontSize: sizes.caption,
-            letterSpacing: l.letterSpacing,
-            color: roles.muted,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {month}
-        </div>
+        {crossMonth ? (
+          // "29 DEC –" over "2 JAN": day large, month small, read as one range.
+          block.parts.map((p, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "baseline", gap: spacing.xxs, whiteSpace: "nowrap", lineHeight: 1.15 }}>
+              <span style={dayStyle}>{p.day}</span>
+              <span style={monthStyle}>
+                {p.month}
+                {i === 0 ? " –" : ""}
+              </span>
+            </div>
+          ))
+        ) : (
+          <>
+            <div style={{ ...dayStyle, lineHeight: 1.05 }}>{block.parts[0].day}</div>
+            <div style={{ ...monthStyle, marginTop: spacing.xxs }}>{block.parts[0].month}</div>
+          </>
+        )}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontFamily: b.family, fontWeight: fontWeights.semibold, fontSize: nameFit.fontSize, lineHeight: 1.2, color: roles.text }}>

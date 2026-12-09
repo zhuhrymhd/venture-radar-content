@@ -34,11 +34,25 @@ export const formatDateRange = (start: string, end: string): string => {
 
 const MONTHS_UPPER = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-/** { days: "14–16", month: "JAN" } or { days: "28–2", month: "FEB–MAR" }. */
-export const dateBlockText = (start: string, end: string) => {
+export type DateBlock = {
+  /** Plain text, e.g. "14–16 JAN", "14 JAN", "29 DEC – 2 JAN". */
+  text: string;
+  /** Same month: one part { day: "14–16", month: "JAN" }. Across months: two parts, start and end. */
+  parts: { day: string; month: string }[];
+};
+
+/** Date block for event rows: same month "14–16 JAN"; across months "29 DEC – 2 JAN". */
+export const dateBlockText = (start: string, end: string): DateBlock => {
   const [, sm, sd] = start.split("-").map(Number);
   const [, em, ed] = end.split("-").map(Number);
-  const days = start === end ? `${sd}` : `${sd}–${ed}`;
-  const month = sm === em ? MONTHS_UPPER[sm - 1] : `${MONTHS_UPPER[sm - 1]}–${MONTHS_UPPER[em - 1]}`;
-  return { days, month };
+  const sameMonth = sm === em && start.slice(0, 4) === end.slice(0, 4);
+  if (sameMonth) {
+    const day = start === end ? `${sd}` : `${sd}–${ed}`;
+    return { text: `${day} ${MONTHS_UPPER[sm - 1]}`, parts: [{ day, month: MONTHS_UPPER[sm - 1] }] };
+  }
+  const parts = [
+    { day: `${sd}`, month: MONTHS_UPPER[sm - 1] },
+    { day: `${ed}`, month: MONTHS_UPPER[em - 1] },
+  ];
+  return { text: `${sd} ${parts[0].month} – ${ed} ${parts[1].month}`, parts };
 };
