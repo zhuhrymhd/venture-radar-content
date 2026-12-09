@@ -14,13 +14,15 @@
     "typecheck": "tsc --noEmit",
     "upgrade": "remotion upgrade",
     "render:backgrounds": "node scripts/render-backgrounds.mjs",
-    "fetch:fonts": "node scripts/fetch-fonts.mjs"
+    "fetch:fonts": "node scripts/fetch-fonts.mjs",
+    "test": "node scripts/test-components.mjs"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.549",
     "@remotion/cli": "4.0.549",
     "@remotion/fonts": "4.0.549",
     "@remotion/google-fonts": "4.0.549",
+    "@remotion/layout-utils": "4.0.549",
     "@remotion/renderer": "4.0.549",
     "react": "19.3.1",
     "react-dom": "19.3.1",

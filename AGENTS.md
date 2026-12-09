@@ -64,7 +64,7 @@ content/<post>.json  →  format (src/formats)  →  templates (src/templates)  
 |---|---|---|
 | 1 | Structure, config, docs | ✅ done |
 | 2 | `src/background/`: procedural background engine → `bg-loop-4x5.mp4`, `bg-loop-9x16.mp4`; local fonts | ✅ done |
-| 3 | `src/components/`: text blocks, highlight, logo, data blocks | ⏳ |
+| 3 | `src/components/`: text blocks, highlight, logo, data blocks; motion in `src/lib/motion.ts` | ✅ done |
 | 4 | `src/templates/`: `dark-hero`, `light-data` | ⏳ |
 | 5 | `src/formats/`: FUNDING ALERT, WEEK IN VC, EVENT RADAR… | ⏳ |
 | 6 | `skills/`: agent skills | ⏳ |
@@ -81,6 +81,38 @@ content/<post>.json  →  format (src/formats)  →  templates (src/templates)  
   - `overlay`: dark gradient on the text side (default `left`, strength 0.55).
 - **Re-render only** when the engine or its defaults change, and only when asked: `npm run render:backgrounds` (about 1 minute for both). Then review `Background-TextTest-4x5` in Studio and commit the new MP4s.
 - **Preview compositions** (Studio → Background): `Background-4x5`, `Background-9x16`, `Background-TextTest-4x5`.
+
+### Components (`src/components/`)
+
+All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `theme.ts` and `sizes.ts`), and share three props:
+- `theme`: `"dark"` (on the video background) or `"light"` (white data slides),
+- `delay`: entrance delay in frames,
+- `static`: `true` renders the final state with no animation (for static posts).
+
+| Component | Use |
+|---|---|
+| `Label` | Uppercase kicker with the format name: `<Label text="Funding alert" />`. |
+| `Headline` | Big serif headline, auto-fit, up to 4 lines: `<Headline text="Northwind AI raises [[€25M]]" highlight="Series A" />`. |
+| `Body` | Short Inter paragraph, up to 3 lines: `<Body text="…" />`. |
+| `HighlightBlock` | Phrase on a solid turquoise block. Standalone, or via `Headline`'s `highlight` prop. |
+| `Logo` | Channel wordmark, **top-left on slide 1 only**. Text placeholder; set `LOGO_FILES` in `Logo.tsx` to switch to an image in `public/logo/`. |
+| `SourceLine` | `<SourceLine text="Company announcement, 9 Dec 2026" />`. **Required on every data slide.** |
+| `SwipeHint` | "Swipe →" at the bottom-right of slide 1. |
+| `BigNumber` | Hero figure from structured money: `<BigNumber money={{ amount: 25_000_000, currency: "EUR" }} label="Series A" countUp />` → "€25M". |
+| `FactRows` | 2–5 label/value rows with dividers: `rows={[{ label: "Lead investor", value: "…" }]}`. |
+| `RankList` | Up to 5 numbered rows: `items={[{ company, money, descriptor }]}`. |
+| `Chip` / `ChipRow` | Small pill for sector or region: `<ChipRow items={["AI", "Europe"]} />`. |
+| `SafeArea` | Wraps slide content in the safe zone (64px on carousels). |
+
+**Accent markup.** In `Headline` (and `Body`), text inside `[[double brackets]]` is the key phrase: turquoise on dark, navy on light. Turquoise text on white fails contrast, so light slides use navy for accent text. Use one accent phrase per headline. Unbalanced brackets throw.
+
+**Money.** Never write amounts as free text. Pass `{ amount, currency }` (full amount in major units, ISO code). `lib/money.ts` formats it consistently: €25M, $1.2B, AED 50M, £800K.
+
+**Overflow rule.** Text components measure themselves with the real fonts. `Headline` shrinks from 110px to 88px to fit 4 lines, and `Body` from 42px to 38px to fit 3 lines. Labels, sources, fact values and rank rows have fixed sizes and line limits. If text can't fit at the minimum size, the render **fails with an error naming the text**. Shorten the text; never work around the limit.
+
+**Motion.** Fade + 20px rise, ease-out, lines and rows staggered by 4 frames. Highlight blocks wipe in left to right, then show their text. Entrances finish within about 1.2–1.4s, then hold. All timing lives in `src/lib/motion.ts`.
+
+**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` and checks that `Test-HeadlineOverflow` fails as expected.
 
 ### Fonts
 
@@ -99,6 +131,7 @@ Terms:
 npm install                                        # install dependencies
 npm run dev                                        # open Remotion Studio (preview)
 npm run typecheck                                  # TypeScript check
+npm test                                           # component tests (auto-fit, overflow, money)
 npm run render -- content/<post>.json              # placeholder: not implemented yet
 npm run render:backgrounds                         # re-render the background loops (rarely needed)
 npx remotion still Background-TextTest-4x5 out/text-test.png  # readability check still
@@ -111,5 +144,5 @@ npx remotion still Background-TextTest-4x5 out/text-test.png  # readability chec
 - **Don't change brand tokens or the rules in this file without being asked.**
 - Build only the step you're asked to build. Leave later steps as placeholders.
 - Keep renders deterministic: use seeded random from `src/lib/`, never `Math.random()`.
-- Run `npm run typecheck` before you call a change done.
+- Run `npm run typecheck` and `npm test` before you call a change done.
 - Rendered posts go to `out/` (git-ignored). Never commit them. The only committed renders are the shared background loops in `public/backgrounds/`.

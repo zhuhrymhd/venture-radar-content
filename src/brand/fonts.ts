@@ -14,7 +14,8 @@
  */
 
 import { loadFont } from "@remotion/fonts";
-import { staticFile } from "remotion";
+import { useEffect, useState } from "react";
+import { continueRender, delayRender, staticFile } from "remotion";
 import { fontFamilies } from "./tokens";
 
 // Unicode ranges as served by Google Fonts (identical for both families).
@@ -55,3 +56,30 @@ export const fonts = {
 
 /** Resolves when every brand font file has loaded. */
 export const waitForFonts = () => Promise.all(loads);
+
+let fontsReady = false;
+const readyPromise = waitForFonts().then(() => {
+  fontsReady = true;
+});
+
+/**
+ * Returns true once every brand font has loaded, holding the frame (delayRender)
+ * until then. Components that MEASURE text (auto-fit) must wait for this, or
+ * they would measure the fallback font and pick the wrong size.
+ */
+export const useFontsLoaded = (): boolean => {
+  const [loaded, setLoaded] = useState(fontsReady);
+  const [handle] = useState(() => (fontsReady ? null : delayRender("Loading brand fonts")));
+  useEffect(() => {
+    if (handle === null) return;
+    let cancelled = false;
+    readyPromise.then(() => {
+      if (!cancelled) setLoaded(true);
+      continueRender(handle);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [handle]);
+  return loaded;
+};

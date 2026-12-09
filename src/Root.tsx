@@ -13,6 +13,9 @@ import { canvas, colors, safeZones, typeScale } from "./brand/tokens";
 import { BACKGROUND_LOOP_SECONDS } from "./background/config";
 import { BackgroundTextTest } from "./background/BackgroundTextTest";
 import { NetworkBackground, networkBackgroundDefaults, type NetworkBackgroundProps } from "./background/NetworkBackground";
+import { DarkShowcase } from "./components/showcase/DarkShowcase";
+import { FitHeadlineOverflow, HeadlineFitTest } from "./components/showcase/HeadlineFitTest";
+import { LightRankingShowcase, LightShowcase } from "./components/showcase/LightShowcase";
 import { secondsToFrames } from "./lib/timing";
 
 // Temporary placeholder so we can confirm Studio, fonts and tokens work.
@@ -52,6 +55,8 @@ const backgroundMetadata: CalculateMetadataFunction<NetworkBackgroundProps> = ({
 });
 
 const LOOP_FRAMES = secondsToFrames(BACKGROUND_LOOP_SECONDS, canvas.carousel.fps);
+/** Showcases: entrances (~1.5s) plus a hold. */
+const SHOWCASE_FRAMES = secondsToFrames(3, canvas.carousel.fps);
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -93,6 +98,46 @@ export const RemotionRoot: React.FC = () => {
           component={BackgroundTextTest}
           defaultProps={{}}
           durationInFrames={LOOP_FRAMES}
+          fps={canvas.carousel.fps}
+          width={canvas.carousel.width}
+          height={canvas.carousel.height}
+        />
+      </Folder>
+
+      <Folder name="Components">
+        {(
+          [
+            ["Components-Dark-4x5", DarkShowcase],
+            ["Components-Light-4x5", LightShowcase],
+            ["Components-Light-Ranking-4x5", LightRankingShowcase],
+          ] as const
+        ).map(([id, component]) => (
+          <Composition
+            key={id}
+            id={id}
+            component={component}
+            defaultProps={{ static: false }}
+            durationInFrames={SHOWCASE_FRAMES}
+            fps={canvas.carousel.fps}
+            width={canvas.carousel.width}
+            height={canvas.carousel.height}
+          />
+        ))}
+      </Folder>
+
+      <Folder name="Tests">
+        <Composition
+          id="Test-HeadlineFit"
+          component={HeadlineFitTest}
+          durationInFrames={1}
+          fps={canvas.carousel.fps}
+          width={canvas.carousel.width}
+          height={canvas.carousel.height}
+        />
+        <Composition
+          id="Test-HeadlineOverflow"
+          component={FitHeadlineOverflow}
+          durationInFrames={1}
           fps={canvas.carousel.fps}
           width={canvas.carousel.width}
           height={canvas.carousel.height}

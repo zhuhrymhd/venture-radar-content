@@ -1,14 +1,24 @@
-# components/ (step 3)
+# components/
 
-Reusable building blocks used by templates. Each one reads its styling from `src/brand/tokens.ts`.
+Reusable text and data components. See AGENTS.md → "Components" for the rules and usage.
 
-Planned:
-- **Headline**: big serif headline (88–110px) where one key phrase can be turquoise.
-- **Body / Subhead / Label**: Inter text blocks that follow the type scale.
-- **Highlight**: a solid turquoise block behind one key phrase.
-- **Logo**: small channel logo, placed top-left on slide 1 only.
-- **Data blocks**: big number + label, simple bar/compare charts using `chartSeries`.
-- **SourceLine**: small muted source credit.
-- **SafeArea**: wrapper that enforces the safe zones for the active canvas.
+| File | What it is |
+|---|---|
+| `Label.tsx` | Uppercase kicker (format name). |
+| `Headline.tsx` | Serif headline with `[[accent]]` markup, auto-fit (110→88px, ≤ 4 lines), optional `highlight` block. |
+| `Body.tsx` | Inter paragraph, auto-fit (42→38px, ≤ 3 lines). |
+| `HighlightBlock.tsx` | Turquoise block phrase with a left-to-right wipe. |
+| `Logo.tsx` | Wordmark placeholder; set `LOGO_FILES` to use an image from `public/logo/`. |
+| `SourceLine.tsx` | Muted source credit (required on data slides). |
+| `SwipeHint.tsx` | "Swipe →" for slide 1. |
+| `BigNumber.tsx` | Hero figure from `{ amount, currency }`, optional count-up. |
+| `FactRows.tsx` | 2–5 label/value rows. |
+| `RankList.tsx` | Up to 5 ranked rows (company, amount, descriptor). |
+| `Chip.tsx` | Sector/region pill, plus `ChipRow`. |
+| `SafeArea.tsx` | Safe-zone wrapper plus `useSafeZone` and `useContentWidth`. |
+| `theme.ts` | Colour roles per theme (`dark` / `light`), all from tokens. |
+| `sizes.ts` | Sizes not in the type scale, derived from tokens. |
+| `text/` | `[[accent]]` parser, auto-fit (`fitLines`, which throws `TextOverflowError`), `useFit`, `LineText`. |
+| `showcase/` | Preview compositions and the test composition (`npm test`). |
 
-Components must be canvas-agnostic (carousel now, reel later). Take the canvas or safe zone as a prop or from context; never hard-code 1080x1350.
+Every component takes `theme`, `delay` and `static`. Text components wait for fonts (`useFontsLoaded`) before measuring.

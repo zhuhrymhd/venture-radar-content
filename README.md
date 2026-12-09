@@ -30,6 +30,7 @@ In Studio, open **Carousel → Placeholder**. You should see "Tech & Venture Rad
 |---|---|
 | `npm run dev` | Start Remotion Studio (preview) |
 | `npm run typecheck` | TypeScript check |
+| `npm test` | Component tests: auto-fit, overflow errors, money formatting |
 | `npm run render -- <content.json>` | Render a post (placeholder, coming in a later step) |
 | `npm run render:backgrounds` | Re-render the background loops in `public/backgrounds/` (rarely needed) |
 | `npm run fetch:fonts` | Re-download the local font files (only to add a subset) |
@@ -53,10 +54,10 @@ npx remotion render Placeholder out/placeholder.mp4
 │  │  ├─ tokens.ts        # colours, fonts, type scale, spacing, sizes, safe zones
 │  │  └─ fonts.ts         # loads Source Serif 4 + Inter
 │  ├─ background/         # procedural background engine + BackgroundLoop
-│  ├─ components/         # (step 3) text blocks, highlight, logo, data blocks
+│  ├─ components/         # text + data components, showcases, tests
 │  ├─ templates/          # (step 4) dark-hero, light-data
 │  ├─ formats/            # (step 5) FUNDING ALERT, WEEK IN VC, EVENT RADAR…
-│  └─ lib/                # helpers (seeded random, loop, timing, colour)
+│  └─ lib/                # helpers (random, loop, timing, colour, motion, money)
 ├─ content/               # one input JSON per post
 ├─ public/
 │  ├─ backgrounds/        # rendered bg-loop-4x5.mp4 / bg-loop-9x16.mp4 (committed)

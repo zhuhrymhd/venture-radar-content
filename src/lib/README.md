@@ -6,5 +6,7 @@ Small framework-agnostic helpers shared across the project.
 - `loop.ts`: seamless-loop helpers (`loopPhase`, `osc`, `fract`).
 - `timing.ts`: frame/second conversion.
 - `color.ts`: hex → rgba, `clamp`, `smoothstep`.
+- `motion.ts`: **all animation timing** (`motion`, `progress`, `entranceStyle`). Tune globally here.
+- `money.ts`: `formatMoney({ amount, currency })` → €25M / $1.2B / AED 50M, plus count-up formatting.
 
-Planned: `text.ts` (split a headline into normal/highlighted phrases), `content.ts` (load and validate content JSON).
+Planned: `content.ts` (load and validate content JSON).
