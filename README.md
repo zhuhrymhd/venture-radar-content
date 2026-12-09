@@ -12,7 +12,7 @@ Built with [Remotion](https://www.remotion.dev) + React + TypeScript.
 
 - Node.js 24 LTS (see `.nvmrc`)
 - npm
-- Internet access on first render: `@remotion/google-fonts` fetches Source Serif 4 and Inter from Google Fonts.
+- No internet needed to render: fonts are local files in `public/fonts/`.
 
 ## Setup
 
@@ -31,6 +31,8 @@ In Studio, open **Carousel → Placeholder**. You should see "Tech & Venture Rad
 | `npm run dev` | Start Remotion Studio (preview) |
 | `npm run typecheck` | TypeScript check |
 | `npm run render -- <content.json>` | Render a post (placeholder, coming in a later step) |
+| `npm run render:backgrounds` | Re-render the background loops in `public/backgrounds/` (rarely needed) |
+| `npm run fetch:fonts` | Re-download the local font files (only to add a subset) |
 | `npm run upgrade` | Upgrade all Remotion packages together |
 
 Test render of the placeholder:
@@ -50,14 +52,15 @@ npx remotion render Placeholder out/placeholder.mp4
 │  ├─ brand/
 │  │  ├─ tokens.ts        # colours, fonts, type scale, spacing, sizes, safe zones
 │  │  └─ fonts.ts         # loads Source Serif 4 + Inter
-│  ├─ background/         # (step 2) procedural background engine
+│  ├─ background/         # procedural background engine + BackgroundLoop
 │  ├─ components/         # (step 3) text blocks, highlight, logo, data blocks
 │  ├─ templates/          # (step 4) dark-hero, light-data
 │  ├─ formats/            # (step 5) FUNDING ALERT, WEEK IN VC, EVENT RADAR…
-│  └─ lib/                # helpers (seeded random, timing…)
+│  └─ lib/                # helpers (seeded random, loop, timing, colour)
 ├─ content/               # one input JSON per post
 ├─ public/
-│  ├─ backgrounds/        # rendered bg-loop.mp4 (generated)
+│  ├─ backgrounds/        # rendered bg-loop-4x5.mp4 / bg-loop-9x16.mp4 (committed)
+│  ├─ fonts/              # Source Serif 4 + Inter (local, OFL)
 │  └─ logo/               # channel logo
 ├─ skills/                # (step 6) agent skills
 ├─ scripts/               # CLI scripts (render…)

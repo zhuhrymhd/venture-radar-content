@@ -57,9 +57,9 @@ export const chartSeries: readonly string[] = [
 // ---------------------------------------------------------------------------
 
 /**
- * CSS font-family names as registered by @remotion/google-fonts.
- * Note: the package registers "Source Serif 4" under the CSS name
- * "Source Serif Four". fonts.ts checks these match at load time.
+ * CSS font-family names registered by fonts.ts (from local files).
+ * "Source Serif 4" is registered as "Source Serif Four" because a family name
+ * with a bare number is fragile in CSS/FontFace parsing.
  */
 export const fontFamilies = {
   /** Headlines: Source Serif 4. */

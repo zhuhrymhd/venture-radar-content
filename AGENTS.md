@@ -63,11 +63,28 @@ content/<post>.json  →  format (src/formats)  →  templates (src/templates)  
 | Step | Folder | Status |
 |---|---|---|
 | 1 | Structure, config, docs | ✅ done |
-| 2 | `src/background/`: procedural background engine → `bg-loop.mp4` | ⏳ |
+| 2 | `src/background/`: procedural background engine → `bg-loop-4x5.mp4`, `bg-loop-9x16.mp4`; local fonts | ✅ done |
 | 3 | `src/components/`: text blocks, highlight, logo, data blocks | ⏳ |
 | 4 | `src/templates/`: `dark-hero`, `light-data` | ⏳ |
 | 5 | `src/formats/`: FUNDING ALERT, WEEK IN VC, EVENT RADAR… | ⏳ |
 | 6 | `skills/`: agent skills | ⏳ |
+
+### Background loop (dark slides)
+
+- **What it is:** a 30-second seamless loop of a deep-navy space with a slowly drifting network of turquoise/cyan nodes and lines, with depth (sharp nodes and blurred bokeh). It is denser and brighter on the right/lower-right and calm on the left, where headlines go.
+- **Source:** `src/background/NetworkBackground.tsx` (Canvas 2D, seeded, every motion a periodic function of the loop phase, so it loops without a jump).
+- **Rendered assets (committed):** `public/backgrounds/bg-loop-4x5.mp4` (carousel) and `bg-loop-9x16.mp4` (reel, for later).
+- **Agents reuse the MP4. Do not re-render it per post.** In templates, use `<BackgroundLoop>` (`src/background/BackgroundLoop.tsx`) and vary only:
+  - `seed` (e.g. post slug + slide index), which derives the defaults below,
+  - `startOffsetSeconds`: where in the loop the slide starts,
+  - `zoom` (1.0–1.1) and `pan` (small x/y shift, clamped so edges never show),
+  - `overlay`: dark gradient on the text side (default `left`, strength 0.55).
+- **Re-render only** when the engine or its defaults change, and only when asked: `npm run render:backgrounds` (about 1 minute for both). Then review `Background-TextTest-4x5` in Studio and commit the new MP4s.
+- **Preview compositions** (Studio → Background): `Background-4x5`, `Background-9x16`, `Background-TextTest-4x5`.
+
+### Fonts
+
+Fonts are **local files** in `public/fonts/` (Source Serif 4 and Inter, Google's variable fonts, latin + latin-ext, SIL OFL). Rendering needs no network. `src/brand/fonts.ts` registers them. To add a subset, run `npm run fetch:fonts` and update `fonts.ts`.
 
 Terms:
 - **Canvas**: output size (`carousel`, `reel`), defined in `tokens.canvas`.
@@ -83,7 +100,8 @@ npm install                                        # install dependencies
 npm run dev                                        # open Remotion Studio (preview)
 npm run typecheck                                  # TypeScript check
 npm run render -- content/<post>.json              # placeholder: not implemented yet
-npx remotion render Placeholder out/placeholder.mp4  # test render of the placeholder
+npm run render:backgrounds                         # re-render the background loops (rarely needed)
+npx remotion still Background-TextTest-4x5 out/text-test.png  # readability check still
 ```
 
 ---
@@ -94,4 +112,4 @@ npx remotion render Placeholder out/placeholder.mp4  # test render of the placeh
 - Build only the step you're asked to build. Leave later steps as placeholders.
 - Keep renders deterministic: use seeded random from `src/lib/`, never `Math.random()`.
 - Run `npm run typecheck` before you call a change done.
-- Rendered files go to `out/` (git-ignored). Never commit renders.
+- Rendered posts go to `out/` (git-ignored). Never commit them. The only committed renders are the shared background loops in `public/backgrounds/`.

@@ -1,10 +1,33 @@
-# background/ (step 2)
+# background/
 
-The procedural background engine for dark hero slides.
+The procedural background engine for dark hero slides, and the component templates use to play it.
 
-What will go here:
-- A deterministic, seeded animated background (deep navy base, subtle motion in brand tones). No stock footage, no AI imagery.
-- A Remotion composition that renders it as a seamless loop.
-- Output: `public/backgrounds/bg-loop.mp4`. Every dark slide plays this shared file, so we don't re-render the background for each post.
+| File | What it does |
+|---|---|
+| `NetworkBackground.tsx` | Draws the scene per frame on a Canvas 2D. Source of the MP4s. |
+| `scene.ts` | Builds all particles from a seed and computes motion per frame (pure data, no DOM). |
+| `draw.ts` | Draws the layers: gradient → far bokeh → network lines/nodes → near glows → streaks → grain. |
+| `sprites.ts` | Cached soft sprites (glow, bokeh, core) and static grain. |
+| `palette.ts` | Background colours, derived from brand tokens. |
+| `config.ts` | Loop length (30s), asset paths, default seed. |
+| `BackgroundLoop.tsx` | **What templates use.** Plays the rendered MP4 looped, with offset/zoom/pan and a text-side overlay. |
+| `BackgroundTextTest.tsx` | Preview only: background + sample text, for a readability check. |
 
-Rules: the same seed must always give the same frames. Colours come from `src/brand/tokens.ts` only.
+## Rules
+
+- Deterministic: all randomness comes from `src/lib/random.ts` with a seed.
+- Seamless: every moving value is a periodic function of θ = frame / loopFrames · 2π with integer harmonics. `speed` scales path size, not frequency, so the loop stays closed.
+- Why Canvas 2D (not three.js): the scene is flat 2D, additive `lighter` blending is native, cached sprites give cheap depth blur, and it renders fast and identically in headless Chrome without WebGL.
+
+## NetworkBackground props
+
+`seed`, `loopSeconds` (30), `density` (1), `speed` (1), `glow` (1), `grain` (1), `streaks` (1), `palette`, `focus` (`"right"` | `"center"` | `"left"`).
+
+## Re-rendering
+
+Normally not needed. Agents reuse the committed MP4s. If the engine changes:
+
+```bash
+npm run render:backgrounds            # both
+npm run render:backgrounds -- --only=4x5 --crf=16
+```
