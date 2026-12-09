@@ -14,6 +14,7 @@
     "render:post": "node scripts/render-post.mjs",
     "funding:build": "tsx scripts/funding.mts build",
     "funding:post": "tsx scripts/funding.mts post",
+    "log:published": "tsx scripts/log.mts published",
     "upgrade": "remotion upgrade",
     "render:backgrounds": "node scripts/render-backgrounds.mjs",
     "fetch:fonts": "node scripts/fetch-fonts.mjs",

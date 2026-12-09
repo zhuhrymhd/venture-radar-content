@@ -30,7 +30,7 @@ export const stripAccent = (input: string): string =>
     .map((p) => p.text)
     .join("");
 
-/** Words (split on whitespace), each keeping its accent parts. */
+/** Words (split on whitespace except non-breaking spaces), each keeping its accent parts. */
 export const toWords = (input: string): Word[] => {
   const words: Word[] = [];
   let current: Part[] = [];
@@ -41,10 +41,11 @@ export const toWords = (input: string): Word[] => {
     }
   };
   for (const part of parseAccent(input)) {
-    const chunks = part.text.split(/(\s+)/);
+    // Non-breaking spaces (U+00A0) keep their words together (e.g. "9\u00A0Dec\u00A02026").
+    const chunks = part.text.split(/([^\S\u00A0]+)/);
     for (const chunk of chunks) {
       if (chunk === "") continue;
-      if (/^\s+$/.test(chunk)) {
+      if (/^[^\S\u00A0]+$/.test(chunk)) {
         flush();
       } else {
         const prev = current[current.length - 1];

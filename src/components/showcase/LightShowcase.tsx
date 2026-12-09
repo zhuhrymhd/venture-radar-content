@@ -43,7 +43,7 @@ export const LightShowcase: React.FC<{ static?: boolean }> = ({ static: isStatic
         <Label text="Funding alert" theme="light" delay={0} static={isStatic} />
         <ChipRow items={["AI", "Europe"]} theme="light" delay={2} static={isStatic} />
       </div>
-      <div style={{ height: spacing.xl }} />
+      <div style={{ height: spacing.lg }} />
       <BigNumber
         money={{ amount: 25_000_000, currency: "EUR" }}
         label="Series A"
@@ -52,7 +52,7 @@ export const LightShowcase: React.FC<{ static?: boolean }> = ({ static: isStatic
         delay={4}
         static={isStatic}
       />
-      <div style={{ height: spacing.xl }} />
+      <div style={{ height: spacing.lg }} />
       <FactRows
         theme="light"
         delay={6}
@@ -65,7 +65,7 @@ export const LightShowcase: React.FC<{ static?: boolean }> = ({ static: isStatic
           { label: "Sector", value: "Freight compliance software" },
         ]}
       />
-      <div style={{ height: spacing.xl }} />
+      <div style={{ height: spacing.lg }} />
       <Body
         theme="light"
         text="Northwind will use the round to expand into Germany and the Nordics."
@@ -73,7 +73,7 @@ export const LightShowcase: React.FC<{ static?: boolean }> = ({ static: isStatic
         delay={16}
         static={isStatic}
       />
-      <div style={{ flex: 1, minHeight: spacing.lg }} />
+      <div style={{ flex: 1, minHeight: spacing.md }} />
       <SourceLine theme="light" text="Company announcement, 9 Dec 2026" delay={18} static={isStatic} />
     </SafeArea>
   </AbsoluteFill>

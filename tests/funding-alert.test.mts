@@ -16,7 +16,7 @@ import { CAPTION_WORDS } from "../src/formats/funding-alert/caption";
 import { selectHashtags } from "../src/formats/funding-alert/hashtags";
 import { validateFundingData } from "../src/formats/funding-alert/schema";
 import { checkCopy } from "../src/lib/copyGuard";
-import { checkDuplicate, readLog, upsertLogRow, writeLog, type LogRow } from "../src/lib/fundingLog";
+import { checkDuplicate, markPublished, readLog, upsertLogRow, writeLog, type LogRow } from "../src/lib/fundingLog";
 
 const SAMPLE_FILE = "data/funding/sample-northwind-ai.json";
 const sample = () => JSON.parse(readFileSync(SAMPLE_FILE, "utf8"));
@@ -167,6 +167,8 @@ const row = (over: Partial<LogRow> = {}): LogRow => ({
   sectors: "logistics; ai",
   source_url: "https://example.com/x",
   post_id: "2026-11-20-funding-alert-northwind-ai",
+  status: "rendered",
+  published_date: "",
   ...over,
 });
 const candidate = { postId: "2026-12-10-funding-alert-northwind-ai", company: "Northwind AI", stage: "series-a", announcedDate: "2026-12-09" };
@@ -194,6 +196,36 @@ test("funding log: CSV round-trip, append and replace by post id", () => {
   assert.equal(rows[0].amount, "26000000");
   writeFileSync(path, "date,company\n2026-01-01,X\n");
   throwsWith(() => readLog(path), "missing column");
+});
+
+test("funding log status: rendered → published, kept on re-render, duplicates count both", () => {
+  const path = join(mkdtempSync(join(tmpdir(), "tvr-log-")), "log.csv");
+  writeLog(path, [row()]);
+  assert.equal(readLog(path)[0].status, "rendered");
+  const marked = markPublished(path, row().post_id, "2026-11-21");
+  assert.equal(marked.status, "published");
+  assert.equal(readLog(path)[0].published_date, "2026-11-21");
+  throwsWith(() => markPublished(path, row().post_id, "2026-11-22"), "already marked published");
+  throwsWith(() => markPublished(path, "nope", "2026-11-22"), 'No row with post_id "nope"');
+  // Re-rendering a published post keeps it published.
+  upsertLogRow(path, row({ amount: "26000000" }));
+  assert.equal(readLog(path)[0].status, "published");
+  assert.equal(readLog(path)[0].amount, "26000000");
+  // Duplicates count rendered and published rows.
+  throwsWith(() => checkDuplicate(readLog(path), candidate), "Duplicate");
+  throwsWith(() => checkDuplicate([row({ status: "rendered" })], candidate), "Duplicate");
+  // Older logs without the new columns read as "rendered".
+  writeFileSync(path, "date,announced_date,company,stage,amount,currency,lead_investors,region,sectors,source_url,post_id\n2026-11-20,2026-11-20,X,seed,1,EUR,,europe,ai,https://x.io,p1\n");
+  assert.equal(readLog(path)[0].status, "rendered");
+});
+
+test("caption lists the lead + at most 3 other investors, then 'and others'", () => {
+  const many = build((d) => (d.round.otherInvestors = ["A Ventures", "B Capital", "C Partners", "D Fund", "E Labs"]));
+  assert.match(many.caption.text, /led by Harbor Lane Capital, with participation from A Ventures, B Capital, C Partners and others\./);
+  const facts = many.post.slides.find((s) => s.template === "LightFacts");
+  assert.ok(facts?.template === "LightFacts" && facts.props.facts.some((f) => f.value === "A Ventures, B Capital, C Partners + 2 more"));
+  const three = build((d) => (d.round.otherInvestors = ["A Ventures", "B Capital", "C Partners"]));
+  assert.match(three.caption.text, /with participation from A Ventures, B Capital and C Partners\./);
 });
 
 // --- Hashtags -----------------------------------------------------------------------

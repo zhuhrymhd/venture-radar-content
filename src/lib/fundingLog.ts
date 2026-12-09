@@ -25,9 +25,16 @@ export const LOG_COLUMNS = [
   "sectors",
   "source_url",
   "post_id",
+  "status",
+  "published_date",
 ] as const;
 
-export type LogRow = Record<(typeof LOG_COLUMNS)[number], string>;
+/** rendered = output made by funding:post; published = posted on Instagram (npm run log:published). */
+export type LogStatus = "rendered" | "published";
+export type LogRow = Record<(typeof LOG_COLUMNS)[number], string> & { status: LogStatus };
+
+/** Columns added later; older logs without them read as status "rendered", no published date. */
+const OPTIONAL_COLUMNS: Partial<Record<(typeof LOG_COLUMNS)[number], string>> = { status: "rendered", published_date: "" };
 
 // --- CSV ---------------------------------------------------------------------------
 
@@ -59,9 +66,17 @@ export const readLog = (path: string): LogRow[] => {
   if (!existsSync(path)) return [];
   const [header, ...rows] = parseCsv(readFileSync(path, "utf8"));
   if (!header) return [];
-  const missing = LOG_COLUMNS.filter((c) => !header.includes(c));
+  const missing = LOG_COLUMNS.filter((c) => !header.includes(c) && !(c in OPTIONAL_COLUMNS));
   if (missing.length) throw new Error(`${path}: missing column(s) ${missing.join(", ")}.`);
-  return rows.map((r) => Object.fromEntries(LOG_COLUMNS.map((c) => [c, r[header.indexOf(c)] ?? ""])) as LogRow);
+  return rows.map((r, i) => {
+    const row = Object.fromEntries(
+      LOG_COLUMNS.map((c) => [c, header.includes(c) ? (r[header.indexOf(c)] ?? "") : (OPTIONAL_COLUMNS[c] ?? "")]),
+    ) as LogRow;
+    if (row.status !== "rendered" && row.status !== "published") {
+      throw new Error(`${path}: row ${i + 2} has status "${row.status}" (expected rendered or published).`);
+    }
+    return row;
+  });
 };
 
 export const writeLog = (path: string, rows: LogRow[]) => {
@@ -70,14 +85,39 @@ export const writeLog = (path: string, rows: LogRow[]) => {
   writeFileSync(path, `${lines.join("\n")}\n`);
 };
 
-/** Appends the row, or replaces the row with the same post_id (a re-render of the same post). */
+/**
+ * Appends the row, or replaces the row with the same post_id (a re-render of the
+ * same post). A re-render keeps "published" status and date: rendering again
+ * doesn't un-publish a post.
+ */
 export const upsertLogRow = (path: string, row: LogRow): "appended" | "replaced" => {
   const rows = readLog(path);
   const i = rows.findIndex((r) => r.post_id === row.post_id);
-  if (i >= 0) rows[i] = row;
-  else rows.push(row);
+  if (i >= 0) {
+    const prev = rows[i];
+    rows[i] = prev.status === "published" ? { ...row, status: "published", published_date: prev.published_date } : row;
+  } else rows.push(row);
   writeLog(path, rows);
   return i >= 0 ? "replaced" : "appended";
+};
+
+/** Marks a logged post as published on Instagram. */
+export const markPublished = (path: string, postId: string, date: string): LogRow => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`Published date must be YYYY-MM-DD, got "${date}".`);
+  const rows = readLog(path);
+  const row = rows.find((r) => r.post_id === postId);
+  if (!row) {
+    const known = rows.slice(-5).map((r) => r.post_id).join(", ") || "none";
+    throw new Error(`No row with post_id "${postId}" in ${path}. Recent post ids: ${known}.`);
+  }
+  if (row.status === "published") {
+    throw new Error(`"${postId}" is already marked published (${row.published_date}).`);
+  }
+  if (date < row.date) throw new Error(`Published date ${date} is before the post date ${row.date}.`);
+  row.status = "published";
+  row.published_date = date;
+  writeLog(path, rows);
+  return row;
 };
 
 // --- Duplicate check ------------------------------------------------------------------
@@ -109,7 +149,7 @@ export class DuplicateError extends Error {
   }
 }
 
-/** Log rows for the same company + stage within 90 days (a re-render of the same post id doesn't count). */
+/** Log rows (rendered or published) for the same company + stage within 90 days (a re-render of the same post id doesn't count). */
 export const findDuplicates = (rows: LogRow[], c: DuplicateCandidate): LogRow[] =>
   rows.filter(
     (r) =>

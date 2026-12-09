@@ -68,7 +68,8 @@ export const BigNumber: React.FC<BigNumberProps> = ({
         style={{
           ...numberStyle,
           fontSize: fit.fontSize,
-          lineHeight: 1,
+          // Figures have no descenders: trim the empty space under the digits.
+          lineHeight: 0.86,
           color: roles.number,
           whiteSpace: "nowrap",
           ...entranceStyle(frame, delay, isStatic),

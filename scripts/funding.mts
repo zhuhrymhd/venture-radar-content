@@ -56,6 +56,8 @@ const logRowFor = (d: FundingInput, built: BuiltFundingAlert): LogRow => ({
   sectors: d.tags.sector.join("; "),
   source_url: (d.sources.find((s) => s.type === "official") ?? d.sources[0]).url,
   post_id: built.postId,
+  status: "rendered",
+  published_date: "",
 });
 
 try {

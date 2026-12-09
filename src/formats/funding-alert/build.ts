@@ -56,7 +56,8 @@ const sourceLine = (d: FundingData) => {
       if (!g.names.includes(s.name)) g.names.push(s.name);
     } else groups.push({ date: s.date, names: [s.name] });
   }
-  return groups.map((g) => `${g.names.join("; ")}, ${formatDate(g.date)}`).join("; ");
+  // Non-breaking spaces keep each date on one line.
+  return groups.map((g) => `${g.names.join("; ")}, ${formatDate(g.date).replace(/ /g, "\u00A0")}`).join("; ");
 };
 
 export const buildFundingAlert = (d: FundingInput): BuiltFundingAlert => {

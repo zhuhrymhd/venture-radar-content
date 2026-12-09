@@ -41,6 +41,13 @@ export class CaptionLengthError extends Error {
 export const listJoin = (items: readonly string[]): string =>
   items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
+/** Caption shows at most 3 other investors, then "and others". The full list stays on the LightFacts slide. */
+export const MAX_CAPTION_INVESTORS = 3;
+export const captionInvestors = (names: readonly string[]): string =>
+  names.length > MAX_CAPTION_INVESTORS
+    ? `${names.slice(0, MAX_CAPTION_INVESTORS).join(", ")} and others`
+    : listJoin(names);
+
 const ensurePeriod = (s: string) => (/[.!?]["”’)]?$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 
 /** Fact paragraph: amount, stage, investors, what the company does, use of funds. */
@@ -55,7 +62,7 @@ export const factParagraph = (d: FundingData): string => {
 
   let lead = `${d.company.name} ${reported ? verb.replace("has ", "has reportedly ") : verb} ${amount} in ${STAGES[stage].phrase}`;
   if (leads.length) lead += nonEquity ? ` from ${listJoin(leads)}` : ` led by ${listJoin(leads)}`;
-  if (others.length) lead += `, with participation from ${listJoin(others)}`;
+  if (others.length) lead += `, with participation from ${captionInvestors(others)}`;
   lead += ".";
 
   const what = `Based in ${d.company.hq.city}, ${d.company.hq.country}, the company ${d.company.oneLiner}.`;
