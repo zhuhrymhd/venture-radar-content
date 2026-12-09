@@ -17,7 +17,7 @@ import type { SlideContext } from "./context";
 import type { OutroProps } from "./schemas";
 
 export const Outro: React.FC<{ props: OutroProps; ctx: SlideContext }> = ({ props, ctx }) => {
-  const names = [...new Set(ctx.sources.map((s) => s.name))].join("; ");
+  const names = props.sourcesSummary ?? [...new Set(ctx.sources.map((s) => s.name))].join("; ");
   return (
     <AbsoluteFill>
       <BackgroundLoop seed={ctx.seed} />

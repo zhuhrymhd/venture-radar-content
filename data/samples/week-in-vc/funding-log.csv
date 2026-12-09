@@ -1,0 +1,8 @@
+date,announced_date,company,stage,amount,currency,lead_investors,region,sectors,source_url,source_name,post_id,status,published_date
+2026-12-01,2026-12-01,Halcyon Grid,series-b,60000000,USD,Granite Peak Partners,north-america,energy; climate,https://example.com/halcyon-grid/series-b,Halcyon Grid press release,sample-funding-alert-halcyon-grid,rendered,
+2026-12-02,2026-12-02,Lumora Health,series-a,28000000,EUR,Brightwater Ventures,europe,healthtech; ai,https://example.com/lumora-health/series-a,Lumora Health announcement,sample-funding-alert-lumora-health,published,2026-12-02
+2026-12-03,2026-12-02,Qasr Pay,series-a,150000000,AED,Dune Capital,middle-east,fintech,https://example.com/qasr-pay/series-a,Qasr Pay press release,sample-funding-alert-qasr-pay,rendered,
+2026-12-03,2026-12-03,Ferrovia Labs,seed,9500000,GBP,Kestrel Fund,europe,robotics; ai,https://example.com/ferrovia-labs/seed,Ferrovia Labs blog,sample-funding-alert-ferrovia-labs,rendered,
+2026-12-04,2026-12-04,Corvid Security,series-c,85000000,USD,Northline Growth,north-america,cybersecurity; ai,https://example.com/corvid-security/series-c,Corvid Security press release,sample-funding-alert-corvid-security,rendered,
+2026-12-05,2026-12-04,Tessel Data,seed,4000000,EUR,Atlas Partners,europe,data; saas,https://example.com/tessel-data/seed,Tessel Data announcement,sample-funding-alert-tessel-data,rendered,
+2026-12-08,2026-12-07,Outside Week Co,seed,3000000,USD,Somebody Capital,europe,ai,https://example.com/outside/seed,Outside press release,sample-funding-alert-outside-week,rendered,

@@ -24,6 +24,7 @@ export const LOG_COLUMNS = [
   "region",
   "sectors",
   "source_url",
+  "source_name",
   "post_id",
   "status",
   "published_date",
@@ -34,7 +35,21 @@ export type LogStatus = "rendered" | "published";
 export type LogRow = Record<(typeof LOG_COLUMNS)[number], string> & { status: LogStatus };
 
 /** Columns added later; older logs without them read as status "rendered", no published date. */
-const OPTIONAL_COLUMNS: Partial<Record<(typeof LOG_COLUMNS)[number], string>> = { status: "rendered", published_date: "" };
+const OPTIONAL_COLUMNS: Partial<Record<(typeof LOG_COLUMNS)[number], string>> = {
+  status: "rendered",
+  published_date: "",
+  source_name: "",
+};
+
+/** Source name of a row; older rows without one fall back to the URL's host. */
+export const sourceNameOf = (row: LogRow): string => {
+  if (row.source_name) return row.source_name;
+  try {
+    return new URL(row.source_url).hostname.replace(/^www\./, "");
+  } catch {
+    return row.source_url;
+  }
+};
 
 // --- CSV ---------------------------------------------------------------------------
 

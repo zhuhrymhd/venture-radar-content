@@ -166,6 +166,7 @@ const row = (over: Partial<LogRow> = {}): LogRow => ({
   region: "europe",
   sectors: "logistics; ai",
   source_url: "https://example.com/x",
+  source_name: "Northwind AI press release",
   post_id: "2026-11-20-funding-alert-northwind-ai",
   status: "rendered",
   published_date: "",

@@ -56,9 +56,11 @@ This repo produces the channel's motion content with Remotion.
 _This section will be filled in as each step is built._
 
 ```
-data/funding/<file>.json → format (src/formats) → content/<post-id>.json + caption → render → out/<post-id>/ → data/funding-log.csv
-                                                        ↓ templates (src/templates) ← components (src/components)
-                                                                                    ← background loop (public/backgrounds)
+data/funding/<file>.json ─ funding-alert ─┐
+data/funding-log.csv + data/fx/ ─ week-in-vc ─┼→ content/<post-id>.json + caption → render → out/<post-id>/
+data/events/<file>.json ─ event-radar ────┘            ↓ templates (src/templates) ← components (src/components)
+                                                                                   ← background loop (public/backgrounds)
+funding-alert renders add a row to data/funding-log.csv, which feeds week-in-vc.
 ```
 
 | Step | Folder | Status |
@@ -67,8 +69,11 @@ data/funding/<file>.json → format (src/formats) → content/<post-id>.json + c
 | 2 | `src/background/`: procedural background engine → `bg-loop-4x5.mp4`, `bg-loop-9x16.mp4`; local fonts | ✅ done |
 | 3 | `src/components/`: text blocks, highlight, logo, data blocks; motion in `src/lib/motion.ts` | ✅ done |
 | 4 | `src/templates/` (6 slide templates), `src/carousel/` (post JSON model, zod validation, compositions), `npm run render:post` | ✅ done |
-| 5 | `src/formats/funding-alert/`: data file → carousel + caption, copy guard, funding log + duplicate check (`npm run funding:build` / `funding:post`) | ✅ done (FUNDING ALERT; WEEK IN VC, EVENT RADAR… later) |
+| 5 | `src/formats/funding-alert/`: data file → carousel + caption, copy guard, funding log + duplicate check (`npm run funding:build` / `funding:post`) | ✅ done |
 | 6 | `.claude/skills/`: `funding-alert` (end-to-end workflow), `verify-sources` (shared verification rules) | ✅ done |
+| 7 | `src/formats/week-in-vc/`, `src/formats/event-radar/`, `LightEventList` template, skills `week-in-vc` + `event-radar` (`npm run week:*` / `events:*`) | ✅ done |
+
+**Phase 1 (steps 1–7) is done.** Phase 2 = reels and static posts (not in scope yet).
 
 ### Background loop (dark slides)
 
@@ -103,7 +108,8 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 | `FactRows` | 2–5 label/value rows with dividers: `rows={[{ label: "Lead investor", value: "…" }]}`. |
 | `RankList` | Up to 5 numbered rows: `items={[{ company, money, descriptor }]}`. |
 | `Chip` / `ChipRow` | Small pill for sector or region: `<ChipRow items={["AI", "Europe"]} />`. |
-| `SafeArea` | Wraps slide content in the safe zone (64px on carousels). |
+| `EventList` | 1–4 event rows: date block ("14–16" / "JAN"), name (max 2 lines), city + country, audience chip: `items={[{ name, startDate, endDate, city, country, audience }]}`. |
+| `SafeArea` | Wraps slide content in the safe zone (64px on carousels) and fails the render if content overflows it. |
 
 **Accent markup.** In `Headline` (and `Body`), text inside `[[double brackets]]` is the key phrase: turquoise on dark, navy on light. Turquoise text on white fails contrast, so light slides use navy for accent text. Use one accent phrase per headline. Unbalanced brackets throw.
 
@@ -112,10 +118,11 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 **Totals and rankings** (`lib/totals.ts`). `computeTotal(items, fx?)` sums same-currency amounts exactly (€34.5M). With mixed currencies it **requires** `fx = { base, rates, rateDate, source }` (`rates[CODE]` = value of 1 CODE in the base currency) and returns "approx. USD 1.27B". Without fx it throws, so the total can't be shown. `RankList` sorts by amount itself (mixed currencies need `fx`, too). `assertNoTypedFigures` rejects hand-typed amounts/percentages where a computed value is required.
 
 **Overflow rule.** Text components measure themselves with the real fonts. `Headline` shrinks from 110px to 88px to fit 4 lines, and `Body` from 42px to 38px to fit 3 lines. Labels, sources, fact values and rank rows have fixed sizes and line limits. If text can't fit at the minimum size, the render **fails with an error naming the text**. Shorten the text; never work around the limit.
+`SafeArea` adds a slide-level check: fixed gaps never shrink, and if the stacked content runs past the bottom of the safe zone the render fails with `SlideOverflowError` (overflow in px + the start of the slide's text) instead of squeezing.
 
 **Motion.** Fade + 20px rise, ease-out, lines and rows staggered by 4 frames. Highlight blocks wipe in left to right, then show their text. Entrances finish within about 1.2–1.4s, then hold. All timing lives in `src/lib/motion.ts`.
 
-**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` fails as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags).
+**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` fails as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags, log status; week in vc: <3 rounds, missing FX, mixed-currency ranking, computed figures; event radar: 6-week window, officialUrl, duplicates, pagination, caption).
 
 ### Templates (`src/templates/`)
 
@@ -128,7 +135,8 @@ Each template is a full 1080×1350 slide built only from components. Props are z
 | `LightFacts` | white | `label`, optional `chips` (≤3), `money` (BigNumber) + `moneyLabel`, `facts` (2–5 rows), optional `body`, `source`. |
 | `LightRanking` | white | `label`, `headline` (use `{{total}}` / `{{count}}`), `items` (1–5, sorted in code), optional `fx`, `source`. The FX source is appended to the source line. |
 | `LightText` | white | `label`, `kind` (`"context"` or `"analysis"`), `headline`, `body` (block centred vertically), `source` (pinned at the bottom). `kind: "analysis"` requires a label starting with "Analysis". |
-| `Outro` | video | Last slide only. Logo, tagline (default from `src/config/channel.ts`), "Follow @handle" (placeholder `@[HANDLE]` in `channel.ts`), and the post's source names. Optional `tagline` override; Roads2Rome / VentureFit Lens mentions are rejected. |
+| `Outro` | video | Last slide only. Logo, tagline (default from `src/config/channel.ts`), "Follow @handle" (placeholder `@[HANDLE]` in `channel.ts`), and the post's source names. Optional `tagline` override; optional `sourcesSummary` (≤ 120 chars) replaces the list of source names when it would be too long (full list stays in the post JSON). Roads2Rome / VentureFit Lens mentions are rejected. |
+| `LightEventList` | white | `label`, `events` (1–4: name, startDate, endDate, city, country, audience chip text), `source`. |
 
 Dark slides seed their `BackgroundLoop` from `<post id>:<slide index>`, so each starts at a different point in the loop.
 
@@ -175,7 +183,8 @@ About 1 minute for a 5-slide post. **Studio** (→ Carousel): `Slide` (one slide
 1. Write `data/funding/<YYYY-MM-DD>-<company-slug>.json` (date = post date; slug = company name, e.g. `northwind-ai`).
 2. `npm run funding:build -- data/funding/<file>.json`: validates the data, runs the duplicate check, writes `content/<post-id>.json` (post id `<date>-funding-alert-<slug>`) and `out/<post-id>/caption.txt`. No render. Review the caption here.
 3. `npm run funding:post -- data/funding/<file>.json`: build + render + caption. Output in `out/<post-id>/`: `slide-NN.mp4`, `cover.png`, `contact-sheet.png`, `caption.txt`.
-4. Only after a successful render, a row goes into `data/funding-log.csv` (commit it with the data file). Re-rendering the same post replaces its row.
+4. Only after a successful render, a row goes into `data/funding-log.csv` with `status: rendered` (commit it with the data file and content JSON). Re-rendering the same post replaces its row (a `published` status and date are kept).
+5. After the post is live on Instagram, a human (or an agent asked to) runs `npm run log:published -- <post-id>` (`--date=YYYY-MM-DD`, default today) to set `status: published` and `published_date`.
 
 Samples (`data/funding/sample-<slug>.json` with `"sample": true`) use fictional data and log to `out/funding-log.sample.csv`, never the real log.
 
@@ -211,7 +220,59 @@ Samples (`data/funding/sample-<slug>.json` with `"sample": true`) use fictional 
 
 **Copy guard** (`src/lib/copyGuard.ts`, shared by all formats). Banned hype words (`src/config/copy.ts`: revolutionary, game-changing, unbelievable, disrupt, groundbreaking, …, with their word forms) fail the build when found in the headline, statement, highlight, analysis or caption, **unless** the word is inside a quote with attribution (`"…," said Jane Doe`, `Jane Doe said: "…"`, `"…" — Jane Doe`). Typed figures in `copy.*` fail too.
 
-**Duplicate rule** (`src/lib/fundingLog.ts`). Before building: same company (name compared without case or punctuation) + same stage, announced within **90 days** of a logged row → fail. Set `"isUpdate": true` with an `"updateReason"` for a genuine follow-up. The log columns are `date, announced_date, company, stage, amount, currency, lead_investors, region, sectors, source_url, post_id`.
+**Duplicate rule** (`src/lib/fundingLog.ts`). Before building: same company (name compared without case or punctuation) + same stage, announced within **90 days** of a logged row → fail. Set `"isUpdate": true` with an `"updateReason"` for a genuine follow-up. Duplicates count rows of both statuses. The log columns are `date, announced_date, company, stage, amount, currency, lead_investors, region, sectors, source_url, source_name, post_id, status, published_date` (`status` = `rendered` | `published`; older logs without the last columns still read).
+
+**Caption investors.** The caption names the lead investor(s) plus at most 3 others, then "and others". The LightFacts slide shows at most 3 other investors + "+ N more"; the full list stays in the data file.
+
+### THE WEEK IN VC format (`src/formats/week-in-vc/`)
+
+A weekly recap built **only from `data/funding-log.csv` rows announced in one Monday–Sunday week** (already verified alerts, `rendered` or `published`). **Never new research.**
+
+**Workflow**
+1. `npm run week:build -- <monday>`: reads the week's rows, checks FX, writes `content/<monday>-week-in-vc.json` and `out/<post-id>/caption.txt`. The post date is the Monday after the week.
+2. Review, then `npm run week:post -- <monday>`: build + render (slides, cover, contact sheet, caption). Week posts don't write to the funding log.
+
+**Rules**
+- **Fewer than 3 rounds → the build fails.** Skip the week; never pad it.
+- **FX.** If the week has more than one currency, ranking and the total need `data/fx/<rate-date>.json` (otherwise the build fails): `{ base: "USD", rateDate, source: { name, url }, rates: { EUR: 1.0841, … } }`, `rates[CODE]` = value of 1 CODE in USD, official rates (ECB euro reference rates preferred) for the **last business day of the week**. The file's rate date must be inside the week and cover every currency. The build picks the latest FX file dated inside the week (or `--fx=<path>`). Slides show **original amounts**; USD is used only for ranking and the "approx. USD" total.
+- **Optional weekly note** `data/week-in-vc/<monday>.json`: `analysis { headline, body }` (opinion → "Analysis" slide + "Our read:"; typed figures are rejected) and `sectorWatch: false` to drop the sector slide.
+- All counts, totals, rankings and sector/region counts are computed in code.
+
+**Slides built:** DarkHero (label "The Week in VC", headline "This week: [[N rounds]] worth <total>", highlight = date range) → LightRanking (top 5 by USD, original amounts, descriptor stage · sector · region; FX source on the source line) → LightText "Sector watch" (computed top sectors and region counts) → LightText "Analysis" (only with a note analysis) → Outro (sources summary).
+
+**Caption:** headline line; facts (count, range, approx. total, the 3 largest rounds, most active sector, region counts, FX note), then "Our read:" if any; **50–100 words**; "Sources:" names the original alerts' sources (log `source_name`) and the FX source; 5–8 curated hashtags (core, sectors, regions). Copy guard applies.
+
+**Samples:** `npm run week:build -- 2026-11-30 --sample` reads `data/samples/week-in-vc/` (fictional log, FX file and note, all marked sample). Never the real log.
+
+### EVENT RADAR format (`src/formats/event-radar/`)
+
+Upcoming tech, startup and VC events in the next 6 weeks.
+
+**Workflow**
+1. Write `data/events/<YYYY-MM-DD>-radar.json` (date = post date).
+2. `npm run events:build -- data/events/<file>.json`: validates, writes `content/<date>-event-radar.json` + `caption.txt`.
+3. Review, then `npm run events:post -- data/events/<file>.json`: build + render.
+
+**Data fields** (zod, `src/formats/event-radar/schema.ts`; unknown fields are rejected)
+
+| Field | Rules |
+|---|---|
+| `events[]` | **3–12** events; no duplicates (same name, ignoring case/punctuation, and start date) |
+| `name` | as the organizer writes it (≤ 80 chars, max 2 lines on the slide) |
+| `startDate`, `endDate` | `YYYY-MM-DD`; start **after the post date** and **within 42 days** (6 weeks); end ≥ start |
+| `city`, `country`, `region` | region: `europe`, `north-america`, `middle-east`, `other` |
+| `audience` | `founders`, `investors`, `tech executives`, `mixed` (chip text from `src/config/events.ts`) |
+| `organizer` | required |
+| `officialUrl` | **required**: the organizer's own site or registration page (goes in the link in bio) |
+| `sources[] { name, url, date }` | ≥ 1; the organizer page counts |
+| `verifiedOn` | date dates/city/link were checked on the organizer's site (not after the post date) |
+| `intro` | optional caption intro sentence (≤ 200 chars, no figures needed: the count is computed) |
+
+Samples: `data/events/sample-radar.json` with `"sample": true` and a `"postDate"`.
+
+**Slides built:** DarkHero (label "Event radar", headline "[[N events]] to watch in the next six weeks", highlight = date span) → LightEventList × as many as needed (sorted by date, up to 4 per slide, pages balanced, labelled "Event radar · 1/3"; 12 events = 3 slides, so the 10-slide maximum is never reached) → Outro (sources summary "organizer websites").
+
+**Caption:** headline line, intro, one line per event (`• Name: 14–16 Jan 2027, City`), "Official links: link in bio.", 5–8 curated hashtags from `src/config/events.ts` + region tags. Max **150 words**. The copy guard checks our own copy (headline, intro); event names are proper nouns.
 
 ### Agent skills (`.claude/skills/`)
 
@@ -220,7 +281,9 @@ Claude Code discovers skills here. Other agents can read the same `SKILL.md` fil
 | Skill | Use |
 |---|---|
 | `funding-alert` | "Make today's funding alerts": scope (last 48h, Europe / North America / Middle East, tech) → search → dedupe against `data/funding-log.csv` and `data/funding/` → select up to 4 (targets, not quotas) → verify → write data files → `funding:build` + self-review checklist → `funding:post` → report produced and skipped items. Never publishes or schedules. |
-| `verify-sources` | Shared by all formats. Source tiers (1 official, 2 reputable media, 3 not enough), confirmed vs reported vs skip, field-by-field checks (amount and currency never converted, announcement date not article date, only confirmed investors), conflicts, verification notes. |
+| `week-in-vc` | "Make this week's Week in VC": pick the last full Mon–Sun week → check the log has ≥ 3 rounds (else skip) → fetch official FX rates (ECB) for the last business day → optional analysis note → `week:build` + self-review → `week:post` → report. |
+| `event-radar` | "Make the event radar for the next 6 weeks": find events (Europe / North America / Middle East) → verify name, dates, city and registration link **on the organizer's own site** (never only a listing site) → skip unverified → write data file → `events:build` + self-review → `events:post` → report produced and skipped (with reasons) plus the official links for the bio. |
+| `verify-sources` | Shared by all formats (incl. event and FX rules). Source tiers (1 official, 2 reputable media, 3 not enough), confirmed vs reported vs skip, field-by-field checks (amount and currency never converted, announcement date not article date, only confirmed investors), conflicts, verification notes. |
 
 `CLAUDE.md` at the repo root imports this file, so Claude Code always loads it.
 
@@ -241,9 +304,14 @@ Terms:
 npm install                                        # install dependencies
 npm run dev                                        # open Remotion Studio (preview)
 npm run typecheck                                  # TypeScript check
-npm test                                           # renderer tests + funding alert tests (tests/*.test.mts)
+npm test                                           # renderer tests + format tests (tests/*.test.mts)
 npm run funding:build -- data/funding/<file>.json  # funding alert: validate + build content JSON + caption (no render)
 npm run funding:post -- data/funding/<file>.json   # funding alert: build + render + log
+npm run log:published -- <post-id>                 # mark a funding alert as published (after posting on Instagram)
+npm run week:build -- <monday>                     # week in vc: build from the funding log (no render); --sample for the fixture
+npm run week:post -- <monday>                      # week in vc: build + render
+npm run events:build -- data/events/<file>.json    # event radar: validate + build (no render)
+npm run events:post -- data/events/<file>.json     # event radar: build + render
 npm run render:post -- content/<post>.json         # render any carousel post JSON → out/<post-id>/
 npm run render:backgrounds                         # re-render the background loops (rarely needed)
 npx remotion still Background-TextTest-4x5 out/text-test.png  # readability check still

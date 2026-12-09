@@ -72,6 +72,25 @@ export const lightTextSchema = z
     path: ["label"],
   });
 
+/** Event list on white: up to 4 events per slide (EVENT RADAR). */
+export const lightEventListSchema = z.strictObject({
+  label: text,
+  events: z
+    .array(
+      z.strictObject({
+        name: text,
+        startDate: z.iso.date(),
+        endDate: z.iso.date(),
+        city: text,
+        country: text,
+        audience: text.max(24),
+      }),
+    )
+    .min(1)
+    .max(4),
+  source: text,
+});
+
 const NO_SALES = /roads\s*2\s*rome|venture\s*fit/i;
 
 /** Last slide. Handle and tagline come from src/config/channel.ts; sources from the post. */
@@ -79,6 +98,8 @@ export const outroSchema = z.strictObject({
   tagline: text
     .refine((t) => !NO_SALES.test(t), "The Outro must not promote Roads2Rome or VentureFit Lens.")
     .optional(),
+  /** Short summary instead of listing every source name (e.g. "Organizer websites"). Full list stays in the post JSON. */
+  sourcesSummary: text.max(120).optional(),
 });
 
 export type DarkHeroProps = z.infer<typeof darkHeroSchema>;
@@ -87,3 +108,4 @@ export type LightFactsProps = z.infer<typeof lightFactsSchema>;
 export type LightRankingProps = z.infer<typeof lightRankingSchema>;
 export type LightTextProps = z.infer<typeof lightTextSchema>;
 export type OutroProps = z.infer<typeof outroSchema>;
+export type LightEventListProps = z.infer<typeof lightEventListSchema>;

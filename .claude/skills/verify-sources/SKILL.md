@@ -38,6 +38,17 @@ Independent means different publishers that each did their own reporting. Two ar
 - **Company HQ and what it does**: from the company's own site or the announcement. City and country of headquarters, not of an office.
 - **Why it matters**: must be backed by one of the listed sources (`whyItMattersSource`). If no source supports it, it's opinion: move it into `context.analysis` or drop it.
 
+### Events (EVENT RADAR)
+
+- **Only the organizer's own site** (or its official registration page) confirms an event: name, start/end dates, city and country, registration link, organizer. A listing site, aggregator, media round-up or social post alone is **not enough → skip**.
+- "Dates TBC", postponed, cancelled or online-only → skip.
+- Record `verifiedOn` (the day you checked) and the organizer page as a source.
+
+### FX rates (THE WEEK IN VC)
+
+- **Official sources only**: ECB euro reference rates (preferred) or the currency's central bank. Never converter sites, blogs or memory.
+- Rates for the **last business day of the week**; record the source name, URL and rate date in `data/fx/<rate-date>.json`.
+
 ## 4. Conflicts
 
 - Sources disagree (amount, stage, investors, date): **use the official source** and record the conflict in the verification notes (what each source says).

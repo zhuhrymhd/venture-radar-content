@@ -13,3 +13,4 @@ export { SafeArea, useContentWidth, useSafeZone } from "./SafeArea";
 export { themes, type BaseProps, type Theme, type ThemeRoles } from "./theme";
 export { parseAccent, stripAccent } from "./text/accent";
 export { fitLines, TextOverflowError } from "./text/fit";
+export { EventList, dateBlockText, type EventItem, type EventListProps } from "./EventRow";

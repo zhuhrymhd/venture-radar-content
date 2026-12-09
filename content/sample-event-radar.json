@@ -1,0 +1,134 @@
+{
+  "id": "sample-event-radar",
+  "date": "2026-12-09",
+  "format": "event-radar",
+  "caption": "7 events to watch in the next six weeks\n\n7 tech, startup and VC events in Europe, North America and the Middle East over the next six weeks.\n\n• Applied AI Leaders Day: 16 Dec 2026, Toronto\n• Riyadh Startup Expo: 29 Dec 2026 – 2 Jan 2027, Riyadh\n• Fintech Builders Meetup: 8 Jan 2027, London\n• Cloud Infrastructure Executive Forum: 12–13 Jan 2027, San Francisco\n• Nordic Founders Summit: 13–14 Jan 2027, Stockholm\n• Climate Tech Investor Week: 18–20 Jan 2027, Amsterdam\n• Gulf Venture Forum: 19–21 Jan 2027, Dubai\n\nOfficial links: link in bio.\n\n#TechEvents #StartupEvents #TechLeadership #Founders #VentureCapital #NorthAmericanStartups #MENAStartups #EuropeanStartups\n",
+  "sources": [
+    {
+      "name": "Applied AI Leaders Day website",
+      "url": "https://example.com/events/applied-ai-leaders-day",
+      "date": "2026-12-07"
+    },
+    {
+      "name": "Riyadh Startup Expo website",
+      "url": "https://example.com/events/riyadh-startup-expo",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "Fintech Builders Club website",
+      "url": "https://example.com/events/fintech-builders-meetup",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "Infra Leaders Group website",
+      "url": "https://example.com/events/cloud-infra-forum",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "Nordic Founders Summit website",
+      "url": "https://example.com/events/nordic-founders-summit",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "Climate Tech Investor Week website",
+      "url": "https://example.com/events/climate-tech-investor-week",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "Gulf Venture Forum website",
+      "url": "https://example.com/events/gulf-venture-forum",
+      "date": "2026-12-08"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Event radar",
+        "headline": "[[7 events]] to watch in the next six weeks",
+        "highlight": "16 Dec 2026 – 21 Jan 2027"
+      }
+    },
+    {
+      "template": "LightEventList",
+      "props": {
+        "label": "Event radar · 1/2",
+        "events": [
+          {
+            "name": "Applied AI Leaders Day",
+            "startDate": "2026-12-16",
+            "endDate": "2026-12-16",
+            "city": "Toronto",
+            "country": "Canada",
+            "audience": "Tech executives"
+          },
+          {
+            "name": "Riyadh Startup Expo",
+            "startDate": "2026-12-29",
+            "endDate": "2027-01-02",
+            "city": "Riyadh",
+            "country": "Saudi Arabia",
+            "audience": "Mixed audience"
+          },
+          {
+            "name": "Fintech Builders Meetup",
+            "startDate": "2027-01-08",
+            "endDate": "2027-01-08",
+            "city": "London",
+            "country": "United Kingdom",
+            "audience": "Founders"
+          },
+          {
+            "name": "Cloud Infrastructure Executive Forum",
+            "startDate": "2027-01-12",
+            "endDate": "2027-01-13",
+            "city": "San Francisco",
+            "country": "United States",
+            "audience": "Tech executives"
+          }
+        ],
+        "source": "Organizer websites, checked 8 Dec 2026"
+      }
+    },
+    {
+      "template": "LightEventList",
+      "props": {
+        "label": "Event radar · 2/2",
+        "events": [
+          {
+            "name": "Nordic Founders Summit",
+            "startDate": "2027-01-13",
+            "endDate": "2027-01-14",
+            "city": "Stockholm",
+            "country": "Sweden",
+            "audience": "Founders"
+          },
+          {
+            "name": "Climate Tech Investor Week",
+            "startDate": "2027-01-18",
+            "endDate": "2027-01-20",
+            "city": "Amsterdam",
+            "country": "Netherlands",
+            "audience": "Investors"
+          },
+          {
+            "name": "Gulf Venture Forum",
+            "startDate": "2027-01-19",
+            "endDate": "2027-01-21",
+            "city": "Dubai",
+            "country": "UAE",
+            "audience": "Investors"
+          }
+        ],
+        "source": "Organizer websites, checked 8 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Startup and VC events for founders, tech and investors",
+        "sourcesSummary": "organizer websites (official links in bio)"
+      }
+    }
+  ]
+}

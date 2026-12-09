@@ -44,6 +44,8 @@ const load = (): FundingInput => {
   return validateFundingData(raw, path);
 };
 
+const primarySource = (d: FundingInput) => d.sources.find((s) => s.type === "official") ?? d.sources[0];
+
 const logRowFor = (d: FundingInput, built: BuiltFundingAlert): LogRow => ({
   date: built.postDate,
   announced_date: d.round.announcedDate,
@@ -54,7 +56,8 @@ const logRowFor = (d: FundingInput, built: BuiltFundingAlert): LogRow => ({
   lead_investors: d.round.leadInvestors.join("; "),
   region: d.tags.region,
   sectors: d.tags.sector.join("; "),
-  source_url: (d.sources.find((s) => s.type === "official") ?? d.sources[0]).url,
+  source_url: primarySource(d).url,
+  source_name: primarySource(d).name,
   post_id: built.postId,
   status: "rendered",
   published_date: "",

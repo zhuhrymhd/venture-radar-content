@@ -13,6 +13,7 @@ import { resolveRanking } from "../templates/ranking";
 import {
   darkHeroSchema,
   darkStatementSchema,
+  lightEventListSchema,
   lightFactsSchema,
   lightRankingSchema,
   lightTextSchema,
@@ -27,6 +28,7 @@ export const slideSchema = z.discriminatedUnion("template", [
   z.strictObject({ template: z.literal("LightFacts"), props: lightFactsSchema, durationSeconds }),
   z.strictObject({ template: z.literal("LightRanking"), props: lightRankingSchema, durationSeconds }),
   z.strictObject({ template: z.literal("LightText"), props: lightTextSchema, durationSeconds }),
+  z.strictObject({ template: z.literal("LightEventList"), props: lightEventListSchema, durationSeconds }),
   z.strictObject({ template: z.literal("Outro"), props: outroSchema, durationSeconds }),
 ]);
 
