@@ -4,6 +4,11 @@
  * buildScene() creates every particle once from a seed. Per frame, the drawing
  * code calls position()/twinkle() with the loop phase θ ∈ [0, 2π). All motion
  * uses integer harmonics of θ, so the loop is seamless.
+ *
+ * Structure:
+ *   - one HERO cluster: dense, bright, short links, on the focus side
+ *   - a sparse FIELD network elsewhere: few nodes, longer and dimmer links
+ *   - far bokeh dust, near soft lights, light beams and an optional streak
  */
 
 import { clamp, smoothstep } from "../lib/color";
@@ -16,11 +21,18 @@ export type Focus = "right" | "center" | "left";
 const REF_W = 1080;
 const REF_AREA = 1080 * 1350;
 
-/** Where the network is densest and brightest (normalised coordinates). */
+/** Centre of the brightness/density field (normalised). */
 const FOCUS_POINTS: Record<Focus, { x: number; y: number }> = {
   right: { x: 0.8, y: 0.68 },
   center: { x: 0.5, y: 0.55 },
   left: { x: 0.2, y: 0.68 },
+};
+
+/** Centre of the hero cluster (normalised). Hugs the edge on left/right. */
+const HERO_POINTS: Record<Focus, { x: number; y: number }> = {
+  right: { x: 0.87, y: 0.71 },
+  center: { x: 0.5, y: 0.58 },
+  left: { x: 0.13, y: 0.71 },
 };
 
 /** A point that drifts on a closed Lissajous path. */
@@ -47,13 +59,16 @@ export type ColorIndex = 0 | 1; // 0 = primary, 1 = secondary
 
 export type NetNode = Mover &
   Twinkle & {
-    /** Brightness from the composition-bias field (0..1). */
+    /** Brightness 0..1 (composition bias, or cluster falloff for hero nodes). */
     bright: number;
     /** Core radius in px. */
     r: number;
     /** Out-of-focus node, drawn as a soft bokeh disc. */
     soft: boolean;
     color: ColorIndex;
+    /** Link reach in px. A pair links when closer than the mean of both reaches. */
+    reach: number;
+    hero: boolean;
   };
 
 export type FarParticle = Mover & Twinkle & { r: number; alpha: number; color: ColorIndex };
@@ -76,18 +91,34 @@ export type Streak = {
   alpha: number;
 };
 
+/** A soft, almost static light beam that sways and breathes slightly. */
+export type Beam = {
+  x: number;
+  y: number;
+  /** Rotation from vertical, radians. */
+  angle: number;
+  length: number;
+  width: number;
+  sway: number;
+  swayK: number;
+  swayP: number;
+  breatheK: number;
+  breatheP: number;
+  alpha: number;
+};
+
 export type Scene = {
   width: number;
   height: number;
   /** Size unit: 1 at 1080px width. */
   u: number;
   focus: { x: number; y: number };
+  hero: { x: number; y: number; radius: number };
   far: FarParticle[];
   nodes: NetNode[];
   near: NearLight[];
   streaks: Streak[];
-  /** Max line length between nodes, px. */
-  linkDistance: number;
+  beams: Beam[];
 };
 
 export type SceneParams = {
@@ -97,6 +128,7 @@ export type SceneParams = {
   density: number;
   focus: Focus;
   streaks: number;
+  beams: number;
 };
 
 /** Composition-bias field: 1 near the focus, fading to ~0 on the calm side. */
@@ -162,53 +194,77 @@ const samplePoint = (
   return { x: f.x, y: f.y, field: 1 };
 };
 
-export const buildScene = ({ width, height, seed, density, focus, streaks }: SceneParams): Scene => {
+export const buildScene = ({ width, height, seed, density, focus, streaks, beams }: SceneParams): Scene => {
   const u = width / REF_W;
   const aspect = height / width;
   const areaScale = (width * height) / REF_AREA;
   const d = Math.max(0, density);
+  const f = FOCUS_POINTS[focus];
+  const h = HERO_POINTS[focus];
+  const hero = { x: h.x * width, y: h.y * height, radius: 0.15 * width };
 
-  // --- far layer: small, dim, blurred -------------------------------------
+  // --- far layer: small, dim, blurred dust ---------------------------------
   const farRng = createRng(subSeed(seed, "far"));
-  const far: FarParticle[] = Array.from({ length: Math.round(110 * d * areaScale) }, () => {
-    const p = samplePoint(farRng, focus, aspect, 0.05, 0.22);
+  const far: FarParticle[] = Array.from({ length: Math.round(90 * d * areaScale) }, () => {
+    const p = samplePoint(farRng, focus, aspect, 0.05, 0.18);
     return {
       ...makeMover(farRng, p.x * width, p.y * height, range(farRng, 8, 22) * u),
       ...makeTwinkle(farRng, 0.35),
       r: range(farRng, 3, 10) * u,
-      alpha: range(farRng, 0.1, 0.32) * (0.2 + 0.8 * p.field),
+      alpha: range(farRng, 0.08, 0.28) * (0.15 + 0.85 * p.field),
       color: chance(farRng, 0.55) ? 1 : 0,
     };
   });
 
-  // --- network nodes --------------------------------------------------------
-  const netRng = createRng(subSeed(seed, "net"));
-  const nodes: NetNode[] = Array.from({ length: Math.round(140 * d * areaScale) }, () => {
-    const p = samplePoint(netRng, focus, aspect, 0.08, 0.06);
-    const z = netRng(); // depth 0 (far) … 1 (near)
-    const soft = z > 0.86 || z < 0.1;
+  // --- field network: sparse, long dim links --------------------------------
+  const fieldRng = createRng(subSeed(seed, "field"));
+  const fieldNodes: NetNode[] = Array.from({ length: Math.round(52 * d * areaScale) }, () => {
+    const p = samplePoint(fieldRng, focus, aspect, 0.08, 0.05);
+    const z = fieldRng();
+    const soft = z > 0.88;
     return {
-      ...makeMover(netRng, p.x * width, p.y * height, range(netRng, 16, 46) * u * (0.6 + 0.7 * z)),
-      ...makeTwinkle(netRng, 0.3),
-      bright: p.field,
-      r: soft ? range(netRng, 6, 13) * u : range(netRng, 1.5, 3.4) * u * (0.75 + 0.5 * z),
+      ...makeMover(fieldRng, p.x * width, p.y * height, range(fieldRng, 18, 50) * u * (0.6 + 0.7 * z)),
+      ...makeTwinkle(fieldRng, 0.3),
+      bright: 0.15 + 0.6 * p.field,
+      r: soft ? range(fieldRng, 6, 12) * u : range(fieldRng, 1.4, 2.8) * u,
       soft,
-      color: chance(netRng, 0.7) ? 0 : 1,
+      color: chance(fieldRng, 0.7) ? 0 : 1,
+      reach: 250 * u,
+      hero: false,
     };
   });
 
-  // --- near layer: big soft lights + a few out-of-focus discs ----------------
+  // --- hero cluster: dense, bright, short links -----------------------------------
+  const heroRng = createRng(subSeed(seed, "hero"));
+  const sx = 0.115 * width;
+  const sy = 0.15 * width;
+  const heroNodes: NetNode[] = Array.from({ length: Math.round(46 * d) }, () => {
+    const gx = gaussian(heroRng);
+    const gy = gaussian(heroRng);
+    const falloff = Math.exp(-(gx * gx + gy * gy) / 2.4); // 1 at centre
+    const soft = chance(heroRng, 0.14);
+    return {
+      ...makeMover(heroRng, hero.x + gx * sx, hero.y + gy * sy, range(heroRng, 8, 26) * u),
+      ...makeTwinkle(heroRng, 0.25),
+      bright: 0.62 + 0.38 * falloff,
+      r: soft ? range(heroRng, 7, 15) * u : range(heroRng, 1.9, 4.2) * u * (0.8 + 0.4 * falloff),
+      soft,
+      color: chance(heroRng, 0.6) ? 0 : 1,
+      reach: 128 * u,
+      hero: true,
+    };
+  });
+
+  // --- near layer: few big soft lights + out-of-focus discs ---------------------------
   const nearRng = createRng(subSeed(seed, "near"));
-  const f = FOCUS_POINTS[focus];
   const near: NearLight[] = [];
-  const glowCount = Math.max(3, Math.round(6 * Math.sqrt(areaScale)));
-  for (let i = 0; i < glowCount; i++) {
-    const x = clamp(f.x + gaussian(nearRng) * 0.22, -0.1, 1.1);
-    const y = clamp(f.y + (gaussian(nearRng) * 0.22) / aspect, -0.1, 1.1);
+  for (let i = 0; i < 4; i++) {
+    const x = clamp(h.x + gaussian(nearRng) * 0.16, -0.1, 1.1);
+    const y = clamp(h.y + (gaussian(nearRng) * 0.16) / aspect, -0.1, 1.1);
     near.push({
       ...makeMover(nearRng, x * width, y * height, range(nearRng, 30, 70) * u),
-      r: range(nearRng, 90, 230) * u,
-      alpha: range(nearRng, 0.05, 0.11),
+      r: range(nearRng, 90, 200) * u,
+      alpha: range(nearRng, 0.04, 0.08),
       kind: "glow",
       color: chance(nearRng, 0.6) ? 0 : 1,
     });
@@ -219,13 +275,13 @@ export const buildScene = ({ width, height, seed, density, focus, streaks }: Sce
     near.push({
       ...makeMover(nearRng, p.x * width, p.y * height, range(nearRng, 40, 85) * u),
       r: range(nearRng, 16, 40) * u,
-      alpha: range(nearRng, 0.05, 0.11) * (0.4 + 0.6 * p.field),
+      alpha: range(nearRng, 0.05, 0.1) * (0.4 + 0.6 * p.field),
       kind: "bokeh",
       color: chance(nearRng, 0.5) ? 0 : 1,
     });
   }
 
-  // --- light streaks -----------------------------------------------------------
+  // --- light streaks (move across once per loop) ----------------------------------------
   const streakRng = createRng(subSeed(seed, "streak"));
   const diag = Math.hypot(width, height);
   const streakList: Streak[] = Array.from({ length: Math.max(0, Math.round(streaks)) }, (_, i) => {
@@ -238,20 +294,38 @@ export const buildScene = ({ width, height, seed, density, focus, streaks }: Sce
       length: range(streakRng, 0.32, 0.5) * width,
       travel: diag * 1.25,
       offset: fract(i / Math.max(1, streaks) + range(streakRng, 0, 0.3)),
-      alpha: range(streakRng, 0.22, 0.34),
+      alpha: range(streakRng, 0.16, 0.24),
     };
   });
+
+  // --- beams near the cluster ----------------------------------------------------------------
+  const beamRng = createRng(subSeed(seed, "beam"));
+  const side = focus === "left" ? -1 : 1;
+  const beamList: Beam[] = Array.from({ length: Math.max(0, Math.round(beams)) }, (_, i) => ({
+    x: hero.x + side * (i === 0 ? range(beamRng, -0.1, -0.04) : range(beamRng, 0.02, 0.07)) * width,
+    y: hero.y - range(beamRng, 0.05, 0.12) * height,
+    angle: side * range(beamRng, 0.12, 0.3),
+    length: height * range(beamRng, 1.0, 1.25),
+    width: range(beamRng, 50, 90) * u,
+    sway: range(beamRng, 10, 22) * u,
+    swayK: 1,
+    swayP: range(beamRng, 0, TAU),
+    breatheK: pick(beamRng, [1, 2]),
+    breatheP: range(beamRng, 0, TAU),
+    alpha: range(beamRng, 0.055, 0.085),
+  }));
 
   return {
     width,
     height,
     u,
     focus: f,
+    hero,
     far,
-    nodes,
+    nodes: [...fieldNodes, ...heroNodes],
     near,
     streaks: streakList,
-    linkDistance: 160 * u,
+    beams: beamList,
   };
 };
 
@@ -272,3 +346,9 @@ export const streakState = (s: Streak, theta: number) => {
   const along = (t - 0.5) * s.travel;
   return { x: s.cx + s.dirX * along, y: s.cy + s.dirY * along, envelope };
 };
+
+/** Beam offset and brightness at θ (periodic). */
+export const beamState = (b: Beam, theta: number) => ({
+  dx: b.sway * Math.sin(b.swayK * theta + b.swayP),
+  alpha: b.alpha * (0.75 + 0.25 * Math.sin(b.breatheK * theta + b.breatheP)),
+});

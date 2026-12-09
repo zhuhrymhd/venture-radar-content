@@ -14,6 +14,63 @@ export type SpriteSet = {
   bokeh: [HTMLCanvasElement, HTMLCanvasElement];
   /** Small sharp node core with a hot centre. */
   core: [HTMLCanvasElement, HTMLCanvasElement];
+  /** Soft vertical light beam, fading to both ends and both sides. */
+  beam: HTMLCanvasElement;
+};
+
+/** Offscreen buffers for the bloom pass. */
+export type BloomBuffers = {
+  /** Full-res emissive layer (lines, nodes, streaks). */
+  emissive: HTMLCanvasElement;
+  /** 1/4-res tight bloom. */
+  small: HTMLCanvasElement;
+  /** 1/8-res wide bloom. */
+  wide: HTMLCanvasElement;
+};
+
+export const createBloomBuffers = (width: number, height: number): BloomBuffers => {
+  const sized = (w: number, h: number) => {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
+  };
+  return {
+    emissive: sized(width, height),
+    small: sized(width / 4, height / 4),
+    wide: sized(width / 8, height / 8),
+  };
+};
+
+const beamSprite = (hex: string, hot: string): HTMLCanvasElement => {
+  const w = 128;
+  const h = 1024;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d")!;
+  // Across: soft band with a thin brighter core.
+  const across = ctx.createLinearGradient(0, 0, w, 0);
+  across.addColorStop(0, rgbaOf(hex, 0));
+  across.addColorStop(0.3, rgbaOf(hex, 0.18));
+  across.addColorStop(0.46, rgbaOf(hex, 0.45));
+  across.addColorStop(0.5, rgbaOf(hot, 0.6));
+  across.addColorStop(0.54, rgbaOf(hex, 0.45));
+  across.addColorStop(0.7, rgbaOf(hex, 0.18));
+  across.addColorStop(1, rgbaOf(hex, 0));
+  ctx.fillStyle = across;
+  ctx.fillRect(0, 0, w, h);
+  // Along: fade out at both ends, brightest a bit below the middle.
+  ctx.globalCompositeOperation = "destination-in";
+  const along = ctx.createLinearGradient(0, 0, 0, h);
+  along.addColorStop(0, "rgba(0,0,0,0)");
+  along.addColorStop(0.35, "rgba(0,0,0,0.55)");
+  along.addColorStop(0.6, "rgba(0,0,0,1)");
+  along.addColorStop(0.85, "rgba(0,0,0,0.4)");
+  along.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = along;
+  ctx.fillRect(0, 0, w, h);
+  return c;
 };
 
 const SIZE = 256;
@@ -72,6 +129,7 @@ export const createSprites = (p: BackgroundPalette): SpriteSet => ({
   glow: [glowSprite(p.primary), glowSprite(p.secondary)],
   bokeh: [bokehSprite(p.primary), bokehSprite(p.secondary)],
   core: [coreSprite(p.primary, p.highlight), coreSprite(p.secondary, p.highlight)],
+  beam: beamSprite(p.secondary, p.highlight),
 });
 
 /**

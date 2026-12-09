@@ -6,8 +6,8 @@ The procedural background engine for dark hero slides, and the component templat
 |---|---|
 | `NetworkBackground.tsx` | Draws the scene per frame on a Canvas 2D. Source of the MP4s. |
 | `scene.ts` | Builds all particles from a seed and computes motion per frame (pure data, no DOM). |
-| `draw.ts` | Draws the layers: gradient → far bokeh → network lines/nodes → near glows → streaks → grain. |
-| `sprites.ts` | Cached soft sprites (glow, bokeh, core) and static grain. |
+| `draw.ts` | Draws the layers: gradient + navy haze → far bokeh → hero glow + beams → emissive layer (lines, nodes, streaks) + bloom → near glows → grain. |
+| `sprites.ts` | Cached soft sprites (glow, bokeh, core, beam), bloom buffers and static grain. |
 | `palette.ts` | Background colours, derived from brand tokens. |
 | `config.ts` | Loop length (30s), asset paths, default seed. |
 | `BackgroundLoop.tsx` | **What templates use.** Plays the rendered MP4 looped, with offset/zoom/pan and a text-side overlay. |
@@ -21,7 +21,14 @@ The procedural background engine for dark hero slides, and the component templat
 
 ## NetworkBackground props
 
-`seed`, `loopSeconds` (30), `density` (1), `speed` (1), `glow` (1), `grain` (1), `streaks` (1), `palette`, `focus` (`"right"` | `"center"` | `"left"`).
+`seed`, `loopSeconds` (30), `density` (1), `speed` (1), `glow` (1), `bloom` (1), `grain` (1), `streaks` (1), `beams` (2), `palette`, `focus` (`"right"` | `"center"` | `"left"`).
+
+## Look
+
+- **Hero cluster:** about 46 nodes in a Gaussian cluster on the focus edge, bright, with short links and a soft glowing core.
+- **Field network:** about 52 nodes elsewhere, dimmer, with longer links. A pair links when it is closer than the mean of both nodes' reach, and line opacity fades to 0 at that distance, so lines never pop.
+- **Bloom:** the emissive layer is downsampled to 1/4 and 1/8, blurred, and added back with `lighter`. Bright nodes and line crossings glow.
+- **Haze:** `#1B448C` (navy token) at low opacity behind the cluster. The opposite top corner gets a dark vignette.
 
 ## Re-rendering
 

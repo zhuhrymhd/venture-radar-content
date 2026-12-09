@@ -1,18 +1,26 @@
 /**
  * Draws one frame of the network background onto a 2D canvas.
- * Layers, back to front: gradient → far particles → network lines + nodes →
- * near lights → streaks → grain.
+ *
+ * Back to front:
+ *   1. backdrop: radial gradient, navy haze behind the hero cluster, darker top-left
+ *   2. far bokeh dust
+ *   3. hero core glow + light beams
+ *   4. EMISSIVE layer (lines, nodes, streaks) drawn to a buffer, composited, then
+ *      BLOOM: the buffer is downsampled + blurred twice and added back ("lighter")
+ *   5. near soft lights and out-of-focus discs
+ *   6. static grain
  */
 
 import { rgba } from "../lib/color";
 import type { BackgroundPalette } from "./palette";
-import { position, streakState, twinkle, type Scene } from "./scene";
-import type { SpriteSet } from "./sprites";
+import { beamState, position, streakState, twinkle, type Scene } from "./scene";
+import type { BloomBuffers, SpriteSet } from "./sprites";
 
 export type DrawOptions = {
   theta: number;
   speed: number;
   glow: number;
+  bloom: number;
   grain: number;
   palette: BackgroundPalette;
 };
@@ -33,74 +41,79 @@ const drawSprite = (
 };
 
 const drawBackdrop = (ctx: CanvasRenderingContext2D, scene: Scene, palette: BackgroundPalette) => {
-  const { width: W, height: H, focus } = scene;
+  const { width: W, height: H, hero } = scene;
   ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = 1;
 
-  // a. Radial gradient: deep navy around the focus → near-black navy at the edges.
-  const cx = focus.x * W;
-  const cy = focus.y * H;
-  const R = Math.hypot(W, H) * 0.8;
-  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+  // Radial gradient centred on the hero cluster: deep navy → near-black navy.
+  // The far corner (top-left for focus "right") ends up the darkest.
+  const R = Math.hypot(W, H) * 0.85;
+  const g = ctx.createRadialGradient(hero.x, hero.y, 0, hero.x, hero.y, R);
   g.addColorStop(0, palette.base);
-  g.addColorStop(0.35, mix(palette.base, palette.edge, 0.4));
-  g.addColorStop(0.8, palette.edge);
+  g.addColorStop(0.35, mix(palette.base, palette.edge, 0.45));
+  g.addColorStop(0.75, palette.edge);
   g.addColorStop(1, palette.edge);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
-  // Faint wide navy glow behind the dense area, for depth.
-  const g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.6);
-  g2.addColorStop(0, rgba(palette.glowField, 0.28));
-  g2.addColorStop(0.5, rgba(palette.glowField, 0.1));
-  g2.addColorStop(1, rgba(palette.glowField, 0));
-  ctx.fillStyle = g2;
+  // Navy haze behind the cluster (two falloffs: wide and soft, tighter and denser).
+  const haze = (radius: number, alpha: number) => {
+    const hg = ctx.createRadialGradient(hero.x, hero.y, 0, hero.x, hero.y, radius);
+    hg.addColorStop(0, rgba(palette.glowField, alpha));
+    hg.addColorStop(0.45, rgba(palette.glowField, alpha * 0.45));
+    hg.addColorStop(1, rgba(palette.glowField, 0));
+    ctx.fillStyle = hg;
+    ctx.fillRect(0, 0, W, H);
+  };
+  haze(W * 0.95, 0.3);
+  haze(W * 0.45, 0.32);
+
+  // Keep the text corner darkest: soft dark vignette on the side opposite the hero.
+  const cx = hero.x > W / 2 ? 0 : W;
+  const vg = ctx.createRadialGradient(cx, 0, 0, cx, 0, W * 1.05);
+  vg.addColorStop(0, rgba(palette.edge, 0.65));
+  vg.addColorStop(0.6, rgba(palette.edge, 0.25));
+  vg.addColorStop(1, rgba(palette.edge, 0));
+  ctx.fillStyle = vg;
   ctx.fillRect(0, 0, W, H);
 };
 
-export const drawFrame = (
+/** Lines, node halos/cores and streaks. Drawn into the emissive buffer. */
+const drawEmissive = (
   ctx: CanvasRenderingContext2D,
   scene: Scene,
   sprites: SpriteSet,
-  grain: HTMLCanvasElement | null,
-  { theta, speed, glow, grain: grainAmount, palette }: DrawOptions,
+  { theta, speed, glow, palette }: DrawOptions,
 ) => {
-  const { u } = scene;
-  drawBackdrop(ctx, scene, palette);
-
+  const { u, nodes } = scene;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+  ctx.clearRect(0, 0, scene.width, scene.height);
   ctx.globalCompositeOperation = "lighter";
 
-  // b. Far layer -------------------------------------------------------------
-  for (const p of scene.far) {
-    const { x, y } = position(p, theta, speed * 0.6);
-    drawSprite(ctx, sprites.bokeh[p.color], x, y, p.r * 2, p.alpha * twinkle(p, theta));
-  }
+  const pos = nodes.map((n) => position(n, theta, n.hero ? speed * 0.8 : speed));
+  const tw = nodes.map((n) => twinkle(n, theta));
 
-  // c. Network ------------------------------------------------------------------
-  const pos = scene.nodes.map((n) => position(n, theta, speed));
-  const tw = scene.nodes.map((n) => twinkle(n, theta));
-  const L = scene.linkDistance;
-  const L2 = L * L;
-
-  // Bucket lines by colour + alpha so each bucket is a single stroke() call.
+  // Bucket lines by colour + alpha so each bucket is one stroke() call.
   const buckets: Path2D[][] = [[], []];
   for (let c = 0; c < 2; c++) for (let b = 0; b < LINE_BUCKETS; b++) buckets[c][b] = new Path2D();
   const used: boolean[][] = [new Array(LINE_BUCKETS).fill(false), new Array(LINE_BUCKETS).fill(false)];
 
-  for (let i = 0; i < scene.nodes.length; i++) {
-    const a = scene.nodes[i];
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes[i];
     const pa = pos[i];
-    for (let j = i + 1; j < scene.nodes.length; j++) {
-      const b = scene.nodes[j];
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes[j];
+      const L = (a.reach + b.reach) / 2;
       const pb = pos[j];
       const dx = pa.x - pb.x;
       const dy = pa.y - pb.y;
       const d2 = dx * dx + dy * dy;
-      if (d2 >= L2) continue;
-      const fade = Math.pow(1 - Math.sqrt(d2) / L, 1.7);
-      const softness = a.soft || b.soft ? 0.35 : 1;
+      if (d2 >= L * L) continue;
+      const fade = Math.pow(1 - Math.sqrt(d2) / L, 1.6);
+      const softness = a.soft || b.soft ? 0.3 : 1;
       const bright = Math.min(a.bright * tw[i], b.bright * tw[j]);
-      const alpha = fade * softness * (0.12 + 0.88 * bright);
+      const alpha = fade * softness * bright * (a.hero && b.hero ? 1 : 0.75);
       const level = Math.min(LINE_BUCKETS - 1, Math.floor(alpha * LINE_BUCKETS));
       if (level <= 0) continue;
       const color = a.color === 1 && b.color === 1 ? 1 : 0;
@@ -113,43 +126,25 @@ export const drawFrame = (
   const lineColors = [palette.primary, palette.secondary];
   ctx.lineCap = "round";
   ctx.globalAlpha = 1;
-  // Glow pass (wide, faint), then core pass (thin, brighter).
-  const passes: { width: number; alpha: number }[] = [
-    { width: 4.2 * u, alpha: 0.16 * glow },
-    { width: 1.15 * u, alpha: 0.78 },
-  ];
-  for (const pass of passes) {
-    if (pass.alpha <= 0) continue;
-    ctx.lineWidth = pass.width;
-    for (let c = 0; c < 2; c++) {
-      for (let b = 1; b < LINE_BUCKETS; b++) {
-        if (!used[c][b]) continue;
-        ctx.strokeStyle = rgba(lineColors[c], ((b + 0.5) / LINE_BUCKETS) * pass.alpha);
-        ctx.stroke(buckets[c][b]);
-      }
+  ctx.lineWidth = 1.2 * u;
+  for (let c = 0; c < 2; c++) {
+    for (let b = 1; b < LINE_BUCKETS; b++) {
+      if (!used[c][b]) continue;
+      ctx.strokeStyle = rgba(lineColors[c], ((b + 0.5) / LINE_BUCKETS) * 0.85);
+      ctx.stroke(buckets[c][b]);
     }
   }
 
   // Nodes.
-  for (let i = 0; i < scene.nodes.length; i++) {
-    const n = scene.nodes[i];
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
     const { x, y } = pos[i];
-    const level = (0.18 + 0.82 * n.bright) * tw[i];
+    const level = n.bright * tw[i];
     if (n.soft) {
-      drawSprite(ctx, sprites.bokeh[n.color], x, y, n.r * 2, 0.16 * level);
+      drawSprite(ctx, sprites.bokeh[n.color], x, y, n.r * 2, 0.2 * level);
     } else {
-      drawSprite(ctx, sprites.glow[n.color], x, y, n.r * 14, 0.32 * level * glow);
-      drawSprite(ctx, sprites.core[n.color], x, y, n.r * 2.6, 0.95 * level);
-    }
-  }
-
-  // d. Near layer -----------------------------------------------------------------
-  for (const n of scene.near) {
-    const { x, y } = position(n, theta, speed * 1.3);
-    if (n.kind === "glow") {
-      drawSprite(ctx, sprites.glow[n.color], x, y, n.r * 2, n.alpha * glow);
-    } else {
-      drawSprite(ctx, sprites.bokeh[n.color], x, y, n.r * 2, n.alpha);
+      drawSprite(ctx, sprites.glow[n.color], x, y, n.r * 10, 0.28 * level * glow);
+      drawSprite(ctx, sprites.core[n.color], x, y, n.r * 3, Math.min(1, 1.15 * level));
     }
   }
 
@@ -167,20 +162,96 @@ export const drawFrame = (
     grad.addColorStop(1, rgba(palette.highlight, 0));
     ctx.globalAlpha = 1;
     ctx.strokeStyle = grad;
-    for (const [w, k] of [
-      [6 * u, 0.18 * glow],
-      [1.3 * u, 1],
-    ] as const) {
-      ctx.globalAlpha = Math.min(1, k);
-      ctx.lineWidth = w;
-      ctx.beginPath();
-      ctx.moveTo(st.x - hx, st.y - hy);
-      ctx.lineTo(st.x + hx, st.y + hy);
-      ctx.stroke();
+    ctx.lineWidth = 1.3 * u;
+    ctx.beginPath();
+    ctx.moveTo(st.x - hx, st.y - hy);
+    ctx.lineTo(st.x + hx, st.y + hy);
+    ctx.stroke();
+  }
+};
+
+/** Downsample + blur the emissive buffer into the bloom buffers. */
+const buildBloom = (buffers: BloomBuffers) => {
+  const { emissive, small, wide } = buffers;
+  const s = small.getContext("2d")!;
+  s.globalCompositeOperation = "source-over";
+  s.clearRect(0, 0, small.width, small.height);
+  s.filter = "blur(3px)"; // ≈ 12px at full res
+  s.drawImage(emissive, 0, 0, small.width, small.height);
+  s.filter = "none";
+
+  const w = wide.getContext("2d")!;
+  w.globalCompositeOperation = "source-over";
+  w.clearRect(0, 0, wide.width, wide.height);
+  w.filter = "blur(5px)"; // ≈ 40px at full res
+  w.drawImage(small, 0, 0, wide.width, wide.height);
+  w.filter = "none";
+};
+
+export const drawFrame = (
+  ctx: CanvasRenderingContext2D,
+  scene: Scene,
+  sprites: SpriteSet,
+  buffers: BloomBuffers,
+  grain: HTMLCanvasElement | null,
+  opts: DrawOptions,
+) => {
+  const { theta, speed, glow, bloom, grain: grainAmount, palette } = opts;
+  const { width: W, height: H, hero } = scene;
+
+  // 1. Backdrop.
+  drawBackdrop(ctx, scene, palette);
+
+  ctx.globalCompositeOperation = "lighter";
+
+  // 2. Far dust.
+  for (const p of scene.far) {
+    const { x, y } = position(p, theta, speed * 0.6);
+    drawSprite(ctx, sprites.bokeh[p.color], x, y, p.r * 2, p.alpha * twinkle(p, theta));
+  }
+
+  // 3. Hero core glow (breathes very slowly) + beams.
+  const breathe = 0.92 + 0.08 * Math.sin(theta + 0.7);
+  drawSprite(ctx, sprites.glow[0], hero.x, hero.y, hero.radius * 5.2, 0.13 * glow * breathe);
+  drawSprite(ctx, sprites.glow[1], hero.x, hero.y, hero.radius * 2.2, 0.16 * glow * breathe);
+
+  for (const b of scene.beams) {
+    const st = beamState(b, theta);
+    ctx.save();
+    ctx.translate(b.x + st.dx, b.y);
+    ctx.rotate(b.angle);
+    ctx.globalAlpha = Math.min(1, st.alpha * glow);
+    ctx.drawImage(sprites.beam, -b.width / 2, -b.length / 2, b.width, b.length);
+    ctx.restore();
+  }
+
+  // 4. Emissive layer + bloom.
+  const ectx = buffers.emissive.getContext("2d")!;
+  drawEmissive(ectx, scene, sprites, opts);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 1;
+  ctx.drawImage(buffers.emissive, 0, 0);
+  if (bloom > 0) {
+    buildBloom(buffers);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.globalAlpha = Math.min(1, 0.95 * bloom);
+    ctx.drawImage(buffers.small, 0, 0, W, H);
+    ctx.globalAlpha = Math.min(1, 0.85 * bloom);
+    ctx.drawImage(buffers.wide, 0, 0, W, H);
+  }
+
+  // 5. Near layer.
+  for (const n of scene.near) {
+    const { x, y } = position(n, theta, speed * 1.3);
+    if (n.kind === "glow") {
+      drawSprite(ctx, sprites.glow[n.color], x, y, n.r * 2, n.alpha * glow);
+    } else {
+      drawSprite(ctx, sprites.bokeh[n.color], x, y, n.r * 2, n.alpha);
     }
   }
 
-  // Grain (static) ----------------------------------------------------------------------
+  // 6. Grain (static).
   ctx.globalCompositeOperation = "source-over";
   if (grain && grainAmount > 0) {
     ctx.globalAlpha = 0.022 * grainAmount;
@@ -193,7 +264,6 @@ export const drawFrame = (
 const mix = (a: string, b: string, t: number): string => {
   const pa = parseInt(a.slice(1), 16);
   const pb = parseInt(b.slice(1), 16);
-  const ch = (shift: number) =>
-    Math.round(((pa >> shift) & 255) * (1 - t) + ((pb >> shift) & 255) * t);
+  const ch = (shift: number) => Math.round(((pa >> shift) & 255) * (1 - t) + ((pb >> shift) & 255) * t);
   return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0")}`;
 };

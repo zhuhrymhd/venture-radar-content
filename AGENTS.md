@@ -71,7 +71,7 @@ content/<post>.json  →  format (src/formats)  →  templates (src/templates)  
 
 ### Background loop (dark slides)
 
-- **What it is:** a 30-second seamless loop of a deep-navy space with a slowly drifting network of turquoise/cyan nodes and lines, with depth (sharp nodes and blurred bokeh). It is denser and brighter on the right/lower-right and calm on the left, where headlines go.
+- **What it is:** a 30-second seamless loop of a deep-navy space. One bright, glowing hero cluster of turquoise/cyan nodes and lines sits on the lower-right edge, with bloom, a soft navy haze and two faint light beams. A sparse network of longer, dimmer lines fills the rest, with depth (sharp nodes and blurred bokeh). The top-left stays darkest, where headlines go.
 - **Source:** `src/background/NetworkBackground.tsx` (Canvas 2D, seeded, every motion a periodic function of the loop phase, so it loops without a jump).
 - **Rendered assets (committed):** `public/backgrounds/bg-loop-4x5.mp4` (carousel) and `bg-loop-9x16.mp4` (reel, for later).
 - **Agents reuse the MP4. Do not re-render it per post.** In templates, use `<BackgroundLoop>` (`src/background/BackgroundLoop.tsx`) and vary only:
