@@ -1,1 +1,2 @@
-date,announced_date,company,stage,amount,currency,lead_investors,region,sectors,source_url,post_id
+date,announced_date,company,stage,amount,currency,lead_investors,region,sectors,source_url,post_id,status,published_date
+2026-12-09,2026-12-08,Donna,series-a,12000000,USD,Newion,europe,ai; saas,https://www.askdonna.com/blog/donna-raises-12-million-in-series-a-funding-to-bring-ai-to-field-sales-teams-worldwide,2026-12-09-funding-alert-donna,rendered,
