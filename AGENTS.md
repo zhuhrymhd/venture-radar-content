@@ -108,7 +108,7 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 | `FactRows` | 2–5 label/value rows with dividers: `rows={[{ label: "Lead investor", value: "…" }]}`. |
 | `RankList` | Up to 5 numbered rows: `items={[{ company, money, descriptor }]}`. |
 | `Chip` / `ChipRow` | Small pill for sector or region: `<ChipRow items={["AI", "Europe"]} />`. |
-| `EventList` | 1–4 event rows: date block ("14–16" / "JAN"), name (max 2 lines), city + country, audience chip: `items={[{ name, startDate, endDate, city, country, audience }]}`. |
+| `EventList` | 1–4 event rows: date block (same month "14–16" over "JAN"; across months "29 DEC –" over "2 JAN", never "29–2 / DEC–JAN"), name (max 2 lines), city + country, audience chip: `items={[{ name, startDate, endDate, city, country, audience }]}`. |
 | `SafeArea` | Wraps slide content in the safe zone (64px on carousels) and fails the render if content overflows it. |
 
 **Accent markup.** In `Headline` (and `Body`), text inside `[[double brackets]]` is the key phrase: turquoise on dark, navy on light. Turquoise text on white fails contrast, so light slides use navy for accent text. Use one accent phrase per headline. Unbalanced brackets throw.
@@ -237,10 +237,11 @@ A weekly recap built **only from `data/funding-log.csv` rows announced in one Mo
 - **FX.** If the week has more than one currency, ranking and the total need `data/fx/<rate-date>.json` (otherwise the build fails): `{ base: "USD", rateDate, source: { name, url }, rates: { EUR: 1.0841, … } }`, `rates[CODE]` = value of 1 CODE in USD, official rates (ECB euro reference rates preferred) for the **last business day of the week**. The file's rate date must be inside the week and cover every currency. The build picks the latest FX file dated inside the week (or `--fx=<path>`). Slides show **original amounts**; USD is used only for ranking and the "approx. USD" total.
 - **Optional weekly note** `data/week-in-vc/<monday>.json`: `analysis { headline, body }` (opinion → "Analysis" slide + "Our read:"; typed figures are rejected) and `sectorWatch: false` to drop the sector slide.
 - All counts, totals, rankings and sector/region counts are computed in code.
+- **Primary sector.** Each round counts once, under its **primary sector** = the first entry of `tags.sector` in its funding alert (log column `sectors`). The ranking rows, Sector watch, caption and hashtags all use it, with the one canonical label from `src/config/sectors.ts`, so every number on the Sector watch slide can be checked against the ranking (slide 2) and the caption. Rounds outside the top 5 are named in the caption ("Also tracked: …") with their primary sector and region. When writing a funding alert, list the most defining sector first.
 
-**Slides built:** DarkHero (label "The Week in VC", headline "This week: [[N rounds]] worth <total>", highlight = date range) → LightRanking (top 5 by USD, original amounts, descriptor stage · sector · region; FX source on the source line) → LightText "Sector watch" (computed top sectors and region counts) → LightText "Analysis" (only with a note analysis) → Outro (sources summary).
+**Slides built:** DarkHero (label "The Week in VC", headline "This week: [[N rounds]] totalling <total>" ("totalling", never "worth", which reads like a valuation), highlight = date range) → LightRanking (top 5 by USD, original amounts, descriptor stage · sector · region; FX source on the source line) → LightText "Sector watch" (counts by primary sector and region: "AI led with 2 of 6 rounds"; "By primary sector: AI 2; 4 other sectors with 1 round each. By region: …") → LightText "Analysis" (only with a note analysis) → Outro (sources summary).
 
-**Caption:** headline line; facts (count, range, approx. total, the 3 largest rounds, most active sector, region counts, FX note), then "Our read:" if any; **50–100 words**; "Sources:" names the original alerts' sources (log `source_name`) and the FX source; 5–8 curated hashtags (core, sectors, regions). Copy guard applies.
+**Caption:** headline line; facts (count, range, total, the 3 largest rounds, "Also tracked" rounds outside the top 5, the same primary-sector and region line as the slide, FX note), then "Our read:" if any; **50–100 words**; "Sources:" names the original alerts' sources (log `source_name`) and the FX source; 5–8 curated hashtags (core, sectors, regions). Copy guard applies.
 
 **Samples:** `npm run week:build -- 2026-11-30 --sample` reads `data/samples/week-in-vc/` (fictional log, FX file and note, all marked sample). Never the real log.
 

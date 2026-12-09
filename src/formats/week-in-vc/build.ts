@@ -65,8 +65,33 @@ const countBy = (keys: string[], label: (k: string) => string) => {
     .sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
 };
 
-const sectorLabel = (k: string) => (k in SECTORS ? SECTORS[k as Sector].label : k);
-const regionLabel = (k: string) => (k in REGIONS ? (REGIONS[k as Region].label ?? "Other") : k);
+/** Canonical labels from config: the only place sector/region wording comes from. */
+export const sectorLabel = (k: string) => (k in SECTORS ? SECTORS[k as Sector].label : k);
+export const regionLabel = (k: string) => (k in REGIONS ? (REGIONS[k as Region].label ?? "Other") : k);
+
+/**
+ * Primary sector = the first tag in the alert's tags.sector (log column `sectors`).
+ * Every sector figure in the recap (ranking rows, Sector watch, caption, hashtags)
+ * uses it, so each count can be checked against the rows a reader sees.
+ */
+export const primarySector = (r: LogRow): string => splitList(r.sectors)[0] ?? "";
+
+/** Short description of the sector counts, e.g. "AI 2; 4 other sectors with 1 each". */
+const sectorSummary = (sectors: { label: string; n: number }[]) => {
+  const multi = sectors.filter((s) => s.n >= 2).slice(0, 4);
+  const rest = sectors.length - multi.length;
+  const restRounds = sectors.slice(multi.length).reduce((a, s) => a + s.n, 0);
+  const parts = multi.map((s) => `${s.label} ${s.n}`);
+  if (rest > 0) {
+    const allSingles = sectors.slice(multi.length).every((s) => s.n === 1);
+    parts.push(
+      allSingles
+        ? `${rest}${multi.length ? " other" : ""} ${rest === 1 ? "sector" : "sectors"} with 1 round each`
+        : `${rest} other sectors with ${restRounds} rounds`,
+    );
+  }
+  return parts.join("; ");
+};
 
 export type WeekStats = ReturnType<typeof weekStats>;
 
@@ -74,7 +99,7 @@ export const weekStats = (rows: LogRow[], fx?: Fx) => {
   const items = rows.map((r) => ({ row: r, money: moneyOf(r) }));
   const ranked = rankByAmount(items, fx);
   const total = computeTotal(items.map((i) => i.money), fx);
-  const sectors = countBy(rows.flatMap((r) => splitList(r.sectors)), sectorLabel);
+  const sectors = countBy(rows.map(primarySector), sectorLabel);
   const regions = countBy(rows.map((r) => r.region), regionLabel);
   return { count: rows.length, ranked, total, sectors, regions };
 };
@@ -116,7 +141,7 @@ export const buildWeekInVc = (input: BuildWeekInput): BuiltWeekInVc => {
   const range = formatDateRange(monday, sunday);
   const top = stats.ranked.slice(0, TOP_N);
 
-  const headline = `This week: [[${stats.count} rounds]] worth ${stats.total.text}`;
+  const headline = `This week: [[${stats.count} rounds]] totalling ${stats.total.text}`;
   const fxNote = fx ? ` FX: ${fx.source}, ${formatDate(fx.rateDate).replace(/ /g, " ")}.` : "";
 
   const slides: Slide[] = [
@@ -129,7 +154,7 @@ export const buildWeekInVc = (input: BuildWeekInput): BuiltWeekInVc => {
         items: top.map(({ row }) => ({
           company: row.company,
           money: moneyOf(row),
-          descriptor: `${stageLabel(row.stage)} · ${sectorLabel(splitList(row.sectors)[0] ?? "")} · ${regionLabel(row.region)}`,
+          descriptor: `${stageLabel(row.stage)} · ${sectorLabel(primarySector(row))} · ${regionLabel(row.region)}`,
         })),
         ...(fx ? { fx } : {}),
         source: `Tech & Venture Radar funding alerts, ${range} (sources in caption).${fxNote}`.trim(),
@@ -139,19 +164,23 @@ export const buildWeekInVc = (input: BuildWeekInput): BuiltWeekInVc => {
 
   const topSector = stats.sectors[0];
   const tied = stats.sectors.filter((s) => s.n === topSector.n);
+  const sectorHeadline =
+    topSector.n === 1
+      ? `[[${stats.sectors.length} sectors]] across ${stats.count} rounds`
+      : tied.length === 1
+        ? `[[${topSector.label}]] led with ${topSector.n} of ${stats.count} rounds`
+        : tied.length <= 3
+          ? `[[${listJoin(tied.map((t) => t.label))}]] led with ${topSector.n} rounds each`
+          : `[[${tied.length} sectors]] tied with ${topSector.n} rounds each`;
+  const regionText = stats.regions.map((r) => `${r.label} ${r.n}`).join(", ");
   if (input.note?.sectorWatch !== false) {
-    const sectorText = stats.sectors.slice(0, 3).map((s) => `${s.label} ${s.n}`).join(", ");
-    const regionText = stats.regions.map((r) => `${r.label} ${r.n}`).join(", ");
     slides.push({
       template: "LightText",
       props: {
         label: "Sector watch",
         kind: "context",
-        headline:
-          tied.length === 1
-            ? `[[${topSector.label}]] led with ${topSector.n} of ${stats.count} rounds`
-            : `[[${listJoin(tied.map((t) => t.label))}]] led with ${topSector.n} rounds each`,
-        body: `Top sectors: ${sectorText}. By region: ${regionText}.`,
+        headline: sectorHeadline,
+        body: `By primary sector: ${sectorSummary(stats.sectors)}. By region: ${regionText}.`,
         source: `Tech & Venture Radar funding log, ${range}`,
       },
     });
@@ -175,12 +204,16 @@ export const buildWeekInVc = (input: BuildWeekInput): BuiltWeekInVc => {
   const largest = top
     .slice(0, 3)
     .map(({ row }) => `${row.company} (${formatMoney(moneyOf(row))}, ${stageLabel(row.stage)})`);
-  const regionsLine = stats.regions.map((r) => `${r.label} ${r.n}`).join(", ");
+  // Rounds outside the top 5 are named here, so every Sector watch count can be checked.
+  const others = stats.ranked
+    .slice(TOP_N)
+    .map(({ row }) => `${row.company} (${formatMoney(moneyOf(row))}, ${sectorLabel(primarySector(row))}, ${regionLabel(row.region)})`);
   const facts = [
-    `Tech & Venture Radar tracked ${stats.count} verified funding rounds announced ${range}, worth ${stats.total.text} in total.`,
+    `We tracked ${stats.count} verified funding rounds announced ${range}, totalling ${stats.total.text}.`,
     `The largest were ${listJoin(largest)}.`,
-    `Most active sector: ${listJoin(tied.map((t) => t.label))} (${topSector.n} rounds). By region: ${regionsLine}.`,
-    fx ? `Amounts are converted to USD at ${fx.source} of ${formatDate(fx.rateDate)}, for ranking and the total only.` : null,
+    others.length ? `Also tracked: ${listJoin(others)}.` : null,
+    `By primary sector: ${sectorSummary(stats.sectors)}. By region: ${regionText}.`,
+    fx ? `USD conversion (ranking and total only): ${fx.source}, ${formatDate(fx.rateDate)}.` : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -201,6 +234,7 @@ export const buildWeekInVc = (input: BuildWeekInput): BuiltWeekInVc => {
     ordered: [
       ...FUNDING_HASHTAGS.core,
       "#VentureCapital",
+      // Same primary sectors as the slides, most frequent first.
       ...stats.sectors.slice(0, 3).map((s) => (s.key in SECTORS ? SECTORS[s.key as Sector].hashtags[0] : null)),
       ...stats.regions.map((r) => (r.key in REGIONS ? REGIONS[r.key as Region].hashtags[0] : null)),
     ],
