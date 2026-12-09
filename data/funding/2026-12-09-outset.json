@@ -1,0 +1,67 @@
+{
+  "company": {
+    "name": "Outset",
+    "website": "https://outset.ai/",
+    "hq": {
+      "city": "San Francisco",
+      "country": "United States"
+    },
+    "oneLiner": "runs an AI-moderated customer interview and research platform"
+  },
+  "round": {
+    "amount": 80000000,
+    "currency": "USD",
+    "stage": "series-c",
+    "status": "confirmed",
+    "announcedDate": "2026-12-02",
+    "leadInvestors": [
+      "Scale Venture Partners"
+    ],
+    "otherInvestors": [
+      "Dropbox",
+      "Figma",
+      "HubSpot",
+      "Lightbank",
+      "01 Advisors",
+      "BlueCloud",
+      "Adverb Ventures",
+      "8VC",
+      "Y Combinator",
+      "Radical Ventures"
+    ]
+  },
+  "tags": {
+    "sector": [
+      "ai",
+      "saas"
+    ],
+    "region": "north-america"
+  },
+  "context": {
+    "whyItMatters": "Customers Dropbox, Figma and HubSpot joined the round as strategic investors.",
+    "whyItMattersSource": 0
+  },
+  "copy": {
+    "headline": "{{company}} raises [[{{amount}}]] for AI-moderated customer research"
+  },
+  "sources": [
+    {
+      "name": "Outset announcement",
+      "url": "https://outset.ai/blog/outset-raises-series-c",
+      "date": "2026-12-02",
+      "type": "official"
+    },
+    {
+      "name": "Dealroom",
+      "url": "https://dealroom.co/news/178064-outset-lands-80m-series-c-as-customers-dropbox-figma-hubspot-invest",
+      "date": "2026-12-02",
+      "type": "media"
+    },
+    {
+      "name": "Ventureburn",
+      "url": "https://ventureburn.com/outset-raises-80m-series-c-ai-customer-research/",
+      "date": "2026-12-03",
+      "type": "media"
+    }
+  ]
+}

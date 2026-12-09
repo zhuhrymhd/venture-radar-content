@@ -1,0 +1,75 @@
+{
+  "id": "2026-12-09-funding-alert-ziina",
+  "date": "2026-12-09",
+  "format": "funding-alert",
+  "caption": "Ziina raises $52M to move beyond payments\n\nZiina has raised $52M in a Series B round led by Altos Ventures and Spice Expeditions, with participation from Long Journey Ventures, Y Combinator, FJ Labs and others. Based in Dubai, UAE, the company provides digital financial services to consumers and small businesses.\n\nWhy it matters: The company says it serves more than 1 million users annually, including 290,000 business owners.\n\nSources: Ziina press release (PR Newswire); Entrepreneur Middle East; TechStartups\n\n#StartupFunding #SeriesB #FinTech #MENAStartups #MiddleEast\n",
+  "sources": [
+    {
+      "name": "Ziina press release (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/ziina-raises-52-million-series-b-from-us-investors-after-18x-revenue-growth-302952557.html",
+      "date": "2026-11-30"
+    },
+    {
+      "name": "Entrepreneur Middle East",
+      "url": "https://mena.entrepreneur.com/business-news/we-got-funded-ziina-raises-us52-million-in-series-b-round-to-expand-into-accounts-credit-and-remittances",
+      "date": "2026-11-30"
+    },
+    {
+      "name": "TechStartups",
+      "url": "https://techstartups.com/2026/11/30/dubai-fintech-startup-ziina-raises-52m-in-series-b-funding-after-18x-revenue-growth/",
+      "date": "2026-11-30"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Funding alert",
+        "headline": "Ziina raises [[$52M]] to move beyond payments",
+        "highlight": "Series B"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Funding alert",
+        "chips": [
+          "Fintech",
+          "Middle East"
+        ],
+        "money": {
+          "amount": 52000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Series B",
+        "facts": [
+          {
+            "label": "Company",
+            "value": "Ziina"
+          },
+          {
+            "label": "Lead investors",
+            "value": "Altos Ventures, Spice Expeditions"
+          },
+          {
+            "label": "Investors",
+            "value": "Long Journey Ventures, Y Combinator, FJ Labs + 4 more"
+          },
+          {
+            "label": "HQ",
+            "value": "Dubai, UAE"
+          },
+          {
+            "label": "Announced",
+            "value": "30 Nov 2026"
+          }
+        ],
+        "source": "Ziina press release (PR Newswire); Entrepreneur Middle East; TechStartups, 30 Nov 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {}
+    }
+  ]
+}

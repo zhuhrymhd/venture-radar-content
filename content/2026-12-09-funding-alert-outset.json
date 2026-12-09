@@ -1,0 +1,76 @@
+{
+  "id": "2026-12-09-funding-alert-outset",
+  "date": "2026-12-09",
+  "format": "funding-alert",
+  "caption": "Outset raises $80M for AI-moderated customer research\n\nOutset has raised $80M in a Series C round led by Scale Venture Partners, with participation from Dropbox, Figma, HubSpot and others. Based in San Francisco, United States, the company runs an AI-moderated customer interview and research platform.\n\nWhy it matters: Customers Dropbox, Figma and HubSpot joined the round as strategic investors.\n\nSources: Outset announcement; Dealroom; Ventureburn\n\n#StartupFunding #SeriesC #AI #SaaS #NorthAmericanStartups #B2BSoftware\n",
+  "sources": [
+    {
+      "name": "Outset announcement",
+      "url": "https://outset.ai/blog/outset-raises-series-c",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "Dealroom",
+      "url": "https://dealroom.co/news/178064-outset-lands-80m-series-c-as-customers-dropbox-figma-hubspot-invest",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "Ventureburn",
+      "url": "https://ventureburn.com/outset-raises-80m-series-c-ai-customer-research/",
+      "date": "2026-12-03"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Funding alert",
+        "headline": "Outset raises [[$80M]] for AI-moderated customer research",
+        "highlight": "Series C"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Funding alert",
+        "chips": [
+          "AI",
+          "SaaS",
+          "North America"
+        ],
+        "money": {
+          "amount": 80000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Series C",
+        "facts": [
+          {
+            "label": "Company",
+            "value": "Outset"
+          },
+          {
+            "label": "Lead investor",
+            "value": "Scale Venture Partners"
+          },
+          {
+            "label": "Investors",
+            "value": "Dropbox, Figma, HubSpot + 7 more"
+          },
+          {
+            "label": "HQ",
+            "value": "San Francisco, United States"
+          },
+          {
+            "label": "Announced",
+            "value": "2 Dec 2026"
+          }
+        ],
+        "source": "Outset announcement; Dealroom, 2 Dec 2026; Ventureburn, 3 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {}
+    }
+  ]
+}

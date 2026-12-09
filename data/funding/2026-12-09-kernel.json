@@ -1,0 +1,56 @@
+{
+  "company": {
+    "name": "KERNEL",
+    "website": "https://www.kernel.sh/",
+    "hq": {
+      "city": "San Francisco",
+      "country": "United States"
+    },
+    "oneLiner": "runs cloud browser infrastructure that AI agents use to work on the internet"
+  },
+  "round": {
+    "amount": 60000000,
+    "currency": "USD",
+    "stage": "series-b",
+    "status": "confirmed",
+    "announcedDate": "2026-12-01",
+    "leadInvestors": [
+      "Lightspeed Venture Partners"
+    ],
+    "otherInvestors": [
+      "Accel",
+      "Y Combinator",
+      "Refract.vc",
+      "Relational Capital"
+    ]
+  },
+  "tags": {
+    "sector": [
+      "devtools",
+      "ai"
+    ],
+    "region": "north-america"
+  },
+  "context": {
+    "useOfFunds": "KERNEL plans to expand its agent identity, authentication and commerce tools.",
+    "whyItMatters": "The company says its browsers serve more than 4,000 companies, including Vanta, Vercel and Framer.",
+    "whyItMattersSource": 0
+  },
+  "copy": {
+    "headline": "{{company}} raises [[{{amount}}]] to run browsers for AI agents"
+  },
+  "sources": [
+    {
+      "name": "KERNEL announcement",
+      "url": "https://www.kernel.sh/blog/series-b-announcement",
+      "date": "2026-12-01",
+      "type": "official"
+    },
+    {
+      "name": "The Next Web",
+      "url": "https://thenextweb.com/news/kernel-60m-series-b-lightspeed-ai-agent-browsers",
+      "date": "2026-12-01",
+      "type": "media"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "2026-12-09-funding-alert-lionvolt",
+  "date": "2026-12-09",
+  "format": "funding-alert",
+  "caption": "LionVolt reportedly raises €31M for lithium-metal batteries\n\nLionVolt has reportedly raised €31M in a Series A round, with participation from Innovation Industries, TNO and BOM. Based in Eindhoven, Netherlands, the company develops 3D lithium-metal battery cells, starting with cells for drones. The funding will commercialise its first drone cells and expand production in Europe.\n\nWhy it matters: Its 3D lithium-metal anode replaces conventional graphite entirely.\n\nSources: IO+; Tech Funding News; Tech.eu\n\n#StartupFunding #SeriesA #DeepTech #EnergyTransition #EuropeanStartups #CleanEnergy\n",
+  "sources": [
+    {
+      "name": "IO+",
+      "url": "https://ioplus.nl/en/posts/lionvolt-secures-31-to-scale-european-battery-production",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "Tech Funding News",
+      "url": "https://techfundingnews.com/lionvolt-raises-e31m-series-a-to-take-3d-lithium-metal-batteries-from-drones-to-evs/",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "Tech.eu",
+      "url": "https://tech.eu/2026/12/02/lionvolt-raises-eur31m-to-drive-european-battery-innovation-and-manufacturing/",
+      "date": "2026-12-02"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Funding alert",
+        "headline": "LionVolt reportedly raises [[€31M]] for lithium-metal batteries",
+        "highlight": "Series A"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Funding alert",
+        "chips": [
+          "Deep tech",
+          "Energy",
+          "Europe"
+        ],
+        "money": {
+          "amount": 31000000,
+          "currency": "EUR"
+        },
+        "moneyLabel": "Series A",
+        "facts": [
+          {
+            "label": "Company",
+            "value": "LionVolt"
+          },
+          {
+            "label": "Investors",
+            "value": "Innovation Industries, TNO, BOM"
+          },
+          {
+            "label": "HQ",
+            "value": "Eindhoven, Netherlands"
+          },
+          {
+            "label": "Reported",
+            "value": "2 Dec 2026"
+          }
+        ],
+        "body": "The funding will commercialise its first drone cells and expand production in Europe.",
+        "source": "IO+; Tech Funding News; Tech.eu, 2 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {}
+    }
+  ]
+}

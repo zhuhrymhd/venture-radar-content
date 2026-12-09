@@ -1,0 +1,12 @@
+{
+  "base": "USD",
+  "rateDate": "2026-12-04",
+  "source": {
+    "name": "ECB euro reference rates",
+    "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2026-12-04&endPeriod=2026-12-04"
+  },
+  "rates": {
+    "EUR": 1.0801,
+    "GBP": 1.29488
+  }
+}

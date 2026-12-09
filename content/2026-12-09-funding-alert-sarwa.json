@@ -1,0 +1,76 @@
+{
+  "id": "2026-12-09-funding-alert-sarwa",
+  "date": "2026-12-09",
+  "format": "funding-alert",
+  "caption": "Sarwa raises $40M to grow its UAE trading platform\n\nSarwa has raised $40M in a Series C round led by Portage, with participation from Tencent and Inovia Capital. Based in Abu Dhabi, UAE, the company runs an investment and trading platform for stocks, ETFs and options. The new capital will support broader access to global markets and a growing multi-asset offering.\n\nWhy it matters: Sarwa passed US$1 billion in client assets in May 2026, according to the announcement.\n\nSources: Portage press release; Wamda; Startup Scene\n\n#StartupFunding #SeriesC #FinTech #MENAStartups #MiddleEast\n",
+  "sources": [
+    {
+      "name": "Portage press release",
+      "url": "https://portageinvest.com/news/sarwa-raises-us-40-million-in-portage-led-series-c-after-passing-us-1-billion-in-client-assets",
+      "date": "2026-12-07"
+    },
+    {
+      "name": "Wamda",
+      "url": "https://www.wamda.com/2026/12/sarwa-secures-40-million-series-c-led-portage",
+      "date": "2026-12-07"
+    },
+    {
+      "name": "Startup Scene",
+      "url": "https://thestartupscene.me/INVESTMENTS/UAE-Fintech-Sarwa-Raises-40-Million-in-Series-C-Funding",
+      "date": "2026-12-07"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Funding alert",
+        "headline": "Sarwa raises [[$40M]] to grow its UAE trading platform",
+        "highlight": "Series C"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Funding alert",
+        "chips": [
+          "Fintech",
+          "Middle East"
+        ],
+        "money": {
+          "amount": 40000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Series C",
+        "facts": [
+          {
+            "label": "Company",
+            "value": "Sarwa"
+          },
+          {
+            "label": "Lead investor",
+            "value": "Portage"
+          },
+          {
+            "label": "Investors",
+            "value": "Tencent, Inovia Capital"
+          },
+          {
+            "label": "HQ",
+            "value": "Abu Dhabi, UAE"
+          },
+          {
+            "label": "Announced",
+            "value": "7 Dec 2026"
+          }
+        ],
+        "body": "The new capital will support broader access to global markets and a growing multi-asset offering.",
+        "source": "Portage press release; Wamda; Startup Scene, 7 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {}
+    }
+  ]
+}

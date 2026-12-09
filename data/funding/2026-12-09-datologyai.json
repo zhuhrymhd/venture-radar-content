@@ -1,0 +1,51 @@
+{
+  "company": {
+    "name": "DatologyAI",
+    "website": "https://www.datologyai.com/",
+    "hq": {
+      "city": "San Mateo",
+      "country": "United States"
+    },
+    "oneLiner": "curates enterprise data into training datasets for specialised AI models"
+  },
+  "round": {
+    "amount": 100000000,
+    "currency": "USD",
+    "stage": "series-b",
+    "status": "confirmed",
+    "announcedDate": "2026-12-07",
+    "leadInvestors": [
+      "Bain Capital Ventures",
+      "New Enterprise Associates"
+    ],
+    "otherInvestors": [
+      "Battery Ventures",
+      "HRT Ventures",
+      "Amplify Partners",
+      "Felicis",
+      "Radical Ventures"
+    ]
+  },
+  "tags": {
+    "sector": [
+      "ai",
+      "data"
+    ],
+    "region": "north-america"
+  },
+  "context": {
+    "whyItMatters": "Its named customers include Thomson Reuters, Hudson River Trading and Deepgram.",
+    "whyItMattersSource": 0
+  },
+  "copy": {
+    "headline": "{{company}} raises [[{{amount}}]] to curate training data for AI models"
+  },
+  "sources": [
+    {
+      "name": "DatologyAI press release (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/datologyai-raises-100m-series-b-at-a-1b-valuation-to-help-every-business-build-and-own-intelligence-powered-by-its-own-data-302958381.html",
+      "date": "2026-12-07",
+      "type": "official"
+    }
+  ]
+}

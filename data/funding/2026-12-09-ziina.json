@@ -1,0 +1,64 @@
+{
+  "company": {
+    "name": "Ziina",
+    "website": "https://www.ziina.com/",
+    "hq": {
+      "city": "Dubai",
+      "country": "UAE"
+    },
+    "oneLiner": "provides digital financial services to consumers and small businesses"
+  },
+  "round": {
+    "amount": 52000000,
+    "currency": "USD",
+    "stage": "series-b",
+    "status": "confirmed",
+    "announcedDate": "2026-11-30",
+    "leadInvestors": [
+      "Altos Ventures",
+      "Spice Expeditions"
+    ],
+    "otherInvestors": [
+      "Long Journey Ventures",
+      "Y Combinator",
+      "FJ Labs",
+      "Class 5 Global",
+      "MEVP",
+      "Oraseya Capital",
+      "JIMCO"
+    ]
+  },
+  "tags": {
+    "sector": [
+      "fintech"
+    ],
+    "region": "middle-east"
+  },
+  "context": {
+    "whyItMatters": "The company says it serves more than 1 million users annually, including 290,000 business owners.",
+    "whyItMattersSource": 1
+  },
+  "copy": {
+    "headline": "{{company}} raises [[{{amount}}]] to move beyond payments"
+  },
+  "sources": [
+    {
+      "name": "Ziina press release (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/ziina-raises-52-million-series-b-from-us-investors-after-18x-revenue-growth-302952557.html",
+      "date": "2026-11-30",
+      "type": "official"
+    },
+    {
+      "name": "Entrepreneur Middle East",
+      "url": "https://mena.entrepreneur.com/business-news/we-got-funded-ziina-raises-us52-million-in-series-b-round-to-expand-into-accounts-credit-and-remittances",
+      "date": "2026-11-30",
+      "type": "media"
+    },
+    {
+      "name": "TechStartups",
+      "url": "https://techstartups.com/2026/11/30/dubai-fintech-startup-ziina-raises-52m-in-series-b-funding-after-18x-revenue-growth/",
+      "date": "2026-11-30",
+      "type": "media"
+    }
+  ]
+}

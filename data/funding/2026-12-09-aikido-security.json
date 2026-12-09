@@ -1,0 +1,60 @@
+{
+  "company": {
+    "name": "Aikido Security",
+    "website": "https://www.aikido.dev/",
+    "hq": {
+      "city": "Ghent",
+      "country": "Belgium"
+    },
+    "oneLiner": "builds an AI-native platform that secures code, cloud infrastructure, applications and endpoints"
+  },
+  "round": {
+    "amount": 370000000,
+    "currency": "USD",
+    "stage": "series-c",
+    "status": "confirmed",
+    "announcedDate": "2026-12-03",
+    "leadInvestors": [
+      "PSG Equity"
+    ],
+    "otherInvestors": [
+      "ADIA",
+      "Headline",
+      "Macquarie Capital Venture Capital",
+      "Teachers' Venture Growth"
+    ]
+  },
+  "tags": {
+    "sector": [
+      "cybersecurity"
+    ],
+    "region": "europe"
+  },
+  "context": {
+    "whyItMatters": "Its customers include Revolut, Deel and Toyota, according to Help Net Security.",
+    "whyItMattersSource": 1
+  },
+  "copy": {
+    "headline": "{{company}} raises [[{{amount}}]] to automate security fixes"
+  },
+  "sources": [
+    {
+      "name": "Aikido announcement",
+      "url": "https://aikido.dev/blog/funding-series-c",
+      "date": "2026-12-03",
+      "type": "official"
+    },
+    {
+      "name": "Help Net Security",
+      "url": "https://helpnetsecurity.com/2026/12/03/aikido-security-370-million-funding",
+      "date": "2026-12-03",
+      "type": "media"
+    },
+    {
+      "name": "SecurityWeek",
+      "url": "https://www.securityweek.com/aikido-securitys-valuation-climbs-to-4b-with-370m-funding-round",
+      "date": "2026-12-03",
+      "type": "media"
+    }
+  ]
+}

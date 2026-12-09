@@ -1,0 +1,128 @@
+{
+  "id": "2026-11-30-week-in-vc",
+  "date": "2026-12-07",
+  "format": "week-in-vc",
+  "caption": "This week: 6 rounds totalling approx. USD 645M\n\nWe tracked 6 verified funding rounds announced 30 Nov – 6 Dec 2026, totalling approx. USD 645M. The largest were Aikido Security ($370M, Series C), Outset ($80M, Series C) and KERNEL ($60M, Series B). Also tracked: LionVolt (€31M, Deep tech, Europe). By primary sector: AI 2; 4 other sectors with 1 round each. By region: North America 3, Europe 2, Middle East 1. USD conversion (ranking and total only): ECB euro reference rates, 4 Dec 2026.\n\nSources: Pangram announcement; Ziina press release (PR Newswire); KERNEL announcement; Outset announcement; Aikido announcement; IO+; FX: ECB euro reference rates\n\n#StartupFunding #VentureCapital #AI #Cybersecurity #DeepTech #NorthAmericanStartups #EuropeanStartups #MENAStartups\n",
+  "sources": [
+    {
+      "name": "Pangram announcement",
+      "url": "https://www.pangram.com/blog/series-a",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "Ziina press release (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/ziina-raises-52-million-series-b-from-us-investors-after-18x-revenue-growth-302952557.html",
+      "date": "2026-11-30"
+    },
+    {
+      "name": "KERNEL announcement",
+      "url": "https://www.kernel.sh/blog/series-b-announcement",
+      "date": "2026-12-01"
+    },
+    {
+      "name": "Outset announcement",
+      "url": "https://outset.ai/blog/outset-raises-series-c",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "Aikido announcement",
+      "url": "https://aikido.dev/blog/funding-series-c",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "IO+",
+      "url": "https://ioplus.nl/en/posts/lionvolt-secures-31-to-scale-european-battery-production",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "ECB euro reference rates",
+      "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2026-12-04&endPeriod=2026-12-04",
+      "date": "2026-12-04"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "The Week in VC",
+        "headline": "This week: [[6 rounds]] totalling approx. USD 645M",
+        "highlight": "30 Nov – 6 Dec 2026"
+      }
+    },
+    {
+      "template": "LightRanking",
+      "props": {
+        "label": "The Week in VC",
+        "headline": "[[Top {{count}}]] rounds by size",
+        "items": [
+          {
+            "company": "Aikido Security",
+            "money": {
+              "amount": 370000000,
+              "currency": "USD"
+            },
+            "descriptor": "Series C · Cybersecurity · Europe"
+          },
+          {
+            "company": "Outset",
+            "money": {
+              "amount": 80000000,
+              "currency": "USD"
+            },
+            "descriptor": "Series C · AI · North America"
+          },
+          {
+            "company": "KERNEL",
+            "money": {
+              "amount": 60000000,
+              "currency": "USD"
+            },
+            "descriptor": "Series B · Dev tools · North America"
+          },
+          {
+            "company": "Ziina",
+            "money": {
+              "amount": 52000000,
+              "currency": "USD"
+            },
+            "descriptor": "Series B · Fintech · Middle East"
+          },
+          {
+            "company": "Pangram",
+            "money": {
+              "amount": 50000000,
+              "currency": "USD"
+            },
+            "descriptor": "Series A · AI · North America"
+          }
+        ],
+        "fx": {
+          "base": "USD",
+          "rates": {
+            "EUR": 1.0801,
+            "GBP": 1.29488
+          },
+          "rateDate": "2026-12-04",
+          "source": "ECB euro reference rates"
+        },
+        "source": "Tech & Venture Radar funding alerts, 30 Nov – 6 Dec 2026 (sources in caption). FX: ECB euro reference rates, 4 Dec 2026."
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Sector watch",
+        "kind": "context",
+        "headline": "[[AI]] led with 2 of 6 rounds",
+        "body": "By primary sector: AI 2; 4 other sectors with 1 round each. By region: North America 3, Europe 2, Middle East 1.",
+        "source": "Tech & Venture Radar funding log, 30 Nov – 6 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "sourcesSummary": "6 company and investor announcements (see caption); FX: ECB euro reference rates"
+      }
+    }
+  ]
+}

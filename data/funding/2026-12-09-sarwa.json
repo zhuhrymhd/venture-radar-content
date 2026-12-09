@@ -1,0 +1,59 @@
+{
+  "company": {
+    "name": "Sarwa",
+    "website": "https://www.sarwa.co/",
+    "hq": {
+      "city": "Abu Dhabi",
+      "country": "UAE"
+    },
+    "oneLiner": "runs an investment and trading platform for stocks, ETFs and options"
+  },
+  "round": {
+    "amount": 40000000,
+    "currency": "USD",
+    "stage": "series-c",
+    "status": "confirmed",
+    "announcedDate": "2026-12-07",
+    "leadInvestors": [
+      "Portage"
+    ],
+    "otherInvestors": [
+      "Tencent",
+      "Inovia Capital"
+    ]
+  },
+  "tags": {
+    "sector": [
+      "fintech"
+    ],
+    "region": "middle-east"
+  },
+  "context": {
+    "useOfFunds": "The new capital will support broader access to global markets and a growing multi-asset offering.",
+    "whyItMatters": "Sarwa passed US$1 billion in client assets in May 2026, according to the announcement.",
+    "whyItMattersSource": 0
+  },
+  "copy": {
+    "headline": "{{company}} raises [[{{amount}}]] to grow its UAE trading platform"
+  },
+  "sources": [
+    {
+      "name": "Portage press release",
+      "url": "https://portageinvest.com/news/sarwa-raises-us-40-million-in-portage-led-series-c-after-passing-us-1-billion-in-client-assets",
+      "date": "2026-12-07",
+      "type": "official"
+    },
+    {
+      "name": "Wamda",
+      "url": "https://www.wamda.com/2026/12/sarwa-secures-40-million-series-c-led-portage",
+      "date": "2026-12-07",
+      "type": "media"
+    },
+    {
+      "name": "Startup Scene",
+      "url": "https://thestartupscene.me/INVESTMENTS/UAE-Fintech-Sarwa-Raises-40-Million-in-Series-C-Funding",
+      "date": "2026-12-07",
+      "type": "media"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-09-funding-alert-kernel",
+  "date": "2026-12-09",
+  "format": "funding-alert",
+  "caption": "KERNEL raises $60M to run browsers for AI agents\n\nKERNEL has raised $60M in a Series B round led by Lightspeed Venture Partners, with participation from Accel, Y Combinator, Refract.vc and others. Based in San Francisco, United States, the company runs cloud browser infrastructure that AI agents use to work on the internet. KERNEL plans to expand its agent identity, authentication and commerce tools.\n\nWhy it matters: The company says its browsers serve more than 4,000 companies, including Vanta, Vercel and Framer.\n\nSources: KERNEL announcement; The Next Web\n\n#StartupFunding #SeriesB #DevTools #AI #NorthAmericanStartups\n",
+  "sources": [
+    {
+      "name": "KERNEL announcement",
+      "url": "https://www.kernel.sh/blog/series-b-announcement",
+      "date": "2026-12-01"
+    },
+    {
+      "name": "The Next Web",
+      "url": "https://thenextweb.com/news/kernel-60m-series-b-lightspeed-ai-agent-browsers",
+      "date": "2026-12-01"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Funding alert",
+        "headline": "KERNEL raises [[$60M]] to run browsers for AI agents",
+        "highlight": "Series B"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Funding alert",
+        "chips": [
+          "Dev tools",
+          "AI",
+          "North America"
+        ],
+        "money": {
+          "amount": 60000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Series B",
+        "facts": [
+          {
+            "label": "Company",
+            "value": "KERNEL"
+          },
+          {
+            "label": "Lead investor",
+            "value": "Lightspeed Venture Partners"
+          },
+          {
+            "label": "Investors",
+            "value": "Accel, Y Combinator, Refract.vc + 1 more"
+          },
+          {
+            "label": "HQ",
+            "value": "San Francisco, United States"
+          },
+          {
+            "label": "Announced",
+            "value": "1 Dec 2026"
+          }
+        ],
+        "body": "KERNEL plans to expand its agent identity, authentication and commerce tools.",
+        "source": "KERNEL announcement; The Next Web, 1 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {}
+    }
+  ]
+}

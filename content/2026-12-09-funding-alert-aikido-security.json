@@ -1,0 +1,75 @@
+{
+  "id": "2026-12-09-funding-alert-aikido-security",
+  "date": "2026-12-09",
+  "format": "funding-alert",
+  "caption": "Aikido Security raises $370M to automate security fixes\n\nAikido Security has raised $370M in a Series C round led by PSG Equity, with participation from ADIA, Headline, Macquarie Capital Venture Capital and others. Based in Ghent, Belgium, the company builds an AI-native platform that secures code, cloud infrastructure, applications and endpoints.\n\nWhy it matters: Its customers include Revolut, Deel and Toyota, according to Help Net Security.\n\nSources: Aikido announcement; Help Net Security; SecurityWeek\n\n#StartupFunding #SeriesC #Cybersecurity #EuropeanStartups #VentureCapital\n",
+  "sources": [
+    {
+      "name": "Aikido announcement",
+      "url": "https://aikido.dev/blog/funding-series-c",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "Help Net Security",
+      "url": "https://helpnetsecurity.com/2026/12/03/aikido-security-370-million-funding",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "SecurityWeek",
+      "url": "https://www.securityweek.com/aikido-securitys-valuation-climbs-to-4b-with-370m-funding-round",
+      "date": "2026-12-03"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Funding alert",
+        "headline": "Aikido Security raises [[$370M]] to automate security fixes",
+        "highlight": "Series C"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Funding alert",
+        "chips": [
+          "Cybersecurity",
+          "Europe"
+        ],
+        "money": {
+          "amount": 370000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Series C",
+        "facts": [
+          {
+            "label": "Company",
+            "value": "Aikido Security"
+          },
+          {
+            "label": "Lead investor",
+            "value": "PSG Equity"
+          },
+          {
+            "label": "Investors",
+            "value": "ADIA, Headline, Macquarie Capital Venture Capital + 1 more"
+          },
+          {
+            "label": "HQ",
+            "value": "Ghent, Belgium"
+          },
+          {
+            "label": "Announced",
+            "value": "3 Dec 2026"
+          }
+        ],
+        "source": "Aikido announcement; Help Net Security; SecurityWeek, 3 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {}
+    }
+  ]
+}

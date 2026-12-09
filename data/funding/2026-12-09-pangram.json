@@ -1,0 +1,54 @@
+{
+  "company": {
+    "name": "Pangram",
+    "website": "https://www.pangram.com/",
+    "hq": {
+      "city": "Brooklyn",
+      "country": "United States"
+    },
+    "oneLiner": "builds tools that detect AI-generated text"
+  },
+  "round": {
+    "amount": 50000000,
+    "currency": "USD",
+    "stage": "series-a",
+    "status": "confirmed",
+    "announcedDate": "2026-12-03",
+    "leadInvestors": [
+      "Andreessen Horowitz"
+    ],
+    "otherInvestors": [
+      "FirstMark",
+      "Menlo Ventures",
+      "ScOp Venture Capital",
+      "Haystack"
+    ]
+  },
+  "tags": {
+    "sector": [
+      "ai"
+    ],
+    "region": "north-america"
+  },
+  "context": {
+    "whyItMatters": "The company plans to extend its AI detection from text to images and video.",
+    "whyItMattersSource": 0
+  },
+  "copy": {
+    "headline": "{{company}} raises [[{{amount}}]] to detect AI-generated content"
+  },
+  "sources": [
+    {
+      "name": "Pangram announcement",
+      "url": "https://www.pangram.com/blog/series-a",
+      "date": "2026-12-03",
+      "type": "official"
+    },
+    {
+      "name": "Dealroom",
+      "url": "https://dealroom.co/news/178424-andreessen-horowitz-leads-50m-series-a-for-ai-detector-pangram",
+      "date": "2026-12-03",
+      "type": "media"
+    }
+  ]
+}

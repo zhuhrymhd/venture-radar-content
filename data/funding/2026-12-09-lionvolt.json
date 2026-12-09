@@ -1,0 +1,59 @@
+{
+  "company": {
+    "name": "LionVolt",
+    "website": "https://www.lionvolt.com/",
+    "hq": {
+      "city": "Eindhoven",
+      "country": "Netherlands"
+    },
+    "oneLiner": "develops 3D lithium-metal battery cells, starting with cells for drones"
+  },
+  "round": {
+    "amount": 31000000,
+    "currency": "EUR",
+    "stage": "series-a",
+    "status": "reported",
+    "announcedDate": "2026-12-02",
+    "leadInvestors": [],
+    "otherInvestors": [
+      "Innovation Industries",
+      "TNO",
+      "BOM"
+    ]
+  },
+  "tags": {
+    "sector": [
+      "deeptech",
+      "energy"
+    ],
+    "region": "europe"
+  },
+  "context": {
+    "useOfFunds": "The funding will commercialise its first drone cells and expand production in Europe.",
+    "whyItMatters": "Its 3D lithium-metal anode replaces conventional graphite entirely.",
+    "whyItMattersSource": 2
+  },
+  "copy": {
+    "headline": "{{company}} reportedly raises [[{{amount}}]] for lithium-metal batteries"
+  },
+  "sources": [
+    {
+      "name": "IO+",
+      "url": "https://ioplus.nl/en/posts/lionvolt-secures-31-to-scale-european-battery-production",
+      "date": "2026-12-02",
+      "type": "media"
+    },
+    {
+      "name": "Tech Funding News",
+      "url": "https://techfundingnews.com/lionvolt-raises-e31m-series-a-to-take-3d-lithium-metal-batteries-from-drones-to-evs/",
+      "date": "2026-12-02",
+      "type": "media"
+    },
+    {
+      "name": "Tech.eu",
+      "url": "https://tech.eu/2026/12/02/lionvolt-raises-eur31m-to-drive-european-battery-innovation-and-manufacturing/",
+      "date": "2026-12-02",
+      "type": "media"
+    }
+  ]
+}

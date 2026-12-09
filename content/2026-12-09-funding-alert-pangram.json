@@ -1,0 +1,70 @@
+{
+  "id": "2026-12-09-funding-alert-pangram",
+  "date": "2026-12-09",
+  "format": "funding-alert",
+  "caption": "Pangram raises $50M to detect AI-generated content\n\nPangram has raised $50M in a Series A round led by Andreessen Horowitz, with participation from FirstMark, Menlo Ventures, ScOp Venture Capital and others. Based in Brooklyn, United States, the company builds tools that detect AI-generated text.\n\nWhy it matters: The company plans to extend its AI detection from text to images and video.\n\nSources: Pangram announcement; Dealroom\n\n#StartupFunding #SeriesA #AI #NorthAmericanStartups #VentureCapital\n",
+  "sources": [
+    {
+      "name": "Pangram announcement",
+      "url": "https://www.pangram.com/blog/series-a",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "Dealroom",
+      "url": "https://dealroom.co/news/178424-andreessen-horowitz-leads-50m-series-a-for-ai-detector-pangram",
+      "date": "2026-12-03"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Funding alert",
+        "headline": "Pangram raises [[$50M]] to detect AI-generated content",
+        "highlight": "Series A"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Funding alert",
+        "chips": [
+          "AI",
+          "North America"
+        ],
+        "money": {
+          "amount": 50000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Series A",
+        "facts": [
+          {
+            "label": "Company",
+            "value": "Pangram"
+          },
+          {
+            "label": "Lead investor",
+            "value": "Andreessen Horowitz"
+          },
+          {
+            "label": "Investors",
+            "value": "FirstMark, Menlo Ventures, ScOp Venture Capital + 1 more"
+          },
+          {
+            "label": "HQ",
+            "value": "Brooklyn, United States"
+          },
+          {
+            "label": "Announced",
+            "value": "3 Dec 2026"
+          }
+        ],
+        "source": "Pangram announcement; Dealroom, 3 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {}
+    }
+  ]
+}

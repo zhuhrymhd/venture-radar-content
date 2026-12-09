@@ -1,0 +1,66 @@
+{
+  "id": "2026-12-09-funding-alert-datologyai",
+  "date": "2026-12-09",
+  "format": "funding-alert",
+  "caption": "DatologyAI raises $100M to curate training data for AI models\n\nDatologyAI has raised $100M in a Series B round led by Bain Capital Ventures and New Enterprise Associates, with participation from Battery Ventures, HRT Ventures, Amplify Partners and others. Based in San Mateo, United States, the company curates enterprise data into training datasets for specialised AI models.\n\nWhy it matters: Its named customers include Thomson Reuters, Hudson River Trading and Deepgram.\n\nSource: DatologyAI press release (PR Newswire)\n\n#StartupFunding #SeriesB #AI #DataEngineering #NorthAmericanStartups\n",
+  "sources": [
+    {
+      "name": "DatologyAI press release (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/datologyai-raises-100m-series-b-at-a-1b-valuation-to-help-every-business-build-and-own-intelligence-powered-by-its-own-data-302958381.html",
+      "date": "2026-12-07"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Funding alert",
+        "headline": "DatologyAI raises [[$100M]] to curate training data for AI models",
+        "highlight": "Series B"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Funding alert",
+        "chips": [
+          "AI",
+          "Data",
+          "North America"
+        ],
+        "money": {
+          "amount": 100000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Series B",
+        "facts": [
+          {
+            "label": "Company",
+            "value": "DatologyAI"
+          },
+          {
+            "label": "Lead investors",
+            "value": "Bain Capital Ventures, New Enterprise Associates"
+          },
+          {
+            "label": "Investors",
+            "value": "Battery Ventures, HRT Ventures, Amplify Partners + 2 more"
+          },
+          {
+            "label": "HQ",
+            "value": "San Mateo, United States"
+          },
+          {
+            "label": "Announced",
+            "value": "7 Dec 2026"
+          }
+        ],
+        "source": "DatologyAI press release (PR Newswire), 7 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {}
+    }
+  ]
+}

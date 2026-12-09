@@ -1,0 +1,81 @@
+{
+  "intro": "Tech and enterprise events in Europe, North America and the Middle East over the next six weeks, checked on each organizer's website.",
+  "events": [
+    {
+      "name": "CES 2027",
+      "startDate": "2027-01-06",
+      "endDate": "2027-01-09",
+      "city": "Las Vegas",
+      "country": "United States",
+      "region": "north-america",
+      "audience": "tech executives",
+      "organizer": "Consumer Technology Association",
+      "officialUrl": "https://www.ces.tech/plan-your-visit/dates-and-hours/",
+      "sources": [
+        {
+          "name": "CES website (CTA)",
+          "url": "https://www.ces.tech/plan-your-visit/dates-and-hours/",
+          "date": "2026-12-09"
+        }
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "name": "NRF 2027: Retail's Big Show",
+      "startDate": "2027-01-10",
+      "endDate": "2027-01-12",
+      "city": "New York",
+      "country": "United States",
+      "region": "north-america",
+      "audience": "mixed",
+      "organizer": "National Retail Federation",
+      "officialUrl": "https://nrfbigshow.nrf.com/",
+      "sources": [
+        {
+          "name": "NRF Big Show website",
+          "url": "https://nrfbigshow.nrf.com/",
+          "date": "2026-12-09"
+        }
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "name": "World Future Energy Summit",
+      "startDate": "2027-01-12",
+      "endDate": "2027-01-14",
+      "city": "Abu Dhabi",
+      "country": "UAE",
+      "region": "middle-east",
+      "audience": "mixed",
+      "organizer": "RX (Reed Exhibitions)",
+      "officialUrl": "https://www.worldfutureenergysummit.com/",
+      "sources": [
+        {
+          "name": "World Future Energy Summit website (RX)",
+          "url": "https://www.worldfutureenergysummit.com/",
+          "date": "2026-12-09"
+        }
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "name": "Bett UK",
+      "startDate": "2027-01-20",
+      "endDate": "2027-01-22",
+      "city": "London",
+      "country": "United Kingdom",
+      "region": "europe",
+      "audience": "mixed",
+      "organizer": "Hyve Group",
+      "officialUrl": "https://uk.bettshow.com/",
+      "sources": [
+        {
+          "name": "Bett UK website",
+          "url": "https://uk.bettshow.com/",
+          "date": "2026-12-09"
+        }
+      ],
+      "verifiedOn": "2026-12-09"
+    }
+  ]
+}
