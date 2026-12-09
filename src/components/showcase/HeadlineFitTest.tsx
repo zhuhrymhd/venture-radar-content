@@ -9,6 +9,10 @@ import { AbsoluteFill } from "remotion";
 import { useFontsLoaded } from "../../brand/fonts";
 import { colors, fontFamilies, typeScale } from "../../brand/tokens";
 import { formatMoney } from "../../lib/money";
+import { assertNoTypedFigures, fillPlaceholders } from "../../lib/placeholders";
+import { computeTotal, DataRuleError, rankByAmount, type Fx } from "../../lib/totals";
+import { validatePost } from "../../carousel/schema";
+import samplePost from "../../../content/sample-funding-alert.json";
 import { Headline } from "../Headline";
 import { useContentWidth } from "../SafeArea";
 import { parseAccent, stripAccent } from "../text/accent";
@@ -110,6 +114,126 @@ const runTests = (width: number): Result[] => {
       assert(got === expected, `${amount} ${currency}: expected ${expected}, got ${got}`);
     }
     return cases.map((c) => c[2]).join("  ");
+  });
+
+  const FX: Fx = { base: "USD", rates: { EUR: 1.08, GBP: 1.27, AED: 0.2723 }, rateDate: "2026-12-08", source: "Test rates" };
+  const expectThrow = (fn: () => unknown, includes: string): string => {
+    try {
+      fn();
+    } catch (e) {
+      assert(e instanceof DataRuleError, `wrong error type: ${(e as Error).name}`);
+      assert((e as Error).message.includes(includes), `message lacks "${includes}": ${(e as Error).message}`);
+      return (e as Error).message;
+    }
+    throw new Error("did not throw");
+  };
+
+  check("Total, same currency: exact sum", () => {
+    const t = computeTotal([
+      { amount: 25_000_000, currency: "EUR" },
+      { amount: 9_500_000, currency: "EUR" },
+    ]);
+    assert(t.text === "€34.5M" && !t.approx, `got ${t.text} approx=${t.approx}`);
+    return t.text;
+  });
+
+  check("Total, mixed currencies + fx: converted, marked approx. with base currency", () => {
+    const t = computeTotal(
+      [
+        { amount: 1_200_000_000, currency: "USD" },
+        { amount: 50_000_000, currency: "AED" },
+        { amount: 25_000_000, currency: "EUR" },
+      ],
+      FX,
+    );
+    const expected = 1_200_000_000 + 50_000_000 * 0.2723 + 25_000_000 * 1.08;
+    assert(Math.abs(t.money.amount - expected) < 1, `amount ${t.money.amount} ≠ ${expected}`);
+    assert(t.approx && t.money.currency === "USD", "not approx/USD");
+    assert(t.text === "approx. USD 1.24B", `got ${t.text}`);
+    return t.text;
+  });
+
+  check("Total, mixed currencies without fx: throws", () =>
+    expectThrow(() => computeTotal([{ amount: 1e6, currency: "USD" }, { amount: 1e6, currency: "EUR" }]), "fx"),
+  );
+
+  check("Total, fx missing a rate or source: throws", () => {
+    expectThrow(
+      () => computeTotal([{ amount: 1e6, currency: "USD" }, { amount: 1e6, currency: "CHF" }], FX),
+      "no valid rate for CHF",
+    );
+    expectThrow(
+      () => computeTotal([{ amount: 1e6, currency: "USD" }, { amount: 1e6, currency: "EUR" }], { ...FX, source: "" }),
+      "fx.source",
+    );
+    return "missing CHF rate and empty source both throw";
+  });
+
+  check("Ranking is computed: sorted by converted amount; mixed without fx throws", () => {
+    const items = [
+      { company: "A", money: { amount: 20_000_000, currency: "EUR" } }, // $21.6M
+      { company: "B", money: { amount: 21_000_000, currency: "USD" } }, // $21.0M
+      { company: "C", money: { amount: 80_000_000, currency: "AED" } }, // $21.8M
+    ];
+    const order = rankByAmount(items, FX).map((i) => i.company).join("");
+    assert(order === "CAB", `order ${order}`);
+    expectThrow(() => rankByAmount(items), "rank");
+    return `order ${order}; no-fx throws`;
+  });
+
+  check("Placeholders fill computed values; typed figures are rejected", () => {
+    assert(fillPlaceholders("Total: {{total}}", { total: "€34.5M" }, "t") === "Total: €34.5M", "fill failed");
+    expectThrow(() => fillPlaceholders("{{sum}}", { total: "x" }, "t"), "unknown placeholder");
+    expectThrow(() => assertNoTypedFigures("Top 5 rounds: $1.5B raised", "t", ""), "hand-typed");
+    expectThrow(() => assertNoTypedFigures("Up 40% this week", "t", ""), "hand-typed");
+    assertNoTypedFigures("Top 5 rounds this week", "t", "");
+    return "{{total}} filled; $1.5B and 40% rejected";
+  });
+
+  // --- Carousel validation -------------------------------------------------------
+  type AnyPost = { [k: string]: unknown; slides: { template: string; props: Record<string, unknown> }[] };
+  const clone = (): AnyPost => JSON.parse(JSON.stringify(samplePost));
+  const invalid = (mutate: (p: AnyPost) => void, includes: string): string => {
+    const p = clone();
+    mutate(p);
+    try {
+      validatePost(p);
+    } catch (e) {
+      const msg = (e as Error).message;
+      assert(msg.includes(includes), `message lacks "${includes}": ${msg}`);
+      return includes;
+    }
+    throw new Error(`accepted an invalid post (expected "${includes}")`);
+  };
+
+  check("Carousel: sample post is valid", () => `${validatePost(clone()).slides.length} slides`);
+
+  check("Carousel: invalid posts are rejected with clear messages", () => {
+    const lightFacts = (p: AnyPost) => p.slides.find((s) => s.template === "LightFacts")!;
+    const lightText = (p: AnyPost) => p.slides.find((s) => s.template === "LightText")!;
+    const ranking = {
+      template: "LightRanking",
+      props: {
+        label: "Week in VC",
+        headline: "Top rounds: $1.5B raised",
+        items: [{ company: "A", money: { amount: 1e6, currency: "USD" } }],
+        source: "x",
+      },
+    };
+    const msgs = [
+      invalid((p) => p.slides.reverse(), "first slide must be DarkHero"),
+      invalid((p) => p.slides.pop(), "last slide must be Outro"),
+      invalid((p) => (p.slides = [p.slides[0]]), "at least 2 slides"),
+      invalid((p) => (p.slides = [p.slides[0], ...Array(9).fill(p.slides[1]), p.slides[4]]), "at most 10 slides"),
+      invalid((p) => delete lightFacts(p).props.source, "source"),
+      invalid((p) => (p.slides[0].props.body = "Extra"), "body"),
+      invalid((p) => (p.sources = []), "at least one source"),
+      invalid((p) => delete (p.sources as { url?: string }[])[0].url, "url"),
+      invalid((p) => (lightText(p).props.label = "Context"), "Analysis"),
+      invalid((p) => p.slides.splice(1, 0, ranking), "hand-typed figure"),
+      invalid((p) => (p.slides[4].props.tagline = "Book a call with Roads2Rome"), "must not promote"),
+    ];
+    return `${msgs.length} invalid cases rejected`;
   });
 
   return results;

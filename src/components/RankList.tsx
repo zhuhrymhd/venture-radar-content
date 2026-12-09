@@ -1,6 +1,8 @@
 /**
  * RankList: numbered list of up to 5 rows (company, amount, short descriptor),
  * e.g. "Top 5 funding rounds this week". Amounts are structured Money.
+ * The ORDER IS COMPUTED: rows are sorted by amount (largest first). With mixed
+ * currencies, pass `fx` so amounts can be compared; without it, this throws.
  * Company and descriptor are one line each; throws if they overflow.
  */
 
@@ -11,6 +13,7 @@ import { useFontsLoaded } from "../brand/fonts";
 import { fontFamilies, fontWeights, typeScale } from "../brand/tokens";
 import { entranceStyle, motion } from "../lib/motion";
 import { formatMoney, type Money } from "../lib/money";
+import { rankByAmount, type Fx } from "../lib/totals";
 import { useContentWidth } from "./SafeArea";
 import { sizes } from "./sizes";
 import { useFit } from "./text/useFit";
@@ -18,7 +21,7 @@ import { themes, type BaseProps, type Theme } from "./theme";
 
 export type RankItem = { company: string; money: Money; descriptor?: string };
 
-export type RankListProps = BaseProps & { items: RankItem[]; maxWidth?: number };
+export type RankListProps = BaseProps & { items: RankItem[]; fx?: Fx; maxWidth?: number };
 
 const RANK_COLUMN = 72;
 const GAP = 24;
@@ -135,12 +138,20 @@ const Row: React.FC<{
   );
 };
 
-export const RankList: React.FC<RankListProps> = ({ items, maxWidth, theme = "light", delay = 0, static: isStatic }) => {
+export const RankList: React.FC<RankListProps> = ({
+  items: input,
+  fx,
+  maxWidth,
+  theme = "light",
+  delay = 0,
+  static: isStatic,
+}) => {
   const contentWidth = useContentWidth();
   const loaded = useFontsLoaded();
-  if (items.length < 1 || items.length > 5) {
-    throw new Error(`RankList needs 1–5 items, got ${items.length}.`);
+  if (input.length < 1 || input.length > 5) {
+    throw new Error(`RankList needs 1–5 items, got ${input.length}.`);
   }
+  const items = rankByAmount(input, fx);
   const width = maxWidth ?? contentWidth;
   const amountKey = items.map((i) => formatMoney(i.money)).join("|");
   const amountWidth = useMemo(

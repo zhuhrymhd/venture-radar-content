@@ -13,7 +13,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { typeScale } from "../brand/tokens";
 import { entranceStyle, motion } from "../lib/motion";
-import { HighlightLines } from "./HighlightBlock";
+import { HighlightBlock, HighlightLines, type HighlightSize } from "./HighlightBlock";
 import { useContentWidth } from "./SafeArea";
 import { sizes } from "./sizes";
 import { toWords } from "./text/accent";
@@ -31,6 +31,8 @@ export type HeadlineProps = BaseProps & {
   maxLines?: number;
   /** Optional phrase on a turquoise block under the headline (1 line). */
   highlight?: string;
+  /** Highlight size: "subhead" (default, 44px) or "headline" (same size as the headline). */
+  highlightSize?: HighlightSize;
   /** Override the size range (defaults: type scale headline min/max). */
   maxSize?: number;
   minSize?: number;
@@ -41,6 +43,7 @@ export const Headline: React.FC<HeadlineProps> = ({
   maxWidth,
   maxLines = 4,
   highlight,
+  highlightSize = "subhead",
   maxSize,
   minSize,
   theme = "dark",
@@ -61,7 +64,8 @@ export const Headline: React.FC<HeadlineProps> = ({
     maxSize: maxSize ?? h.max,
     minSize: minSize ?? h.min,
   };
-  const highlightWords = highlight ? toWords(highlight) : null;
+  const sameSize = Boolean(highlight) && highlightSize === "headline";
+  const highlightWords = sameSize ? toWords(highlight!) : null;
   const highlightWidth = (size: number) => (width - 2 * sizes.blockPadX * size) * 0.98;
 
   const fit = useFit(
@@ -76,9 +80,9 @@ export const Headline: React.FC<HeadlineProps> = ({
             return l !== null && l.length === 1;
           }
         : undefined,
-      errorHint: highlight ? `together with the highlight "${highlight}" on one line` : undefined,
+      errorHint: sameSize ? `together with the highlight "${highlight}" on one line` : undefined,
     },
-    [highlight],
+    [highlight, highlightSize],
   );
   if (!fit) return null;
 
@@ -111,6 +115,18 @@ export const Headline: React.FC<HeadlineProps> = ({
             fontSize={fit.fontSize}
             delay={delay + fit.lines.length * motion.stagger}
             isStatic={isStatic}
+            theme={theme}
+            size="headline"
+          />
+        </div>
+      ) : highlight ? (
+        <div style={{ marginTop: fit.fontSize * 0.3 }}>
+          <HighlightBlock
+            text={highlight}
+            size="subhead"
+            maxWidth={width}
+            delay={delay + fit.lines.length * motion.stagger}
+            static={isStatic}
             theme={theme}
           />
         </div>

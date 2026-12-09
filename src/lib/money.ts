@@ -43,12 +43,20 @@ export const formatScaled = (value: number, fractionDigits?: number): string => 
   return s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
 };
 
-export const formatMoney = (money: Money, options: { unit?: MoneyUnit; fractionDigits?: number } = {}): string => {
+export type MoneyFormatOptions = {
+  unit?: MoneyUnit;
+  fractionDigits?: number;
+  /** "symbol" (default): €25M. "code": EUR 25M (used for approximate totals). */
+  prefixStyle?: "symbol" | "code";
+};
+
+export const formatMoney = (money: Money, options: MoneyFormatOptions = {}): string => {
   const { amount, currency } = money;
   if (!Number.isFinite(amount) || amount <= 0) {
     throw new Error(`Invalid amount ${amount} for ${currency}. Amounts must be positive numbers.`);
   }
-  const prefix = currencyPrefix(currency);
+  const symbol = currencyPrefix(currency); // also validates the code
+  const prefix = options.prefixStyle === "code" ? `${currency} ` : symbol;
   const unit = options.unit ?? moneyUnit(amount);
   return `${prefix}${formatScaled(amount / UNIT_VALUE[unit], options.fractionDigits)}${unit}`;
 };

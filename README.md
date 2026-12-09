@@ -22,7 +22,7 @@ npm install
 npm run dev        # opens Remotion Studio at http://localhost:3000
 ```
 
-In Studio, open **Carousel → Placeholder**. You should see "Tech & Venture Radar" in navy Source Serif 4 on a white background.
+In Studio, open **Carousel → Post-Preview** to play the sample post (`content/sample-funding-alert.json`).
 
 ## Scripts
 
@@ -31,15 +31,15 @@ In Studio, open **Carousel → Placeholder**. You should see "Tech & Venture Rad
 | `npm run dev` | Start Remotion Studio (preview) |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Component tests: auto-fit, overflow errors, money formatting |
-| `npm run render -- <content.json>` | Render a post (placeholder, coming in a later step) |
+| `npm run render:post -- content/<file>.json` | Render a carousel post to `out/<post-id>/` (slide MP4s, cover, contact sheet) |
 | `npm run render:backgrounds` | Re-render the background loops in `public/backgrounds/` (rarely needed) |
 | `npm run fetch:fonts` | Re-download the local font files (only to add a subset) |
 | `npm run upgrade` | Upgrade all Remotion packages together |
 
-Test render of the placeholder:
+Render the sample post:
 
 ```bash
-npx remotion render Placeholder out/placeholder.mp4
+npm run render:post -- content/sample-funding-alert.json
 ```
 
 ## Structure

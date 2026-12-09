@@ -1,0 +1,89 @@
+/**
+ * Props schemas for every slide template (zod, strict: unknown fields are
+ * rejected, so e.g. a DarkHero can't carry a body or chips).
+ * Template prop TYPES are inferred from these, so schema and component agree.
+ */
+
+import { z } from "zod";
+
+const text = z.string().trim().min(1);
+const currency = z.string().regex(/^[A-Z]{3}$/, "Use a 3-letter ISO currency code, e.g. EUR");
+
+export const moneySchema = z.strictObject({
+  amount: z.number().positive(),
+  currency,
+});
+
+export const fxSchema = z.strictObject({
+  base: currency,
+  rates: z.record(currency, z.number().positive()),
+  rateDate: z.iso.date(),
+  source: text,
+});
+
+/** Slide 1. Logo + Label + Headline + optional HighlightBlock + SwipeHint. Nothing else. */
+export const darkHeroSchema = z.strictObject({
+  label: text,
+  headline: text,
+  highlight: text.optional(),
+});
+
+/** McKinsey slide-2 style statement. No logo. */
+export const darkStatementSchema = z.strictObject({
+  headline: text,
+  highlight: text,
+  body: text,
+});
+
+/** Funding details on white. */
+export const lightFactsSchema = z.strictObject({
+  label: text,
+  chips: z.array(text).max(3).optional(),
+  money: moneySchema,
+  moneyLabel: text.optional(),
+  facts: z.array(z.strictObject({ label: text, value: text })).min(2).max(5),
+  body: text.optional(),
+  source: text,
+});
+
+/** Ranking on white. Use {{total}} / {{count}} in the headline for computed values. */
+export const lightRankingSchema = z.strictObject({
+  label: text,
+  headline: text,
+  items: z
+    .array(z.strictObject({ company: text, money: moneySchema, descriptor: text.optional() }))
+    .min(1)
+    .max(5),
+  fx: fxSchema.optional(),
+  source: text,
+});
+
+/** Context or analysis on white. Analysis must be labelled "Analysis". */
+export const lightTextSchema = z
+  .strictObject({
+    label: text,
+    kind: z.enum(["context", "analysis"]),
+    headline: text,
+    body: text,
+    source: text,
+  })
+  .refine((p) => p.kind !== "analysis" || /^analysis\b/i.test(p.label), {
+    message: 'Opinion/analysis slides must have a label starting with "Analysis".',
+    path: ["label"],
+  });
+
+const NO_SALES = /roads\s*2\s*rome|venture\s*fit/i;
+
+/** Last slide. Handle and tagline come from src/config/channel.ts; sources from the post. */
+export const outroSchema = z.strictObject({
+  tagline: text
+    .refine((t) => !NO_SALES.test(t), "The Outro must not promote Roads2Rome or VentureFit Lens.")
+    .optional(),
+});
+
+export type DarkHeroProps = z.infer<typeof darkHeroSchema>;
+export type DarkStatementProps = z.infer<typeof darkStatementSchema>;
+export type LightFactsProps = z.infer<typeof lightFactsSchema>;
+export type LightRankingProps = z.infer<typeof lightRankingSchema>;
+export type LightTextProps = z.infer<typeof lightTextSchema>;
+export type OutroProps = z.infer<typeof outroSchema>;

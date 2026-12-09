@@ -9,6 +9,7 @@
 
 import React from "react";
 import { AbsoluteFill, Loop, OffthreadVideo, Sequence, staticFile, useVideoConfig } from "remotion";
+import { useCanvasSize } from "../lib/canvas";
 import { clamp, rgba } from "../lib/color";
 import { createRng, subSeed, type Seed } from "../lib/random";
 import { secondsToFrames } from "../lib/timing";
@@ -50,7 +51,8 @@ export const BackgroundLoop: React.FC<BackgroundLoopProps> = ({
   overlay = { side: "left", strength: 0.55 },
   loopSeconds = BACKGROUND_LOOP_SECONDS,
 }) => {
-  const { width, height, fps } = useVideoConfig();
+  const { fps } = useVideoConfig();
+  const { width, height } = useCanvasSize();
   const rng = createRng(subSeed(seed, "bg-loop"));
   const seedOffset = rng();
   const seedZoom = rng();

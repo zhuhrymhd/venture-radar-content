@@ -1,16 +1,17 @@
 import React from "react";
-import { AbsoluteFill, useVideoConfig } from "remotion";
+import { AbsoluteFill } from "remotion";
+import { useCanvasSize } from "../lib/canvas";
 import { safeZones } from "../brand/tokens";
 
 /** Safe zone of the current composition (reel if taller than 1.5:1, else carousel). */
 export const useSafeZone = () => {
-  const { width, height } = useVideoConfig();
+  const { width, height } = useCanvasSize();
   return height / width > 1.5 ? safeZones.reel : safeZones.carousel;
 };
 
 /** Width available for text inside the safe zone. */
 export const useContentWidth = (): number => {
-  const { width } = useVideoConfig();
+  const { width } = useCanvasSize();
   const safe = useSafeZone();
   return width - safe.left - safe.right;
 };

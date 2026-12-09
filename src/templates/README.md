@@ -1,9 +1,10 @@
-# templates/ (step 4)
+# templates/
 
-Slide templates: full-frame layouts that combine components. A template takes typed props (text, numbers) and has no editorial logic.
+Slide templates: full 1080×1350 layouts built only from `src/components/`. No editorial logic beyond the data rules (computed totals, analysis labelling).
 
-Planned:
-- **dark-hero**: `bg-loop.mp4` video background, big serif headline with a turquoise key phrase, short body text. Used for slide 1 and section openers.
-- **light-data**: white background, one data point or chart, short label, source line.
+- `schemas.ts`: zod props schema per template (strict). Prop types are inferred from these.
+- `registry.tsx`: template name → component, schema, kind (`dark` / `data` / `outro`).
+- `context.ts`: `SlideContext` (post id, index, background seed, sources).
+- `DarkHero`, `DarkStatement`, `LightFacts`, `LightRanking`, `LightText`, `Outro`.
 
-More templates are added only when a format needs them. One idea per slide.
+See AGENTS.md → "Templates" for what each one contains. Add a template only when a format needs it. One idea per slide.

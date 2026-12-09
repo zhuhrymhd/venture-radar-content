@@ -1,0 +1,68 @@
+{
+  "id": "sample-funding-alert",
+  "date": "2026-12-09",
+  "format": "funding-alert",
+  "caption": "PLACEHOLDER: caption is written in a later step.",
+  "sources": [
+    {
+      "name": "Northwind AI press release",
+      "url": "https://example.com/northwind-ai/series-a",
+      "date": "2026-12-09"
+    },
+    {
+      "name": "Harbor Lane Capital blog",
+      "url": "https://example.com/harbor-lane/northwind-ai",
+      "date": "2026-12-09"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Funding alert",
+        "headline": "Northwind AI raises [[€25M]] to automate freight paperwork",
+        "highlight": "Series A"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Freight paperwork is still [[largely manual]], Northwind says.",
+        "highlight": "Its pitch: automate the checks.",
+        "body": "The software reads customs and carrier documents and flags compliance gaps before shipments move."
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Funding alert",
+        "chips": ["AI", "Logistics", "Europe"],
+        "money": { "amount": 25000000, "currency": "EUR" },
+        "moneyLabel": "Series A",
+        "facts": [
+          { "label": "Company", "value": "Northwind AI" },
+          { "label": "Lead investor", "value": "Harbor Lane Capital" },
+          { "label": "Investors", "value": "Lumen Ventures, Atlas Partners" },
+          { "label": "HQ", "value": "Rotterdam, Netherlands" },
+          { "label": "Announced", "value": "9 Dec 2026" }
+        ],
+        "body": "Northwind plans to expand into Germany and the Nordics in 2027.",
+        "source": "Northwind AI press release, 9 Dec 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Compliance software is becoming [[a funding magnet]] in logistics",
+        "body": "Our read: tighter EU customs rules turn automation into a budget line, not a nice-to-have.",
+        "source": "Tech & Venture Radar analysis; Northwind AI press release"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {}
+    }
+  ]
+}

@@ -31,6 +31,7 @@ This repo produces the channel's motion content with Remotion.
   - announcement date,
   - a source URL.
 - **Every content JSON must include a `sources` array** with at least one URL.
+- **Never type totals, percentages or rankings by hand; compute them from the data.** Use `{{total}}` / `{{count}}` placeholders and let the code sort rankings. Mixed currencies need an explicit `fx` object (base, rates, rate date, source), and the total is shown as "approx." in the base currency.
 
 ---
 
@@ -65,7 +66,7 @@ content/<post>.json  →  format (src/formats)  →  templates (src/templates)  
 | 1 | Structure, config, docs | ✅ done |
 | 2 | `src/background/`: procedural background engine → `bg-loop-4x5.mp4`, `bg-loop-9x16.mp4`; local fonts | ✅ done |
 | 3 | `src/components/`: text blocks, highlight, logo, data blocks; motion in `src/lib/motion.ts` | ✅ done |
-| 4 | `src/templates/`: `dark-hero`, `light-data` | ⏳ |
+| 4 | `src/templates/` (6 slide templates), `src/carousel/` (post JSON model, zod validation, compositions), `npm run render:post` | ✅ done |
 | 5 | `src/formats/`: FUNDING ALERT, WEEK IN VC, EVENT RADAR… | ⏳ |
 | 6 | `skills/`: agent skills | ⏳ |
 
@@ -94,7 +95,7 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 | `Label` | Uppercase kicker with the format name: `<Label text="Funding alert" />`. |
 | `Headline` | Big serif headline, auto-fit, up to 4 lines: `<Headline text="Northwind AI raises [[€25M]]" highlight="Series A" />`. |
 | `Body` | Short Inter paragraph, up to 3 lines: `<Body text="…" />`. |
-| `HighlightBlock` | Phrase on a solid turquoise block. Standalone, or via `Headline`'s `highlight` prop. |
+| `HighlightBlock` | Phrase on a solid turquoise block. `size="subhead"` (default, 44px serif semibold) or `"headline"`. Standalone, or via `Headline`'s `highlight` prop (`highlightSize`). |
 | `Logo` | Channel wordmark, **top-left on slide 1 only**. Text placeholder; set `LOGO_FILES` in `Logo.tsx` to switch to an image in `public/logo/`. |
 | `SourceLine` | `<SourceLine text="Company announcement, 9 Dec 2026" />`. **Required on every data slide.** |
 | `SwipeHint` | "Swipe →" at the bottom-right of slide 1. |
@@ -108,11 +109,63 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 
 **Money.** Never write amounts as free text. Pass `{ amount, currency }` (full amount in major units, ISO code). `lib/money.ts` formats it consistently: €25M, $1.2B, AED 50M, £800K.
 
+**Totals and rankings** (`lib/totals.ts`). `computeTotal(items, fx?)` sums same-currency amounts exactly (€34.5M). With mixed currencies it **requires** `fx = { base, rates, rateDate, source }` (`rates[CODE]` = value of 1 CODE in the base currency) and returns "approx. USD 1.27B". Without fx it throws, so the total can't be shown. `RankList` sorts by amount itself (mixed currencies need `fx`, too). `assertNoTypedFigures` rejects hand-typed amounts/percentages where a computed value is required.
+
 **Overflow rule.** Text components measure themselves with the real fonts. `Headline` shrinks from 110px to 88px to fit 4 lines, and `Body` from 42px to 38px to fit 3 lines. Labels, sources, fact values and rank rows have fixed sizes and line limits. If text can't fit at the minimum size, the render **fails with an error naming the text**. Shorten the text; never work around the limit.
 
 **Motion.** Fade + 20px rise, ease-out, lines and rows staggered by 4 frames. Highlight blocks wipe in left to right, then show their text. Entrances finish within about 1.2–1.4s, then hold. All timing lives in `src/lib/motion.ts`.
 
-**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` and checks that `Test-HeadlineOverflow` fails as expected.
+**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation) and checks that `Test-HeadlineOverflow` fails as expected.
+
+### Templates (`src/templates/`)
+
+Each template is a full 1080×1350 slide built only from components. Props are zod schemas in `schemas.ts` (strict: unknown fields are rejected, so a template can't grow extra elements). Templates also get a `SlideContext` (post id, slide index, background seed, post sources).
+
+| Template | Background | Contents (props) |
+|---|---|---|
+| `DarkHero` | video | Slide 1 only. Logo, `label`, `headline` (`[[accent]]`), optional `highlight`, SwipeHint. Nothing else. |
+| `DarkStatement` | video | `headline` + `highlight` (phrase on a block, subhead size) + short `body` (max 3 lines). No logo. |
+| `LightFacts` | white | `label`, optional `chips` (≤3), `money` (BigNumber) + `moneyLabel`, `facts` (2–5 rows), optional `body`, `source`. |
+| `LightRanking` | white | `label`, `headline` (use `{{total}}` / `{{count}}`), `items` (1–5, sorted in code), optional `fx`, `source`. The FX source is appended to the source line. |
+| `LightText` | white | `label`, `kind` (`"context"` or `"analysis"`), `headline`, `body`, `source`. `kind: "analysis"` requires a label starting with "Analysis". |
+| `Outro` | video | Last slide only. Logo (requested exception to the slide-1 logo rule), tagline (default from `src/config/channel.ts`), "Follow @handle" (placeholder `@[HANDLE]` in `channel.ts`), and the post's source names. Optional `tagline` override; Roads2Rome / VentureFit Lens mentions are rejected. |
+
+Dark slides seed their `BackgroundLoop` from `<post id>:<slide index>`, so each starts at a different point in the loop.
+
+### Carousel posts (`src/carousel/`, `content/`)
+
+One JSON file in `content/` = one post:
+
+```json
+{
+  "id": "2026-12-10-funding-alert-northwind",
+  "date": "2026-12-10",
+  "format": "funding-alert",
+  "caption": "…",
+  "sources": [{ "name": "Northwind AI press release", "url": "https://…", "date": "2026-12-09" }],
+  "slides": [
+    { "template": "DarkHero", "props": { "label": "Funding alert", "headline": "… [[€25M]] …", "highlight": "Series A" } },
+    { "template": "Outro", "props": {} }
+  ]
+}
+```
+
+Each slide can set `durationSeconds` (3–15, default 6: entrance ~1.4s, then hold). `caption` is a placeholder for now.
+
+**Validation** (`validatePost` in `schema.ts`, zod) runs before anything renders and lists every problem with its path:
+- `id` is a lowercase slug; `date` and source dates are `YYYY-MM-DD`.
+- 2–10 slides; the first is `DarkHero`, the last is `Outro`, and neither appears anywhere else.
+- Every `Light*` data slide has a `source` (its SourceLine).
+- `sources` has at least one entry, each with `name`, an http(s) `url` and `date`.
+- Template props match their schema exactly (no missing or extra fields).
+- Analysis slides are labelled "Analysis". Totals and rankings follow the rule above (typed figures in a LightRanking headline are rejected).
+
+**Render:** `npm run render:post -- content/<file>.json` → `out/<post-id>/`:
+- `slide-01.mp4` … `slide-NN.mp4`: H.264 (High), yuv420p, 1080×1350 @30fps, silent, CRF 18 (`--crf=N` to change),
+- `cover.png`: final frame of slide 1,
+- `contact-sheet.png`: final frames of all slides, for quick review.
+
+About 1 minute for a 5-slide post. **Studio** (→ Carousel): `Slide` (one slide; props `{ post, index }`), `Post-Preview` (all slides in sequence), `ContactSheet`. They default to `content/sample-funding-alert.json`.
 
 ### Fonts
 
@@ -132,7 +185,7 @@ npm install                                        # install dependencies
 npm run dev                                        # open Remotion Studio (preview)
 npm run typecheck                                  # TypeScript check
 npm test                                           # component tests (auto-fit, overflow, money)
-npm run render -- content/<post>.json              # placeholder: not implemented yet
+npm run render:post -- content/<post>.json         # render a carousel post → out/<post-id>/
 npm run render:backgrounds                         # re-render the background loops (rarely needed)
 npx remotion still Background-TextTest-4x5 out/text-test.png  # readability check still
 ```

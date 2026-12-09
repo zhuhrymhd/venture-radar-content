@@ -10,8 +10,8 @@
   "scripts": {
     "dev": "remotion studio",
     "studio": "remotion studio",
-    "render": "node scripts/render.mjs",
     "typecheck": "tsc --noEmit",
+    "render:post": "node scripts/render-post.mjs",
     "upgrade": "remotion upgrade",
     "render:backgrounds": "node scripts/render-backgrounds.mjs",
     "fetch:fonts": "node scripts/fetch-fonts.mjs",
@@ -26,7 +26,8 @@
     "@remotion/renderer": "4.0.549",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.549"
+    "remotion": "4.0.549",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/react": "^19",

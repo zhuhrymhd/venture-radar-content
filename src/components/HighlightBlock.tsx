@@ -2,11 +2,14 @@
  * HighlightBlock: a phrase on a solid turquoise block with dark navy text,
  * tight padding, square corners. The block wipes in left → right, then the
  * text appears. Standalone, or as the last line under a Headline (`highlight`).
+ *
+ * size "subhead" (default): 44px serif semibold, like "It amplifies it." in the
+ * reference. size "headline": headline size and weight (auto-fit 110 → 88px).
  */
 
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { typeScale } from "../brand/tokens";
+import { fontWeights, typeScale } from "../brand/tokens";
 import { motion, progress } from "../lib/motion";
 import { useContentWidth } from "./SafeArea";
 import { sizes } from "./sizes";
@@ -15,13 +18,32 @@ import { LineText } from "./text/LineText";
 import { useFit } from "./text/useFit";
 import { themes, type BaseProps } from "./theme";
 
+export type HighlightSize = "subhead" | "headline";
+
 export type HighlightBlockProps = BaseProps & {
   text: string;
+  /** "subhead" (default, 44px) or "headline". */
+  size?: HighlightSize;
   maxWidth?: number;
   /** Default 1. Each line gets its own block. */
   maxLines?: number;
-  /** Fixed size (e.g. to match a headline). Default: auto-fit in the headline range. */
+  /** Fixed px size (e.g. to match a headline exactly). Overrides `size`. */
   fontSize?: number;
+};
+
+/** Typography per highlight size, from the type scale. */
+export const highlightType = (size: HighlightSize) => {
+  const h = typeScale.headline;
+  return size === "headline"
+    ? { family: h.family, weight: h.weight, max: h.max, min: h.min, lineHeight: h.lineHeight, letterSpacing: h.letterSpacing }
+    : {
+        family: h.family,
+        weight: fontWeights.semibold,
+        max: typeScale.subhead.size,
+        min: typeScale.subhead.size,
+        lineHeight: typeScale.subhead.lineHeight,
+        letterSpacing: "0em",
+      };
 };
 
 /** Renders already-wrapped highlight lines. Used by HighlightBlock and Headline. */
@@ -31,10 +53,11 @@ export const HighlightLines: React.FC<{
   delay: number;
   isStatic?: boolean;
   theme: BaseProps["theme"];
-}> = ({ lines, fontSize, delay, isStatic, theme = "dark" }) => {
+  size?: HighlightSize;
+}> = ({ lines, fontSize, delay, isStatic, theme = "dark", size = "subhead" }) => {
   const frame = useCurrentFrame();
   const roles = themes[theme];
-  const h = typeScale.headline;
+  const h = highlightType(size);
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: fontSize * 0.08 }}>
       {lines.map((line, i) => {
@@ -78,13 +101,14 @@ export const HighlightBlock: React.FC<HighlightBlockProps> = ({
   text,
   maxWidth,
   maxLines = 1,
+  size = "subhead",
   fontSize,
   theme = "dark",
   delay = 0,
   static: isStatic,
 }) => {
   const contentWidth = useContentWidth();
-  const h = typeScale.headline;
+  const h = highlightType(size);
   const width = maxWidth ?? contentWidth;
   const fit = useFit({
     component: "HighlightBlock",
@@ -99,5 +123,7 @@ export const HighlightBlock: React.FC<HighlightBlockProps> = ({
     minSize: fontSize ?? h.min,
   });
   if (!fit) return null;
-  return <HighlightLines lines={fit.lines} fontSize={fit.fontSize} delay={delay} isStatic={isStatic} theme={theme} />;
+  return (
+    <HighlightLines lines={fit.lines} fontSize={fit.fontSize} delay={delay} isStatic={isStatic} theme={theme} size={size} />
+  );
 };

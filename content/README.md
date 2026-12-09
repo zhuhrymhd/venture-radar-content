@@ -1,13 +1,15 @@
 # content/
 
-One JSON file per post. It is the input to the render pipeline.
+One JSON file per carousel post. It is the input to `npm run render:post`.
 
 Naming: `YYYY-MM-DD-<format>-<slug>.json`, e.g. `2026-12-10-funding-alert-acme.json`.
 
-The exact schema per format is defined in step 5. Every file must already follow the editorial rules in `AGENTS.md`:
+The shape (id, date, format, caption, sources, slides) and the validation rules are documented in `AGENTS.md` → "Carousel posts", and enforced by `src/carousel/schema.ts`. Every file must also follow the editorial rules in `AGENTS.md`:
 
-- `format`: which editorial format to use (e.g. `"funding-alert"`).
-- `sources`: **required**, a non-empty array of source URLs.
-- Funding posts also need: verified amount **and** currency, stage, investors (only if confirmed), announcement date, and at least one source URL.
-- Facts and analysis/opinion are kept in separate fields.
+- `sources`: **required**, each with `name`, `url` and `date`.
+- Funding posts also need a verified amount **and** currency, stage, investors (only if confirmed), announcement date, and at least one source URL.
+- Facts and analysis are kept apart: analysis goes on a `LightText` slide with `kind: "analysis"` and an "Analysis" label.
+- Totals, counts and rankings are computed (`{{total}}`, `{{count}}`), never typed.
 - No rumours. If it isn't confirmed, it doesn't go in.
+
+`sample-funding-alert.json` uses fictional companies and example.com URLs. It's a sample, not a post.
