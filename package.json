@@ -14,6 +14,8 @@
     "render:post": "node scripts/render-post.mjs",
     "funding:build": "tsx scripts/funding.mts build",
     "funding:post": "tsx scripts/funding.mts post",
+    "deal:build": "tsx scripts/deal.mts build",
+    "deal:post": "tsx scripts/deal.mts post",
     "log:published": "tsx scripts/log.mts published",
     "week:build": "tsx scripts/week.mts build",
     "week:post": "tsx scripts/week.mts post",

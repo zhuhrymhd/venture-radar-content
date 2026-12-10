@@ -35,16 +35,23 @@ export const darkStatementSchema = z.strictObject({
   body: text,
 });
 
-/** Funding details on white. */
-export const lightFactsSchema = z.strictObject({
-  label: text,
-  chips: z.array(text).max(3).optional(),
-  money: moneySchema,
-  moneyLabel: text.optional(),
-  facts: z.array(z.strictObject({ label: text, value: text })).min(2).max(5),
-  body: text.optional(),
-  source: text,
-});
+/** Funding / deal details on white. */
+export const lightFactsSchema = z
+  .strictObject({
+    label: text,
+    chips: z.array(text).max(3).optional(),
+    money: moneySchema.optional(),
+    /** Instead of money when no figure was disclosed: the word itself, never a number. */
+    figureText: z.enum(["Undisclosed"]).optional(),
+    moneyLabel: text.optional(),
+    facts: z.array(z.strictObject({ label: text, value: text })).min(2).max(5),
+    body: text.optional(),
+    source: text,
+  })
+  .refine((p) => Boolean(p.money) !== Boolean(p.figureText), {
+    message: 'Set exactly one of "money" (a structured amount) or "figureText" ("Undisclosed").',
+    path: ["money"],
+  });
 
 /** Ranking on white. Use {{total}} / {{count}} in the headline for computed values. */
 export const lightRankingSchema = z.strictObject({

@@ -33,6 +33,9 @@ In Studio, open **Carousel → Post-Preview** to play the sample post (`content/
 | `npm test` | Component tests: auto-fit, overflow errors, money formatting |
 | `npm run funding:build -- data/funding/<file>.json` | Funding alert: validate data, build content JSON + caption (no render) |
 | `npm run funding:post -- data/funding/<file>.json` | Funding alert: build + render + append to `data/funding-log.csv` |
+| `npm run deal:build -- data/deals/<file>.json` | Deal watch: validate data, build content JSON + caption (no render) |
+| `npm run deal:post -- data/deals/<file>.json` | Deal watch: build + render + append to `data/deal-log.csv` |
+| `npm run log:published -- <post-id>` | Mark a rendered funding alert or deal post as published after it went live |
 | `npm run render:post -- content/<file>.json` | Render a carousel post to `out/<post-id>/` (slide MP4s, cover, contact sheet) |
 | `npm run render:backgrounds` | Re-render the background loops in `public/backgrounds/` (rarely needed) |
 | `npm run fetch:fonts` | Re-download the local font files (only to add a subset) |
@@ -53,6 +56,8 @@ Open the repo in Claude Code (it loads `AGENTS.md` via `CLAUDE.md` and finds the
 - "Check yesterday's alerts for duplicates": compares recent data files against `data/funding-log.csv`.
 - "Verify this round: <url>": source check only, with verification notes.
 - "Make this week's Week in VC": recap of the last full Mon–Sun week from `data/funding-log.csv` only (needs ≥ 3 rounds); fetches official FX rates (ECB) for the ranking and the approx. total, builds, reviews and renders.
+- "Make today's deal watch": finds major tech acquisitions, mergers, IPOs and exits from the last 48 hours (Europe, North America and the Middle East first), checks the deal value, what the figure measures and the deal status against official sources, then builds and renders up to 3 deal posts and reports what it skipped and why.
+- "Make a deal watch post for <deal> from <url>": one deal post from a given announcement or filing.
 - "Make the event radar for the next 6 weeks": finds tech, startup and VC events in Europe, North America and the Middle East, verifies each on the organizer's own site, skips the rest, renders, and reports what it made and skipped (with the official links for the bio).
 
 Output lands in `out/<post-id>/` (slides, cover, contact sheet, caption) for human review. The agent never publishes or schedules posts.
@@ -74,7 +79,7 @@ Output lands in `out/<post-id>/` (slides, cover, contact sheet, caption) for hum
 │  ├─ components/         # text + data components, showcases, tests
 │  ├─ templates/          # slide templates (DarkHero, LightFacts, …) + zod props
 │  ├─ carousel/           # post JSON schema, validation, Slide/Post-Preview/ContactSheet
-│  ├─ formats/            # FUNDING ALERT, THE WEEK IN VC, EVENT RADAR
+│  ├─ formats/            # FUNDING ALERT, THE WEEK IN VC, EVENT RADAR, DEAL WATCH
 │  ├─ config/             # channel, sectors, stages/regions/hashtags, banned words
 │  └─ lib/                # helpers (random, motion, money, totals, copy guard, funding log…)
 ├─ data/                  # funding/, events/, fx/, week-in-vc/, samples/, funding-log.csv

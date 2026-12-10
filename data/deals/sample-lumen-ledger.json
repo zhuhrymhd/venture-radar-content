@@ -1,0 +1,75 @@
+{
+  "sample": true,
+  "dealType": "acquisition",
+  "parties": {
+    "acquirer": {
+      "name": "Harborline",
+      "hq": {
+        "city": "Boston",
+        "country": "United States"
+      }
+    },
+    "target": {
+      "name": "Lumen Ledger",
+      "hq": {
+        "city": "Tallinn",
+        "country": "Estonia"
+      },
+      "website": "https://example.com/lumen-ledger",
+      "oneLiner": "automates month-end accounting for mid-sized European companies"
+    }
+  },
+  "value": {
+    "amount": 420000000,
+    "currency": "USD",
+    "figure": "dealValue"
+  },
+  "status": "announced",
+  "announcedDate": "2026-12-08",
+  "startupExit": true,
+  "expectedClose": {
+    "text": "Q1 2027",
+    "source": 0
+  },
+  "tags": {
+    "sector": [
+      "fintech",
+      "saas"
+    ],
+    "region": [
+      "north-america",
+      "europe"
+    ]
+  },
+  "context": {
+    "rationale": {
+      "text": "Harborline said the deal gives it an accounting product built for European tax rules.",
+      "source": 0
+    },
+    "whyItMatters": "It is the largest acquisition of an Estonian software company this year, according to Baltic Tech Daily.",
+    "whyItMattersSource": 1,
+    "analysis": {
+      "headline": "US buyers are paying for [[local compliance]]",
+      "body": "European tax and reporting rules are hard to build from scratch, which makes local specialists attractive targets."
+    }
+  },
+  "copy": {
+    "headline": "{{acquirer}} to acquire {{target}} for [[{{value}}]]",
+    "statement": "A US buyer for [[European]] accounting software",
+    "highlight": "Built for EU tax rules"
+  },
+  "sources": [
+    {
+      "name": "Harborline press release",
+      "url": "https://example.com/harborline/lumen-ledger",
+      "date": "2026-12-08",
+      "type": "official"
+    },
+    {
+      "name": "Baltic Tech Daily",
+      "url": "https://example.com/baltic-tech-daily/lumen-ledger",
+      "date": "2026-12-08",
+      "type": "media"
+    }
+  ]
+}

@@ -56,6 +56,8 @@ export const KNOWN_ERRORS = [
   "WeekDataError",
   "RadarCaptionError",
   "DataRuleError",
+  "DuplicateError",
+  "DealDuplicateError",
 ];
 
 export const failFromError = (e: unknown): never => {

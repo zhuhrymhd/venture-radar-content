@@ -2,6 +2,7 @@
  * BigNumber: hero figure like "€25M" with a label under it ("Series A").
  * Amount comes from structured input ({ amount, currency }) and is formatted
  * by lib/money.ts, never typed as free text. Optional quick count-up (< 1s).
+ * `text` replaces the figure when none was disclosed ("Undisclosed"); it may not contain digits.
  */
 
 import React from "react";
@@ -15,7 +16,10 @@ import { useFit } from "./text/useFit";
 import { themes, type BaseProps } from "./theme";
 
 export type BigNumberProps = BaseProps & {
-  money: Money;
+  /** The figure. Give exactly one of money or text. */
+  money?: Money;
+  /** Word shown instead of a figure, e.g. "Undisclosed". No digits. */
+  text?: string;
   /** Line under the figure, e.g. "Series A". */
   label?: string;
   /** Count up from 0 during the entrance. Default false. */
@@ -28,6 +32,7 @@ export type BigNumberProps = BaseProps & {
 
 export const BigNumber: React.FC<BigNumberProps> = ({
   money,
+  text,
   label,
   countUp = false,
   maxWidth,
@@ -40,7 +45,9 @@ export const BigNumber: React.FC<BigNumberProps> = ({
   const frame = useCurrentFrame();
   const contentWidth = useContentWidth();
   const roles = themes[theme];
-  const finalText = formatMoney(money);
+  if (Boolean(money) === Boolean(text)) throw new Error("BigNumber: give exactly one of money or text.");
+  if (text && /\d/.test(text)) throw new Error(`BigNumber: text "${text}" contains digits; pass the amount as money instead.`);
+  const finalText = money ? formatMoney(money) : text!;
   const numberStyle = {
     fontFamily: fontFamilies.body,
     fontWeight: fontWeights.bold,
@@ -59,7 +66,7 @@ export const BigNumber: React.FC<BigNumberProps> = ({
   if (!fit) return null;
 
   const shown =
-    countUp && !isStatic ? formatMoneyCountUp(money, progress(frame, delay, motion.countUp)) : finalText;
+    money && countUp && !isStatic ? formatMoneyCountUp(money, progress(frame, delay, motion.countUp)) : finalText;
   const s = typeScale.subhead;
 
   return (

@@ -1,0 +1,91 @@
+{
+  "id": "sample-deal-watch-lumen-ledger",
+  "date": "2026-12-08",
+  "format": "deal-watch",
+  "caption": "Harborline to acquire Lumen Ledger for $420M\n\nHarborline has agreed to acquire Lumen Ledger for $420M. The deal is expected to close in Q1 2027. Based in Tallinn, Estonia, Lumen Ledger automates month-end accounting for mid-sized European companies. Harborline is based in Boston, United States. Harborline said the deal gives it an accounting product built for European tax rules.\n\nWhy it matters: It is the largest acquisition of an Estonian software company this year, according to Baltic Tech Daily.\n\nOur read: European tax and reporting rules are hard to build from scratch, which makes local specialists attractive targets.\n\nSources: Harborline press release; Baltic Tech Daily\n\n#MergersAndAcquisitions #Exit #VentureCapital #FinTech #SaaS #NorthAmericanStartups #EuropeanStartups #B2BSoftware\n",
+  "sources": [
+    {
+      "name": "Harborline press release",
+      "url": "https://example.com/harborline/lumen-ledger",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "Baltic Tech Daily",
+      "url": "https://example.com/baltic-tech-daily/lumen-ledger",
+      "date": "2026-12-08"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Deal watch",
+        "headline": "Harborline to acquire Lumen Ledger for [[$420M]]",
+        "highlight": "Acquisition · Announced"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "A US buyer for [[European]] accounting software",
+        "highlight": "Built for EU tax rules",
+        "body": "Harborline said the deal gives it an accounting product built for European tax rules."
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Deal watch",
+        "chips": [
+          "Fintech",
+          "North America",
+          "Europe"
+        ],
+        "money": {
+          "amount": 420000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Deal value",
+        "facts": [
+          {
+            "label": "Acquirer",
+            "value": "Harborline"
+          },
+          {
+            "label": "Target",
+            "value": "Lumen Ledger"
+          },
+          {
+            "label": "Status",
+            "value": "Announced"
+          },
+          {
+            "label": "Announced",
+            "value": "8 Dec 2026"
+          },
+          {
+            "label": "Expected close",
+            "value": "Q1 2027"
+          }
+        ],
+        "source": "Harborline press release; Baltic Tech Daily, 8 Dec 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "US buyers are paying for [[local compliance]]",
+        "body": "European tax and reporting rules are hard to build from scratch, which makes local specialists attractive targets.",
+        "source": "Tech & Venture Radar analysis; Harborline press release"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Tech deals, IPOs and exits for founders, tech and VC"
+      }
+    }
+  ]
+}

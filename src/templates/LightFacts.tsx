@@ -1,4 +1,4 @@
-/** Funding details on white: label, chips, big number, fact rows, optional body, source. */
+/** Funding / deal details on white: label, chips, big number (or "Undisclosed"), fact rows, optional body, source. */
 
 import React from "react";
 import { AbsoluteFill } from "remotion";
@@ -21,7 +21,7 @@ export const LightFacts: React.FC<{ props: LightFactsProps; ctx: SlideContext }>
         {props.chips?.length ? <ChipRow items={props.chips} theme="light" delay={2} static={ctx.isStatic} /> : null}
       </div>
       <div style={{ height: spacing.lg }} />
-      <BigNumber money={props.money} label={props.moneyLabel} countUp theme="light" delay={4} static={ctx.isStatic} />
+      <BigNumber money={props.money} text={props.figureText} label={props.moneyLabel} countUp theme="light" delay={4} static={ctx.isStatic} />
       <div style={{ height: spacing.lg }} />
       <FactRows rows={props.facts} theme="light" delay={6} static={ctx.isStatic} />
       {props.body ? (

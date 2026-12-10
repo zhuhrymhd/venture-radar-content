@@ -1,0 +1,60 @@
+{
+  "id": "sample-deal-watch-fjord-signal",
+  "date": "2026-12-07",
+  "format": "deal-watch",
+  "caption": "Kestrel Security completes acquisition of Fjord Signal\n\nKestrel Security has completed the acquisition of Fjord Signal for an undisclosed amount. Based in Oslo, Norway, Fjord Signal detects network intrusions in industrial control systems. Kestrel Security is based in London, United Kingdom. Kestrel Security said the deal extends its monitoring to factories and power plants.\n\nWhy it matters: Fjord Signal's software runs at more than 200 industrial sites in the Nordics, according to the company.\n\nSource: Kestrel Security announcement\n\n#MergersAndAcquisitions #Exit #VentureCapital #Cybersecurity #EuropeanStartups\n",
+  "sources": [
+    {
+      "name": "Kestrel Security announcement",
+      "url": "https://example.com/kestrel/fjord-signal",
+      "date": "2026-12-07"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Deal watch",
+        "headline": "Kestrel Security completes acquisition of [[Fjord Signal]]",
+        "highlight": "Acquisition · Completed"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Deal watch",
+        "chips": [
+          "Cybersecurity",
+          "Europe"
+        ],
+        "figureText": "Undisclosed",
+        "moneyLabel": "Deal value",
+        "facts": [
+          {
+            "label": "Acquirer",
+            "value": "Kestrel Security"
+          },
+          {
+            "label": "Target",
+            "value": "Fjord Signal"
+          },
+          {
+            "label": "Status",
+            "value": "Completed"
+          },
+          {
+            "label": "Announced",
+            "value": "7 Dec 2026"
+          }
+        ],
+        "source": "Kestrel Security announcement, 7 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Tech deals, IPOs and exits for founders, tech and VC"
+      }
+    }
+  ]
+}

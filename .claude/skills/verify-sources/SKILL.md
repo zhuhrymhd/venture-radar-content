@@ -38,6 +38,29 @@ Independent means different publishers that each did their own reporting. Two ar
 - **Company HQ and what it does**: from the company's own site or the announcement. City and country of headquarters, not of an office.
 - **Why it matters**: must be backed by one of the listed sources (`whyItMattersSource`). If no source supports it, it's opinion: move it into `context.analysis` or drop it.
 
+### Deals (DEAL WATCH)
+
+The three most common mistakes are the **deal value**, the **figure type** and the **status**. Check each against the source text, word for word in meaning.
+
+- **Official sources** (tier 1) for deals: the acquirer's or target's announcement, the listing company's prospectus or press release, the **exchange's** listing notice, or a **regulator filing** (e.g. SEC 8-K / S-1 / F-1, competition authority decision). Confirmed deals need at least one; media only → `"reported": true` and "reportedly" in the headline. "In talks", "exploring a sale", "considering an IPO", "people familiar" → **skip** (no agreed deal).
+- **Value**: only a figure a source states for **this** deal. No figure stated → `"value": "undisclosed"` (never estimate, never take a figure from "valued at about" in unsourced commentary). Never convert currencies.
+- **Figure type** (`value.figure`): what the number measures.
+  - `dealValue`: the price paid for the company or the stake ("for $420M", "in a deal worth"). Includes debt only if the source says so; note it.
+  - `amountRaised`: money raised in the IPO / SPAC deal (shares sold × offer price; say whether it includes the over-allotment if the source does).
+  - `valuation`: what the company is worth at the deal or listing price ("values the company at", market capitalisation at listing).
+  An acquisition "valuing the company at $X" where $X is the price paid is a `dealValue`. A headline "$2B IPO" usually means a valuation, not money raised: read the release.
+- **Status**: the deal's stage today, from the latest source.
+  - `announced`: definitive agreement signed and announced; IPO publicly announced (intention to float, price range). A new deal is `announced` even though closing still needs shareholder and regulatory approvals: that is normal for every signed deal.
+  - `pending-approval`: a later update says the deal is now held up at an approval step (e.g. an in-depth regulatory review, a shareholder vote scheduled, an exchange approval awaited). Use it for status updates, not for a fresh announcement.
+  - `completed`: the source says the deal closed / was completed.
+  - `listed`: shares have started trading (give `listingDate` and `ticker`).
+  - `withdrawn`: called off, terminated or IPO postponed indefinitely.
+  "Agreed to acquire" is not "acquired". An IPO that priced but hasn't started trading is not `listed`.
+- **Announced date**: the date of the announcement of this status (press release / filing date), not the article date.
+- **Expected close**: only if a source states it ("expected to close in Q1 2027"); record which source (`expectedClose.source`).
+- **Rationale**: the companies' own stated reason, attributed ("Acme said …"), with its source. Your own reading of the deal goes in `context.analysis`.
+- **Parties and HQs**: exact legal/brand names as the announcement writes them; HQ city and country from the companies' own sites. A cross-border deal lists both regions.
+
 ### Events (EVENT RADAR)
 
 - **Only the organizer's own site** (or its official registration page) confirms an event: name, start/end dates, city and country, registration link, organizer. A listing site, aggregator, media round-up or social post alone is **not enough → skip**.
@@ -74,3 +97,17 @@ For each item, write:
 - Sources: tier 1: <…>; tier 2: <…>
 - Conflicts / open points: <none or details>
 ```
+
+For a deal:
+
+```
+<Acquirer> / <Target> (or <Company>): CONFIRMED | REPORTED | SKIPPED (<reason>)
+- Deal type / status: <as stated> (<source>)
+- Value: <as stated, exact wording> → figure type <dealValue | amountRaised | valuation | undisclosed> (<source>)
+- Parties / HQs: <…> (<source>)
+- Announced: <date>; expected close / listing date: <…> (<source>)
+- Rationale: <stated reason> (<source>)
+- Sources: tier 1: <…>; tier 2: <…>
+- Conflicts / open points: <none or details>
+```
+

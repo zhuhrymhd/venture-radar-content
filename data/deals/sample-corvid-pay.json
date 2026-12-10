@@ -1,0 +1,58 @@
+{
+  "sample": true,
+  "dealType": "ipo",
+  "parties": {
+    "company": {
+      "name": "Corvid Pay",
+      "hq": {
+        "city": "Stockholm",
+        "country": "Sweden"
+      },
+      "oneLiner": "runs a payments and invoicing platform for small businesses in the Nordics"
+    },
+    "exchange": "Nasdaq Stockholm",
+    "ticker": "CRVD"
+  },
+  "value": {
+    "amount": 1200000000,
+    "currency": "SEK",
+    "figure": "amountRaised"
+  },
+  "status": "listed",
+  "announcedDate": "2026-12-09",
+  "startupExit": true,
+  "listingDate": "2026-12-09",
+  "tags": {
+    "sector": [
+      "fintech"
+    ],
+    "region": [
+      "europe"
+    ]
+  },
+  "context": {
+    "rationale": {
+      "text": "Corvid Pay said it will use the proceeds to expand into Germany and the Netherlands.",
+      "source": 0
+    },
+    "whyItMatters": "It is the first fintech listing on Nasdaq Stockholm in 2026, according to the exchange.",
+    "whyItMattersSource": 1
+  },
+  "copy": {
+    "headline": "{{company}} raises [[{{value}}]] in its Stockholm IPO"
+  },
+  "sources": [
+    {
+      "name": "Corvid Pay press release",
+      "url": "https://example.com/corvid-pay/ipo",
+      "date": "2026-12-09",
+      "type": "official"
+    },
+    {
+      "name": "Nasdaq Stockholm listing notice",
+      "url": "https://example.com/nasdaq-stockholm/crvd",
+      "date": "2026-12-09",
+      "type": "official"
+    }
+  ]
+}

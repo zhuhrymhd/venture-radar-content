@@ -1,0 +1,68 @@
+{
+  "id": "sample-deal-watch-corvid-pay",
+  "date": "2026-12-09",
+  "format": "deal-watch",
+  "caption": "Corvid Pay raises SEK 1.2B in its Stockholm IPO\n\nCorvid Pay has listed on Nasdaq Stockholm under the ticker CRVD, raising SEK 1.2B in its IPO. Based in Stockholm, Sweden, the company runs a payments and invoicing platform for small businesses in the Nordics. Corvid Pay said it will use the proceeds to expand into Germany and the Netherlands.\n\nWhy it matters: It is the first fintech listing on Nasdaq Stockholm in 2026, according to the exchange.\n\nSources: Corvid Pay press release; Nasdaq Stockholm listing notice\n\n#IPO #Exit #VentureCapital #FinTech #EuropeanStartups\n",
+  "sources": [
+    {
+      "name": "Corvid Pay press release",
+      "url": "https://example.com/corvid-pay/ipo",
+      "date": "2026-12-09"
+    },
+    {
+      "name": "Nasdaq Stockholm listing notice",
+      "url": "https://example.com/nasdaq-stockholm/crvd",
+      "date": "2026-12-09"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Deal watch",
+        "headline": "Corvid Pay raises [[SEK 1.2B]] in its Stockholm IPO",
+        "highlight": "IPO · Listed"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Deal watch",
+        "chips": [
+          "Fintech",
+          "Europe"
+        ],
+        "money": {
+          "amount": 1200000000,
+          "currency": "SEK"
+        },
+        "moneyLabel": "Raised in IPO",
+        "facts": [
+          {
+            "label": "Exchange",
+            "value": "Nasdaq Stockholm"
+          },
+          {
+            "label": "Ticker",
+            "value": "CRVD"
+          },
+          {
+            "label": "Status",
+            "value": "Listed"
+          },
+          {
+            "label": "Listing date",
+            "value": "9 Dec 2026"
+          }
+        ],
+        "source": "Corvid Pay press release; Nasdaq Stockholm listing notice, 9 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Tech deals, IPOs and exits for founders, tech and VC"
+      }
+    }
+  ]
+}

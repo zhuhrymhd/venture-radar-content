@@ -1,0 +1,52 @@
+{
+  "sample": true,
+  "dealType": "acquisition",
+  "parties": {
+    "acquirer": {
+      "name": "Kestrel Security",
+      "hq": {
+        "city": "London",
+        "country": "United Kingdom"
+      }
+    },
+    "target": {
+      "name": "Fjord Signal",
+      "hq": {
+        "city": "Oslo",
+        "country": "Norway"
+      },
+      "oneLiner": "detects network intrusions in industrial control systems"
+    }
+  },
+  "value": "undisclosed",
+  "status": "completed",
+  "announcedDate": "2026-12-07",
+  "startupExit": true,
+  "tags": {
+    "sector": [
+      "cybersecurity"
+    ],
+    "region": [
+      "europe"
+    ]
+  },
+  "context": {
+    "rationale": {
+      "text": "Kestrel Security said the deal extends its monitoring to factories and power plants.",
+      "source": 0
+    },
+    "whyItMatters": "Fjord Signal's software runs at more than 200 industrial sites in the Nordics, according to the company.",
+    "whyItMattersSource": 0
+  },
+  "copy": {
+    "headline": "{{acquirer}} completes acquisition of [[{{target}}]]"
+  },
+  "sources": [
+    {
+      "name": "Kestrel Security announcement",
+      "url": "https://example.com/kestrel/fjord-signal",
+      "date": "2026-12-07",
+      "type": "official"
+    }
+  ]
+}

@@ -1,14 +1,16 @@
 /**
- * Funding log maintenance.
+ * Post log maintenance (funding log and deal log).
  *
  *   npm run log:published -- <post-id> [--date=YYYY-MM-DD] [--log=<path>]
  *
- * Marks a funding alert as published after it has been posted on Instagram
- * (status rendered → published, published_date = --date or today).
- * Post ids starting with "sample-" use the sample log.
+ * Marks a funding alert or deal post as published after it has been posted on
+ * Instagram (status rendered → published, published_date = --date or today).
+ * Deal posts (post id contains "-deal-watch-") use the deal log; post ids
+ * starting with "sample-" use the matching sample log.
  */
 
 import { join, relative } from "node:path";
+import { DEAL_LOG, markDealPublished, SAMPLE_DEAL_LOG } from "../src/lib/dealLog";
 import { FUNDING_LOG, markPublished, SAMPLE_FUNDING_LOG } from "../src/lib/fundingLog";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -25,9 +27,12 @@ if (command !== "published" || !postId) {
   process.exit(1);
 }
 
-const logPath = join(ROOT, opt("log") ?? (postId.startsWith("sample-") ? SAMPLE_FUNDING_LOG : FUNDING_LOG));
+const isDeal = postId.includes("-deal-watch-") || postId.startsWith("sample-deal-watch-");
+const isSample = postId.startsWith("sample-");
+const defaultLog = isDeal ? (isSample ? SAMPLE_DEAL_LOG : DEAL_LOG) : isSample ? SAMPLE_FUNDING_LOG : FUNDING_LOG;
+const logPath = join(ROOT, opt("log") ?? defaultLog);
 try {
-  const row = markPublished(logPath, postId, opt("date") ?? today());
+  const row = (isDeal ? markDealPublished : markPublished)(logPath, postId, opt("date") ?? today());
   console.log(`✓ ${row.post_id} marked published on ${row.published_date} in ${relative(process.cwd(), logPath)}`);
 } catch (e) {
   console.error(`\n✗ ${(e as Error).message}\n`);
