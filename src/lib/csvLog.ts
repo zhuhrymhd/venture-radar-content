@@ -5,6 +5,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { daysBetween } from "./dates";
 
 /** rendered = output made by <format>:post; published = posted on Instagram (npm run log:published). */
 export type LogStatus = "rendered" | "published";
@@ -108,4 +109,23 @@ export const createCsvLog = <C extends string>(
   };
 
   return { columns, read, write, upsert, markPublished };
+};
+
+/**
+ * Shared duplicate rule: rows (rendered or published) that `same` matches,
+ * announced within `windowDays` of the candidate. A re-render of the same post
+ * id doesn't count.
+ */
+export const findLogDuplicates = <R extends { post_id: string; announced_date: string }>(
+  rows: readonly R[],
+  c: { postId: string; announcedDate: string },
+  windowDays: number,
+  same: (row: R) => boolean,
+): R[] =>
+  rows.filter((r) => r.post_id !== c.postId && same(r) && daysBetween(r.announced_date, c.announcedDate) <= windowDays);
+
+/** Throws `error()` when there are matches, unless the candidate is an update with a reason. Returns the matches. */
+export const assertNotDuplicate = <R>(matches: R[], c: { isUpdate?: boolean; updateReason?: string }, error: () => Error): R[] => {
+  if (matches.length && !(c.isUpdate && c.updateReason)) throw error();
+  return matches;
 };

@@ -4,8 +4,7 @@
  * Node only (file access). Samples use a separate log (SAMPLE_FUNDING_LOG).
  */
 
-import { createCsvLog, nameKey, type LogStatus } from "./csvLog";
-import { daysBetween } from "./dates";
+import { assertNotDuplicate, createCsvLog, findLogDuplicates, nameKey, type LogStatus } from "./csvLog";
 
 export { parseCsv } from "./csvLog";
 export type { LogStatus } from "./csvLog";
@@ -78,17 +77,10 @@ export class DuplicateError extends Error {
 
 /** Log rows (rendered or published) for the same company + stage within 90 days (a re-render of the same post id doesn't count). */
 export const findDuplicates = (rows: LogRow[], c: DuplicateCandidate): LogRow[] =>
-  rows.filter(
-    (r) =>
-      r.post_id !== c.postId &&
-      companyKey(r.company) === companyKey(c.company) &&
-      r.stage === c.stage &&
-      daysBetween(r.announced_date, c.announcedDate) <= DUPLICATE_WINDOW_DAYS,
-  );
+  findLogDuplicates(rows, c, DUPLICATE_WINDOW_DAYS, (r) => companyKey(r.company) === companyKey(c.company) && r.stage === c.stage);
 
 /** Throws DuplicateError unless the candidate is an update with a reason. Returns the matches. */
 export const checkDuplicate = (rows: LogRow[], c: DuplicateCandidate): LogRow[] => {
   const matches = findDuplicates(rows, c);
-  if (matches.length && !(c.isUpdate && c.updateReason)) throw new DuplicateError(c, matches);
-  return matches;
+  return assertNotDuplicate(matches, c, () => new DuplicateError(c, matches));
 };

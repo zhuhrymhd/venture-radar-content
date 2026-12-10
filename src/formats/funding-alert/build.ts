@@ -11,43 +11,26 @@
  * Pure (no file access): scripts/funding.ts handles files, the log and rendering.
  */
 
-import { REGIONS, STAGES } from "../../config/funding";
-import { SECTORS } from "../../config/sectors";
-import { validatePost, type Post, type Slide } from "../../carousel/schema";
-import { assertCleanCopy } from "../../lib/copyGuard";
+import { STAGES } from "../../config/funding";
+import type { Slide } from "../../carousel/schema";
 import { formatDate } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
-import { assertNoTypedFigures, fillPlaceholders } from "../../lib/placeholders";
-import { sourceLine as typedSourceLine } from "../../lib/sourceLine";
-import { buildCaption, listJoin, type Caption } from "./caption";
+import { sourceLine } from "../../lib/sourceLine";
+import { analysisSlide, assertStoryCopyClean, fillStoryCopy, nameList, storyChips, storyPost, storyPostId, type BuiltStory } from "../../lib/story";
+import { buildCaption } from "./caption";
 import type { FundingData, parseDataFileName } from "./schema";
 
 export const FORMAT_ID = "funding-alert";
 const LABEL = "Funding alert";
-const MAX_INVESTOR_NAMES = 3;
 
 export type FundingInput = FundingData & { file: ReturnType<typeof parseDataFileName> };
 
-export type BuiltFundingAlert = {
-  postId: string;
-  postDate: string;
-  post: Post;
-  caption: Caption;
-};
+export type BuiltFundingAlert = BuiltStory;
 
-export const postIdFor = (d: FundingInput) =>
-  d.file.sample ? `sample-${FORMAT_ID}-${d.file.slug}` : `${d.file.date}-${FORMAT_ID}-${d.file.slug}`;
+export const postIdFor = (d: FundingInput) => storyPostId(FORMAT_ID, d.file);
 
 /** Samples have no post date in their file name; they use the announcement date. */
 export const postDateFor = (d: FundingInput) => d.file.date ?? d.round.announcedDate;
-
-/** "A, B, C + 2 more" so long investor lists fit the fact row. */
-const investorList = (names: readonly string[]) =>
-  names.length > MAX_INVESTOR_NAMES
-    ? `${names.slice(0, MAX_INVESTOR_NAMES).join(", ")} + ${names.length - MAX_INVESTOR_NAMES} more`
-    : names.join(", ");
-
-const sourceLine = (d: FundingData) => typedSourceLine(d.sources);
 
 export const buildFundingAlert = (d: FundingInput): BuiltFundingAlert => {
   const money = { amount: d.round.amount, currency: d.round.currency };
@@ -55,40 +38,22 @@ export const buildFundingAlert = (d: FundingInput): BuiltFundingAlert => {
 
   // Copy must not type figures by hand: use {{amount}} / {{company}}.
   const hint = "Write {{amount}} instead of typing the amount (amounts come from round.amount + round.currency).";
-  assertNoTypedFigures(d.copy.headline, "copy.headline", hint);
-  if (d.copy.statement) assertNoTypedFigures(d.copy.statement, "copy.statement", hint);
-  if (d.copy.highlight) assertNoTypedFigures(d.copy.highlight, "copy.highlight", hint);
-
-  const values = { amount: formatMoney(money), company: d.company.name };
-  const headline = fillPlaceholders(d.copy.headline, values, "copy.headline");
-  const statement = d.copy.statement ? fillPlaceholders(d.copy.statement, values, "copy.statement") : undefined;
+  const { headline, statement } = fillStoryCopy(d.copy, { amount: formatMoney(money), company: d.company.name }, hint);
 
   const caption = buildCaption(d, headline);
-
-  assertCleanCopy(
-    {
-      "copy.headline": headline,
-      "copy.statement": statement,
-      "copy.highlight": d.copy.highlight,
-      "context.analysis.headline": d.context.analysis?.headline,
-      "context.analysis.body": d.context.analysis?.body,
-      caption: caption.text,
-    },
-    "Copy guard",
-  );
+  assertStoryCopyClean({ headline, statement, highlight: d.copy.highlight, analysis: d.context.analysis, caption: caption.text });
 
   const facts: { label: string; value: string }[] = [{ label: "Company", value: d.company.name }];
   const leads = d.round.leadInvestors;
-  if (leads.length) facts.push({ label: leads.length > 1 ? "Lead investors" : "Lead investor", value: investorList(leads) });
-  if (d.round.otherInvestors.length) facts.push({ label: "Investors", value: investorList(d.round.otherInvestors) });
+  if (leads.length) facts.push({ label: leads.length > 1 ? "Lead investors" : "Lead investor", value: nameList(leads) });
+  if (d.round.otherInvestors.length) facts.push({ label: "Investors", value: nameList(d.round.otherInvestors) });
   facts.push({ label: "HQ", value: `${d.company.hq.city}, ${d.company.hq.country}` });
   facts.push({
     label: d.round.status === "reported" ? "Reported" : "Announced",
     value: formatDate(d.round.announcedDate),
   });
 
-  const regionLabel = REGIONS[d.tags.region].label;
-  const chips = [...d.tags.sector.slice(0, regionLabel ? 2 : 3).map((s) => SECTORS[s].label), ...(regionLabel ? [regionLabel] : [])];
+  const chips = storyChips(d.tags.sector, [d.tags.region]);
 
   const slides: Slide[] = [
     { template: "DarkHero", props: { label: LABEL, headline, highlight: stage.label } },
@@ -108,33 +73,11 @@ export const buildFundingAlert = (d: FundingInput): BuiltFundingAlert => {
       moneyLabel: stage.label,
       facts,
       ...(d.context.useOfFunds ? { body: d.context.useOfFunds } : {}),
-      source: sourceLine(d),
+      source: sourceLine(d.sources),
     },
   });
-  if (d.context.analysis) {
-    slides.push({
-      template: "LightText",
-      props: {
-        label: "Analysis",
-        kind: "analysis",
-        headline: d.context.analysis.headline,
-        body: d.context.analysis.body,
-        source: `Tech & Venture Radar analysis; ${listJoin([...new Set(d.sources.map((s) => s.name))].slice(0, 1))}`,
-      },
-    });
-  }
+  if (d.context.analysis) slides.push(analysisSlide(d.context.analysis, d.sources));
   slides.push({ template: "Outro", props: {} });
 
-  const postId = postIdFor(d);
-  const postDate = postDateFor(d);
-  const post = validatePost({
-    id: postId,
-    date: postDate,
-    format: FORMAT_ID,
-    caption: caption.text,
-    sources: d.sources.map(({ name, url, date }) => ({ name, url, date })),
-    slides,
-  });
-
-  return { postId, postDate, post, caption };
+  return storyPost({ postId: postIdFor(d), postDate: postDateFor(d), formatId: FORMAT_ID, caption, sources: d.sources, slides });
 };

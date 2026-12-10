@@ -8,17 +8,22 @@ import { z } from "zod";
 import { REGION_IDS, STAGE_IDS } from "../../config/funding";
 import { SECTOR_IDS } from "../../config/sectors";
 import {
-  accentCount,
+  checkReportedRule,
+  checkSourceRefs,
+  checkStoryCopy,
   currency,
+  hq,
   isoDate,
+  issueFor,
   names,
+  oneLiner,
   parseDataFileName as parseFileName,
-  sampleFlagProblem,
   slugify,
   sourceSchema,
   text,
+  validateStoryFile,
 } from "../../lib/dataFile";
-import { sentenceCount, wordCount } from "../../lib/text";
+import { sentenceCount } from "../../lib/text";
 
 export { slugify } from "../../lib/dataFile";
 export { sentenceCount, wordCount } from "../../lib/text";
@@ -36,12 +41,9 @@ export const fundingDataSchema = z
     company: z.strictObject({
       name: text,
       website: z.url({ protocol: /^https?$/ }),
-      hq: z.strictObject({ city: text, country: text }),
+      hq,
       /** Completes "<Company> …", e.g. "automates customs paperwork for freight forwarders". Max 15 words. */
-      oneLiner: text
-        .refine((s) => wordCount(s) <= 15, { error: (iss) => `oneLiner has ${wordCount(String(iss.input))} words; max 15.` })
-        .refine((s) => /^\p{Ll}/u.test(s), 'oneLiner must start lowercase: it completes "<Company> …" (e.g. "builds…").')
-        .refine((s) => !/[.!?]$/.test(s), "oneLiner is a phrase, not a sentence: no final punctuation."),
+      oneLiner,
     }),
     round: z.strictObject({
       amount: z.number().positive(),
@@ -82,20 +84,8 @@ export const fundingDataSchema = z
     sources: z.array(fundingSourceSchema).min(1, "At least one source is required."),
   })
   .superRefine((d, ctx) => {
-    const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
-
-    const n = accentCount(d.copy.headline);
-    if (n !== 1) issue(["copy", "headline"], n < 0 ? "Unbalanced [[ ]] in headline." : `Headline needs exactly one [[accent]] phrase, found ${n}.`);
-    if (d.copy.statement && accentCount(d.copy.statement) < 0) issue(["copy", "statement"], "Unbalanced [[ ]] in statement.");
-    if (d.context.analysis && accentCount(d.context.analysis.headline) < 0) {
-      issue(["context", "analysis", "headline"], "Unbalanced [[ ]] in analysis headline.");
-    }
-
-    if (d.copy.statement && !d.copy.highlight) issue(["copy", "highlight"], "copy.statement needs copy.highlight (the phrase on the highlight block).");
-    if (d.copy.highlight && !d.copy.statement) issue(["copy", "highlight"], "copy.highlight is only used with copy.statement. Add a statement or remove it.");
-
-    if (d.isUpdate && !d.updateReason) issue(["updateReason"], 'isUpdate: true needs an "updateReason".');
-    if (d.updateReason && !d.isUpdate) issue(["isUpdate"], 'updateReason is set but isUpdate is not true.');
+    const issue = issueFor(ctx);
+    checkStoryCopy(issue, d);
 
     const wim = d.context.whyItMattersSource;
     if (wim === undefined) {
@@ -104,17 +94,17 @@ export const fundingDataSchema = z
         "whyItMatters must be backed by a source: set context.whyItMattersSource to the index of that source in `sources` " +
           "(add the source if it's missing), or move the sentence into context.analysis (opinion).",
       );
-    } else if (wim >= d.sources.length) {
-      issue(["context", "whyItMattersSource"], `whyItMattersSource is ${wim}, but sources has ${d.sources.length} entr${d.sources.length === 1 ? "y" : "ies"} (0-based index).`);
     }
+    checkSourceRefs(issue, [[["context", "whyItMattersSource"], wim]], d.sources.length);
 
-    const reported = d.round.status === "reported";
-    if (reported && !/\breportedly\b/i.test(d.copy.headline)) {
-      issue(["copy", "headline"], 'round.status is "reported": the headline must say "reportedly".');
-    }
-    if (!reported && !d.sources.some((s) => s.type === "official")) {
-      issue(["sources"], 'Needs at least one "official" source (company or investor announcement), or set round.status to "reported".');
-    }
+    checkReportedRule(issue, {
+      reported: d.round.status === "reported",
+      headline: d.copy.headline,
+      sources: d.sources,
+      flag: 'round.status is "reported"',
+      officialWhat: "company or investor announcement",
+      otherwise: 'set round.status to "reported"',
+    });
     if (d.sources.some((s) => s.date < d.round.announcedDate && s.type === "official")) {
       issue(["sources"], "An official source is dated before round.announcedDate. Check the dates.");
     }
@@ -127,27 +117,13 @@ export type FundingDataInput = z.input<typeof fundingDataSchema>;
 export const parseDataFileName = (fileName: string) => parseFileName(fileName, "company-slug");
 
 /** Validates raw JSON + its file name. Throws one readable error listing every problem. */
-export const validateFundingData = (input: unknown, fileName: string): FundingData & { file: ReturnType<typeof parseDataFileName> } => {
-  const problems: string[] = [];
-  let file: ReturnType<typeof parseDataFileName> | null = null;
-  try {
-    file = parseDataFileName(fileName);
-  } catch (e) {
-    problems.push(`✖ ${(e as Error).message}`);
-  }
-  const result = fundingDataSchema.safeParse(input);
-  if (!result.success) problems.push(z.prettifyError(result.error));
-  if (result.success && file) {
-    const d = result.data;
-    if (slugify(d.company.name) !== file.slug) {
-      problems.push(`✖ File slug "${file.slug}" doesn't match the company name (expected "${slugify(d.company.name)}").`);
-    }
-    const sampleProblem = sampleFlagProblem(file, d.sample);
-    if (sampleProblem) problems.push(sampleProblem);
-    if (file.date && d.round.announcedDate > file.date) {
-      problems.push(`✖ round.announcedDate ${d.round.announcedDate} is after the post date ${file.date} in the file name.`);
-    }
-  }
-  if (problems.length) throw new Error(`Invalid funding data (${fileName.replace(/^.*[\\/]/, "")}):\n${problems.join("\n")}`);
-  return { ...result.data!, file: file! };
-};
+export const validateFundingData = (input: unknown, fileName: string): FundingData & { file: ReturnType<typeof parseDataFileName> } =>
+  validateStoryFile({
+    input,
+    fileName,
+    schema: fundingDataSchema,
+    what: "funding data",
+    slugWhat: "company-slug",
+    slug: (d) => ({ slug: slugify(d.company.name), from: "company name" }),
+    dates: (d) => [["round.announcedDate", d.round.announcedDate]],
+  });

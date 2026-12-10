@@ -4,8 +4,7 @@
  * Samples use SAMPLE_DEAL_LOG (out/, git-ignored).
  */
 
-import { createCsvLog, nameKey, type LogStatus } from "./csvLog";
-import { daysBetween } from "./dates";
+import { assertNotDuplicate, createCsvLog, findLogDuplicates, nameKey, type LogStatus } from "./csvLog";
 
 export const DEAL_LOG = "data/deal-log.csv";
 export const SAMPLE_DEAL_LOG = "out/deal-log.sample.csv";
@@ -68,18 +67,11 @@ export class DealDuplicateError extends Error {
 /** Rows (rendered or published) with the same parties + deal type within 180 days; a re-render of the same post id doesn't count. */
 export const findDealDuplicates = (rows: DealLogRow[], c: DealDuplicateCandidate): DealLogRow[] => {
   const key = partiesKey(c.parties);
-  return rows.filter(
-    (r) =>
-      r.post_id !== c.postId &&
-      r.deal_type === c.dealType &&
-      partiesKey(splitParties(r.parties)) === key &&
-      daysBetween(r.announced_date, c.announcedDate) <= DEAL_DUPLICATE_WINDOW_DAYS,
-  );
+  return findLogDuplicates(rows, c, DEAL_DUPLICATE_WINDOW_DAYS, (r) => r.deal_type === c.dealType && partiesKey(splitParties(r.parties)) === key);
 };
 
 /** Throws DealDuplicateError unless the candidate is an update with a reason. Returns the matches. */
 export const checkDealDuplicate = (rows: DealLogRow[], c: DealDuplicateCandidate): DealLogRow[] => {
   const matches = findDealDuplicates(rows, c);
-  if (matches.length && !(c.isUpdate && c.updateReason)) throw new DealDuplicateError(c, matches);
-  return matches;
+  return assertNotDuplicate(matches, c, () => new DealDuplicateError(c, matches));
 };

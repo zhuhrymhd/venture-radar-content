@@ -21,20 +21,24 @@ import {
 import { REGION_IDS } from "../../config/funding";
 import { SECTOR_IDS } from "../../config/sectors";
 import {
-  accentCount,
+  checkReportedRule,
+  checkSourceRefs,
+  checkStoryCopy,
   currency,
+  hq,
   isoDate,
+  issueFor,
   names,
-  parseDataFileName,
-  sampleFlagProblem,
+  oneLiner,
   slugify,
+  sourced,
+  sourceIndex,
   sourceSchema,
   text,
+  validateStoryFile,
   type DataFileName,
 } from "../../lib/dataFile";
-import { sentenceCount, wordCount } from "../../lib/text";
-
-const hq = z.strictObject({ city: text, country: text });
+import { sentenceCount } from "../../lib/text";
 
 const party = z.strictObject({
   name: text,
@@ -45,14 +49,8 @@ const party = z.strictObject({
 /** The company the post is about (target, or the listing / selling company): needs a oneLiner. */
 const subject = party.extend({
   /** Completes "<Company> …", e.g. "builds fraud detection for banks". Max 15 words. */
-  oneLiner: text
-    .refine((s) => wordCount(s) <= 15, { error: (iss) => `oneLiner has ${wordCount(String(iss.input))} words; max 15.` })
-    .refine((s) => /^\p{Ll}/u.test(s), 'oneLiner must start lowercase: it completes "<Company> …" (e.g. "builds…").')
-    .refine((s) => !/[.!?]$/.test(s), "oneLiner is a phrase, not a sentence: no final punctuation."),
+  oneLiner,
 });
-
-/** A stated fact that must point to the source backing it (0-based index into `sources`). */
-const sourced = z.strictObject({ text, source: z.number().int().min(0) });
 
 export const dealValueSchema = z.union([
   z.literal("undisclosed"),
@@ -103,11 +101,11 @@ export const dealDataSchema = z
     /** When the deal was first announced (agreement signed, IPO announced). Later dates have their own fields. */
     announcedDate: isoDate,
     /** status "completed" only, and only if a source states the date: when the deal closed, with that source's index. */
-    completedDate: z.strictObject({ date: isoDate, source: z.number().int().min(0) }).optional(),
+    completedDate: z.strictObject({ date: isoDate, source: sourceIndex }).optional(),
     /** ipo / spac: first trading day; required when status is "listed". */
     listingDate: isoDate.optional(),
     /** Only when a source states it, e.g. "Q1 2027" or "the first half of 2027". */
-    expectedClose: z.strictObject({ text: text.max(30), source: z.number().int().min(0) }).optional(),
+    expectedClose: z.strictObject({ text: text.max(30), source: sourceIndex }).optional(),
     /** true when only media sources exist: the headline must say "reportedly". */
     reported: z.boolean().default(false),
     /**
@@ -131,7 +129,7 @@ export const dealDataSchema = z
       /** 1–2 factual sentences. */
       whyItMatters: text.refine((s) => sentenceCount(s) >= 1 && sentenceCount(s) <= 2, "whyItMatters must be 1–2 sentences."),
       /** Index (0-based) into `sources` of the source that backs whyItMatters. */
-      whyItMattersSource: z.number().int().min(0),
+      whyItMattersSource: sourceIndex,
       /** Opinion. Becomes an "Analysis" slide and an "Our read:" paragraph. */
       analysis: z.strictObject({ headline: text, body: text }).optional(),
     }),
@@ -145,7 +143,7 @@ export const dealDataSchema = z
     sources: z.array(sourceSchema).min(1, "At least one source is required."),
   })
   .superRefine((d, ctx) => {
-    const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
+    const issue = issueFor(ctx);
     const type = DEAL_TYPES[d.dealType].label;
 
     // Parties per deal type.
@@ -183,44 +181,34 @@ export const dealDataSchema = z
     }
 
     // Copy.
-    const n = accentCount(d.copy.headline);
-    if (n !== 1) issue(["copy", "headline"], n < 0 ? "Unbalanced [[ ]] in headline." : `Headline needs exactly one [[accent]] phrase, found ${n}.`);
+    checkStoryCopy(issue, d);
     if (d.value === "undisclosed" && /\{\{\s*value\s*\}\}/.test(d.copy.headline)) {
       issue(["copy", "headline"], 'The value is "undisclosed": the headline can\'t use {{value}}.');
     }
-    if (d.copy.statement && accentCount(d.copy.statement) < 0) issue(["copy", "statement"], "Unbalanced [[ ]] in statement.");
-    if (d.copy.statement && !d.copy.highlight) issue(["copy", "highlight"], "copy.statement needs copy.highlight.");
-    if (d.copy.highlight && !d.copy.statement) issue(["copy", "highlight"], "copy.highlight is only used with copy.statement.");
     if (d.copy.statement && !d.context.rationale) {
       issue(["context", "rationale"], "The statement slide shows the stated rationale: add context.rationale (with its source).");
     }
-    if (d.context.analysis && accentCount(d.context.analysis.headline) < 0) {
-      issue(["context", "analysis", "headline"], "Unbalanced [[ ]] in analysis headline.");
-    }
-
-    if (d.isUpdate && !d.updateReason) issue(["updateReason"], 'isUpdate: true needs an "updateReason".');
-    if (d.updateReason && !d.isUpdate) issue(["isUpdate"], "updateReason is set but isUpdate is not true.");
 
     // Every sourced statement points to a real source.
-    const refs: [string[], number | undefined][] = [
-      [["context", "whyItMattersSource"], d.context.whyItMattersSource],
-      [["context", "rationale", "source"], d.context.rationale?.source],
-      [["expectedClose", "source"], d.expectedClose?.source],
-      [["completedDate", "source"], d.completedDate?.source],
-    ];
-    for (const [path, i] of refs) {
-      if (i !== undefined && i >= d.sources.length) {
-        issue(path, `Source index ${i}, but sources has ${d.sources.length} entr${d.sources.length === 1 ? "y" : "ies"} (0-based).`);
-      }
-    }
+    checkSourceRefs(
+      issue,
+      [
+        [["context", "whyItMattersSource"], d.context.whyItMattersSource],
+        [["context", "rationale", "source"], d.context.rationale?.source],
+        [["expectedClose", "source"], d.expectedClose?.source],
+        [["completedDate", "source"], d.completedDate?.source],
+      ],
+      d.sources.length,
+    );
 
-    // Reported vs official.
-    if (d.reported && !/\breportedly\b/i.test(d.copy.headline)) {
-      issue(["copy", "headline"], 'reported: true: the headline must say "reportedly".');
-    }
-    if (!d.reported && !d.sources.some((s) => s.type === "official")) {
-      issue(["sources"], 'Needs at least one "official" source (company, acquirer, exchange or regulator filing), or set "reported": true.');
-    }
+    checkReportedRule(issue, {
+      reported: d.reported,
+      headline: d.copy.headline,
+      sources: d.sources,
+      flag: "reported: true",
+      officialWhat: "company, acquirer, exchange or regulator filing",
+      otherwise: 'set "reported": true',
+    });
   });
 
 export type DealData = z.infer<typeof dealDataSchema>;
@@ -231,32 +219,20 @@ export type DealInput = DealData & { file: DataFileName };
 export const subjectOf = (d: DealData) => (d.parties.target ?? d.parties.company)!;
 
 /** Validates raw JSON + its file name. Throws one readable error listing every problem. */
-export const validateDealData = (input: unknown, fileName: string): DealInput => {
-  const base = fileName.replace(/^.*[\\/]/, "");
-  const problems: string[] = [];
-  let file: DataFileName | null = null;
-  try {
-    file = parseDataFileName(fileName, "slug");
-  } catch (e) {
-    problems.push(`✖ ${(e as Error).message}`);
-  }
-  const result = dealDataSchema.safeParse(input);
-  if (!result.success) problems.push(z.prettifyError(result.error));
-  if (result.success && file) {
-    const d = result.data;
-    const expected = slugify(subjectOf(d).name);
-    if (expected !== file.slug) {
-      problems.push(`✖ File slug "${file.slug}" doesn't match the ${d.parties.target ? "target" : "company"} name (expected "${expected}").`);
-    }
-    const sampleProblem = sampleFlagProblem(file, d.sample);
-    if (sampleProblem) problems.push(sampleProblem);
-    for (const [field, date] of [["announcedDate", d.announcedDate], ["completedDate", d.completedDate?.date], ["listingDate", d.listingDate]] as const) {
-      if (file.date && date && date > file.date) problems.push(`✖ ${field} ${date} is after the post date ${file.date} in the file name.`);
-    }
-  }
-  if (problems.length) throw new Error(`Invalid deal data (${base}):\n${problems.join("\n")}`);
-  return { ...result.data!, file: file! };
-};
+export const validateDealData = (input: unknown, fileName: string): DealInput =>
+  validateStoryFile({
+    input,
+    fileName,
+    schema: dealDataSchema,
+    what: "deal data",
+    slugWhat: "slug",
+    slug: (d) => ({ slug: slugify(subjectOf(d).name), from: `${d.parties.target ? "target" : "company"} name` }),
+    dates: (d) => [
+      ["announcedDate", d.announcedDate],
+      ["completedDate", d.completedDate?.date],
+      ["listingDate", d.listingDate],
+    ],
+  });
 
 /** Principal parties in role order, for the deal log and the duplicate rule. */
 export const partiesOf = (d: DealData): string[] =>

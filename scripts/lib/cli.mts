@@ -1,4 +1,4 @@
-/** Shared helpers for the format CLIs (week.mts, events.mts). */
+/** Shared helpers for the format CLIs (funding, deal, fund, week, events). */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";

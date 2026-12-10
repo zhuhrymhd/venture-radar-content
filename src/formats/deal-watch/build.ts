@@ -12,32 +12,22 @@
  */
 
 import { DEAL_OUTRO_TAGLINE, DEAL_TYPES, figureLabel, FIGURES_BY_TYPE } from "../../config/deals";
-import { REGIONS } from "../../config/funding";
-import { SECTORS } from "../../config/sectors";
-import { validatePost, type Post, type Slide } from "../../carousel/schema";
-import type { Caption } from "../../lib/caption";
-import { assertCleanCopy } from "../../lib/copyGuard";
+import type { Slide } from "../../carousel/schema";
 import { formatDate } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
-import { assertNoTypedFigures, fillPlaceholders } from "../../lib/placeholders";
 import { sourceLine } from "../../lib/sourceLine";
+import { analysisSlide, assertStoryCopyClean, fillStoryCopy, nameList, storyChips, storyPost, storyPostId, type BuiltStory } from "../../lib/story";
 import { buildDealCaption, statusLabel } from "./caption";
 import type { DealData, DealInput } from "./schema";
 
 export const FORMAT_ID = "deal-watch";
 const LABEL = "Deal watch";
-const MAX_NAMES = 3;
+export type BuiltDeal = BuiltStory;
 
-export type BuiltDeal = { postId: string; postDate: string; post: Post; caption: Caption };
-
-export const postIdFor = (d: DealInput) =>
-  d.file.sample ? `sample-${FORMAT_ID}-${d.file.slug}` : `${d.file.date}-${FORMAT_ID}-${d.file.slug}`;
+export const postIdFor = (d: DealInput) => storyPostId(FORMAT_ID, d.file);
 
 /** Samples have no post date in their file name; they use the latest deal date. */
 export const postDateFor = (d: DealInput) => d.file.date ?? d.completedDate?.date ?? d.listingDate ?? d.announcedDate;
-
-const nameList = (names: readonly string[]) =>
-  names.length > MAX_NAMES ? `${names.slice(0, MAX_NAMES).join(", ")} + ${names.length - MAX_NAMES} more` : names.join(", ");
 
 /** Label under the BigNumber: the figure type, or the deal type's usual figure when undisclosed. */
 export const moneyLabelFor = (d: DealData) =>
@@ -84,35 +74,19 @@ export const factRows = (d: DealData): { label: string; value: string }[] => {
 };
 
 export const buildDeal = (d: DealInput): BuiltDeal => {
-  const hint = "Write {{value}} instead of typing the figure (it comes from value.amount + value.currency).";
-  assertNoTypedFigures(d.copy.headline, "copy.headline", hint);
-  if (d.copy.statement) assertNoTypedFigures(d.copy.statement, "copy.statement", hint);
-  if (d.copy.highlight) assertNoTypedFigures(d.copy.highlight, "copy.highlight", hint);
-
   const values: Record<string, string> = {};
   if (d.parties.acquirer) values.acquirer = d.parties.acquirer.name;
   if (d.parties.target) values.target = d.parties.target.name;
   if (d.parties.company) values.company = d.parties.company.name;
   if (d.value !== "undisclosed") values.value = formatMoney(d.value);
-  const headline = fillPlaceholders(d.copy.headline, values, "copy.headline");
-  const statement = d.copy.statement ? fillPlaceholders(d.copy.statement, values, "copy.statement") : undefined;
+  const hint = "Write {{value}} instead of typing the figure (it comes from value.amount + value.currency).";
+  const { headline, statement } = fillStoryCopy(d.copy, values, hint);
 
   const caption = buildDealCaption(d, headline);
-  assertCleanCopy(
-    {
-      "copy.headline": headline,
-      "copy.statement": statement,
-      "copy.highlight": d.copy.highlight,
-      "context.analysis.headline": d.context.analysis?.headline,
-      "context.analysis.body": d.context.analysis?.body,
-      caption: caption.text,
-    },
-    "Copy guard",
-  );
+  assertStoryCopyClean({ headline, statement, highlight: d.copy.highlight, analysis: d.context.analysis, caption: caption.text });
 
   // Chips: sectors, then every region (a cross-border deal shows both); max 3.
-  const regionLabels = d.tags.region.map((r) => REGIONS[r].label).filter((l): l is NonNullable<typeof l> => Boolean(l));
-  const chips = [...d.tags.sector.slice(0, Math.max(1, 3 - regionLabels.length)).map((s) => SECTORS[s].label), ...regionLabels].slice(0, 3);
+  const chips = storyChips(d.tags.sector, d.tags.region);
 
   const slides: Slide[] = [
     { template: "DarkHero", props: { label: LABEL, headline, highlight: `${DEAL_TYPES[d.dealType].label} · ${statusLabel(d)}` } },
@@ -133,29 +107,8 @@ export const buildDeal = (d: DealInput): BuiltDeal => {
       source: sourceLine(d.sources),
     },
   });
-  if (d.context.analysis) {
-    slides.push({
-      template: "LightText",
-      props: {
-        label: "Analysis",
-        kind: "analysis",
-        headline: d.context.analysis.headline,
-        body: d.context.analysis.body,
-        source: `Tech & Venture Radar analysis; ${d.sources[0].name}`,
-      },
-    });
-  }
+  if (d.context.analysis) slides.push(analysisSlide(d.context.analysis, d.sources));
   slides.push({ template: "Outro", props: { tagline: DEAL_OUTRO_TAGLINE } });
 
-  const postId = postIdFor(d);
-  const postDate = postDateFor(d);
-  const post = validatePost({
-    id: postId,
-    date: postDate,
-    format: FORMAT_ID,
-    caption: caption.text,
-    sources: d.sources.map(({ name, url, date }) => ({ name, url, date })),
-    slides,
-  });
-  return { postId, postDate, post, caption };
+  return storyPost({ postId: postIdFor(d), postDate: postDateFor(d), formatId: FORMAT_ID, caption, sources: d.sources, slides });
 };
