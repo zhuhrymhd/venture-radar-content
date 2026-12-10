@@ -100,7 +100,10 @@ export const dealDataSchema = z
     /** A disclosed figure with its type, or "undisclosed". Never typed as text. */
     value: dealValueSchema,
     status: z.enum(DEAL_STATUS_IDS),
+    /** When the deal was first announced (agreement signed, IPO announced). Later dates have their own fields. */
     announcedDate: isoDate,
+    /** status "completed" only, and only if a source states the date: when the deal closed, with that source's index. */
+    completedDate: z.strictObject({ date: isoDate, source: z.number().int().min(0) }).optional(),
     /** ipo / spac: first trading day; required when status is "listed". */
     listingDate: isoDate.optional(),
     /** Only when a source states it, e.g. "Q1 2027" or "the first half of 2027". */
@@ -173,6 +176,8 @@ export const dealDataSchema = z
     if (d.status === "listed" && !d.parties.ticker) issue(["parties", "ticker"], 'status "listed" needs parties.ticker.');
     if (d.listingDate && d.dealType !== "ipo" && d.dealType !== "spac") issue(["listingDate"], "listingDate is only for ipo / spac.");
     if (d.listingDate && d.listingDate < d.announcedDate) issue(["listingDate"], "listingDate is before announcedDate.");
+    if (d.completedDate && d.status !== "completed") issue(["completedDate"], 'completedDate is only for status "completed".');
+    if (d.completedDate && d.completedDate.date < d.announcedDate) issue(["completedDate", "date"], "completedDate is before announcedDate.");
     if (d.expectedClose && ["completed", "listed", "withdrawn"].includes(d.status)) {
       issue(["expectedClose"], `expectedClose doesn't apply to a deal that is ${DEAL_STATUSES[d.status].label.toLowerCase()}.`);
     }
@@ -201,6 +206,7 @@ export const dealDataSchema = z
       [["context", "whyItMattersSource"], d.context.whyItMattersSource],
       [["context", "rationale", "source"], d.context.rationale?.source],
       [["expectedClose", "source"], d.expectedClose?.source],
+      [["completedDate", "source"], d.completedDate?.source],
     ];
     for (const [path, i] of refs) {
       if (i !== undefined && i >= d.sources.length) {
@@ -244,8 +250,8 @@ export const validateDealData = (input: unknown, fileName: string): DealInput =>
     }
     const sampleProblem = sampleFlagProblem(file, d.sample);
     if (sampleProblem) problems.push(sampleProblem);
-    if (file.date && d.announcedDate > file.date) {
-      problems.push(`✖ announcedDate ${d.announcedDate} is after the post date ${file.date} in the file name.`);
+    for (const [field, date] of [["announcedDate", d.announcedDate], ["completedDate", d.completedDate?.date], ["listingDate", d.listingDate]] as const) {
+      if (file.date && date && date > file.date) problems.push(`✖ ${field} ${date} is after the post date ${file.date} in the file name.`);
     }
   }
   if (problems.length) throw new Error(`Invalid deal data (${base}):\n${problems.join("\n")}`);

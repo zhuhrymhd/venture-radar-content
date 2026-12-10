@@ -44,6 +44,10 @@
           },
           {
             "label": "Announced",
+            "value": "14 Oct 2026"
+          },
+          {
+            "label": "Completed",
             "value": "7 Dec 2026"
           }
         ],

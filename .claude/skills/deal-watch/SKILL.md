@@ -60,6 +60,7 @@ Copy rules (all in AGENTS.md):
 - `context.rationale`: the companies' stated reason, attributed ("Acme said the deal …"), with `source`. Optional.
 - `context.whyItMatters`: 1–2 factual sentences backed by a listed source (`whyItMattersSource`). Otherwise it belongs in `context.analysis` or nowhere.
 - `expectedClose`: only if a source states it, with its `source` index.
+- `announcedDate` is when the deal was first announced. For a completed deal, add `completedDate { date, source }` only if a source states the closing date (it becomes a "Completed" row next to "Announced").
 - `startupExit`: `true` only when the company being bought or listed is a startup or venture-backed private company (adds `#Exit`, `#VentureCapital`, startup region tags). Established or already-listed companies: leave it out.
 - `copy.statement` + `copy.highlight`: optional, only with a rationale (it becomes the statement slide body).
 - Leave optional fields out rather than guessing.

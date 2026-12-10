@@ -123,6 +123,32 @@ test("fact rows depend on the deal type", () => {
   assert.throws(() => build("acquisition", (d) => (d.copy.headline = "Harborline buys {{target}} for [[$420M]]")), /hand-typed figure/);
 });
 
+test("completed deals: Completed row with the stated date, Announced kept", () => {
+  const rows = (b: ReturnType<typeof buildDeal>) => facts(b).facts.map((r: Data) => `${r.label}: ${r.value}`);
+  assert.deepEqual(rows(build("undisclosed")), [
+    "Acquirer: Kestrel Security",
+    "Target: Fjord Signal",
+    "Status: Completed",
+    "Announced: 14 Oct 2026",
+    "Completed: 7 Dec 2026",
+  ]);
+  // No stated completion date → no Completed row (never guessed).
+  assert.ok(!rows(build("undisclosed", (d) => delete d.completedDate)).some((r: string) => r.startsWith("Completed:")));
+  // Sample post date follows the latest deal date.
+  assert.equal(build("undisclosed").postDate, "2026-12-07");
+  // Only for completed deals, not before the announcement, with a real source.
+  assert.throws(() => validate("acquisition", (d) => (d.completedDate = { date: "2026-12-09", source: 0 })), /only for status "completed"/);
+  assert.throws(() => validate("undisclosed", (d) => (d.completedDate.date = "2026-10-01")), /before announcedDate/);
+  assert.throws(() => validate("undisclosed", (d) => (d.completedDate.source = 3)), /Source index 3/);
+  // A completed secondary sale also gets the row.
+  const secondary = build("undisclosed", (d) => {
+    d.dealType = "secondary-sale";
+    d.parties = { company: d.parties.target, sellers: ["Early Fund I"], buyers: ["Growth Partners"] };
+    d.copy = { headline: "Investors buy into [[{{company}}]]" };
+  });
+  assert.equal(facts(secondary).facts.at(-1).label, "Completed");
+});
+
 test("cross-border deals list both regions", () => {
   const b = build("acquisition");
   const f = facts(b);

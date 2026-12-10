@@ -56,7 +56,7 @@ The three most common mistakes are the **deal value**, the **figure type** and t
   - `listed`: shares have started trading (give `listingDate` and `ticker`).
   - `withdrawn`: called off, terminated or IPO postponed indefinitely.
   "Agreed to acquire" is not "acquired". An IPO that priced but hasn't started trading is not `listed`.
-- **Announced date**: the date of the announcement of this status (press release / filing date), not the article date.
+- **Announced date**: when the deal was **first** announced (press release / filing date), not the article date. For a completed deal, the closing date goes in `completedDate` (with its source) only if a source states it; for an IPO, the first trading day goes in `listingDate`.
 - **Expected close**: only if a source states it ("expected to close in Q1 2027"); record which source (`expectedClose.source`).
 - **Rationale**: the companies' own stated reason, attributed ("Acme said …"), with its source. Your own reading of the deal goes in `context.analysis`.
 - **Parties and HQs**: exact legal/brand names as the announcement writes them; HQ city and country from the companies' own sites. A cross-border deal lists both regions.

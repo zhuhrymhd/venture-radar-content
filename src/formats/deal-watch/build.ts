@@ -33,8 +33,8 @@ export type BuiltDeal = { postId: string; postDate: string; post: Post; caption:
 export const postIdFor = (d: DealInput) =>
   d.file.sample ? `sample-${FORMAT_ID}-${d.file.slug}` : `${d.file.date}-${FORMAT_ID}-${d.file.slug}`;
 
-/** Samples have no post date in their file name; they use the announcement date. */
-export const postDateFor = (d: DealInput) => d.file.date ?? d.announcedDate;
+/** Samples have no post date in their file name; they use the latest deal date. */
+export const postDateFor = (d: DealInput) => d.file.date ?? d.completedDate?.date ?? d.listingDate ?? d.announcedDate;
 
 const nameList = (names: readonly string[]) =>
   names.length > MAX_NAMES ? `${names.slice(0, MAX_NAMES).join(", ")} + ${names.length - MAX_NAMES} more` : names.join(", ");
@@ -48,6 +48,8 @@ export const factRows = (d: DealData): { label: string; value: string }[] => {
   const dated = { label: d.reported ? "Reported" : "Announced", value: formatDate(d.announcedDate) };
   const status = { label: "Status", value: statusLabel(d) };
   const close = d.expectedClose ? [{ label: "Expected close", value: d.expectedClose.text }] : [];
+  // Completed deals keep "Announced" and add the completion date when a source states it.
+  const completed = d.completedDate ? [{ label: "Completed", value: formatDate(d.completedDate.date) }] : [];
   switch (d.dealType) {
     case "acquisition":
     case "merger":
@@ -56,6 +58,7 @@ export const factRows = (d: DealData): { label: string; value: string }[] => {
         { label: d.dealType === "merger" ? "Company" : "Target", value: d.parties.target!.name },
         status,
         dated,
+        ...completed,
         ...close,
       ];
     case "ipo":
@@ -65,6 +68,7 @@ export const factRows = (d: DealData): { label: string; value: string }[] => {
         ...(d.parties.ticker ? [{ label: "Ticker", value: d.parties.ticker }] : []),
         status,
         d.listingDate ? { label: "Listing date", value: formatDate(d.listingDate) } : dated,
+        ...completed,
         ...(d.listingDate ? [] : close),
       ].slice(0, 5);
     case "secondary-sale":
@@ -73,6 +77,7 @@ export const factRows = (d: DealData): { label: string; value: string }[] => {
         { label: d.parties.buyers!.length > 1 ? "Buyers" : "Buyer", value: nameList(d.parties.buyers!) },
         status,
         dated,
+        ...completed,
         ...close,
       ];
   }

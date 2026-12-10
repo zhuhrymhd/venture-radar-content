@@ -20,7 +20,11 @@
   },
   "value": "undisclosed",
   "status": "completed",
-  "announcedDate": "2026-12-07",
+  "announcedDate": "2026-10-14",
+  "completedDate": {
+    "date": "2026-12-07",
+    "source": 0
+  },
   "startupExit": true,
   "tags": {
     "sector": [
