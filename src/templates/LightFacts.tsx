@@ -1,4 +1,4 @@
-/** Funding / deal details on white: label, chips, big number (or "Undisclosed"), fact rows, optional body, source. */
+/** Funding / deal details on white: label + chips at the top; big number (or "Undisclosed"), fact rows and optional body centred vertically; source pinned at the bottom. */
 
 import React from "react";
 import { AbsoluteFill } from "remotion";
@@ -21,16 +21,24 @@ export const LightFacts: React.FC<{ props: LightFactsProps; ctx: SlideContext }>
         {props.chips?.length ? <ChipRow items={props.chips} theme="light" delay={2} static={ctx.isStatic} /> : null}
       </div>
       <div style={{ height: spacing.lg }} />
-      <BigNumber money={props.money} text={props.figureText} label={props.moneyLabel} countUp theme="light" delay={4} static={ctx.isStatic} />
-      <div style={{ height: spacing.lg }} />
-      <FactRows rows={props.facts} theme="light" delay={6} static={ctx.isStatic} />
-      {props.body ? (
-        <>
-          <div style={{ height: spacing.lg }} />
-          <Body text={props.body} theme="light" maxWidth={860} delay={16} static={ctx.isStatic} />
-        </>
-      ) : null}
-      <div style={{ flex: 1, minHeight: spacing.md }} />
+      {/*
+        BigNumber + rows (+ body) are centred vertically in the space between the
+        header and the source line, which stays pinned at the bottom. A full slide
+        has no free space, so it lays out exactly as before. The block grows with its
+        content (no min-height: 0), so overflow still pushes the source line past
+        the safe area and SafeArea fails the render.
+      */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", paddingBottom: spacing.md }}>
+        <BigNumber money={props.money} text={props.figureText} label={props.moneyLabel} countUp theme="light" delay={4} static={ctx.isStatic} />
+        <div style={{ height: spacing.lg }} />
+        <FactRows rows={props.facts} theme="light" delay={6} static={ctx.isStatic} />
+        {props.body ? (
+          <>
+            <div style={{ height: spacing.lg }} />
+            <Body text={props.body} theme="light" maxWidth={860} delay={16} static={ctx.isStatic} />
+          </>
+        ) : null}
+      </div>
       <SourceLine text={props.source} theme="light" delay={18} static={ctx.isStatic} />
     </SafeArea>
   </AbsoluteFill>
