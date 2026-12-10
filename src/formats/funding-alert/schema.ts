@@ -7,32 +7,24 @@
 import { z } from "zod";
 import { REGION_IDS, STAGE_IDS } from "../../config/funding";
 import { SECTOR_IDS } from "../../config/sectors";
-import { parseAccent } from "../../components/text/accent";
+import {
+  accentCount,
+  currency,
+  isoDate,
+  names,
+  parseDataFileName as parseFileName,
+  sampleFlagProblem,
+  slugify,
+  sourceSchema,
+  text,
+} from "../../lib/dataFile";
+import { sentenceCount, wordCount } from "../../lib/text";
 
-const text = z.string().trim().min(1);
-const isoDate = z.iso.date();
-const currency = z.string().regex(/^[A-Z]{3}$/, "Use a 3-letter ISO currency code, e.g. EUR");
-const names = z.array(text).refine((a) => new Set(a.map((n) => n.toLowerCase())).size === a.length, "Duplicate names");
+export { slugify } from "../../lib/dataFile";
+export { sentenceCount, wordCount } from "../../lib/text";
 
-export const wordCount = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
-export const sentenceCount = (s: string) => s.split(/(?<=[.!?])\s+(?=\S)/).filter((x) => x.trim()).length;
-
-/** Accent markup must parse; exactly one [[accent]] in a headline. */
-const accentCount = (s: string) => {
-  try {
-    return parseAccent(s).filter((p) => p.accent).length;
-  } catch {
-    return -1;
-  }
-};
-
-export const fundingSourceSchema = z.strictObject({
-  name: text,
-  url: z.url({ protocol: /^https?$/ }),
-  date: isoDate,
-  /** official = company or investor announcement; media = press coverage. */
-  type: z.enum(["official", "media"]),
-});
+/** official = company or investor announcement; media = press coverage. */
+export const fundingSourceSchema = sourceSchema;
 
 export const fundingDataSchema = z
   .strictObject({
@@ -132,23 +124,7 @@ export type FundingData = z.infer<typeof fundingDataSchema>;
 export type FundingDataInput = z.input<typeof fundingDataSchema>;
 
 /** File name rules: <YYYY-MM-DD>-<company-slug>.json, or sample-<company-slug>.json for samples. */
-export const parseDataFileName = (fileName: string) => {
-  const base = fileName.replace(/^.*[\\/]/, "");
-  const m = base.match(/^(?:(\d{4}-\d{2}-\d{2})|(sample))-([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/);
-  if (!m) {
-    throw new Error(`Data file name "${base}" must be <YYYY-MM-DD>-<company-slug>.json (or sample-<company-slug>.json).`);
-  }
-  return { date: m[1] ?? null, sample: Boolean(m[2]), slug: m[3] };
-};
-
-export const slugify = (s: string) =>
-  s
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+export const parseDataFileName = (fileName: string) => parseFileName(fileName, "company-slug");
 
 /** Validates raw JSON + its file name. Throws one readable error listing every problem. */
 export const validateFundingData = (input: unknown, fileName: string): FundingData & { file: ReturnType<typeof parseDataFileName> } => {
@@ -166,9 +142,8 @@ export const validateFundingData = (input: unknown, fileName: string): FundingDa
     if (slugify(d.company.name) !== file.slug) {
       problems.push(`✖ File slug "${file.slug}" doesn't match the company name (expected "${slugify(d.company.name)}").`);
     }
-    if (file.sample !== Boolean(d.sample)) {
-      problems.push(file.sample ? '✖ sample-*.json files must set "sample": true.' : '✖ "sample": true is only allowed in sample-*.json files.');
-    }
+    const sampleProblem = sampleFlagProblem(file, d.sample);
+    if (sampleProblem) problems.push(sampleProblem);
     if (file.date && d.round.announcedDate > file.date) {
       problems.push(`✖ round.announcedDate ${d.round.announcedDate} is after the post date ${file.date} in the file name.`);
     }

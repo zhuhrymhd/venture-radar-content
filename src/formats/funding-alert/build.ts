@@ -18,6 +18,7 @@ import { assertCleanCopy } from "../../lib/copyGuard";
 import { formatDate } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
 import { assertNoTypedFigures, fillPlaceholders } from "../../lib/placeholders";
+import { sourceLine as typedSourceLine } from "../../lib/sourceLine";
 import { buildCaption, listJoin, type Caption } from "./caption";
 import type { FundingData, parseDataFileName } from "./schema";
 
@@ -46,19 +47,7 @@ const investorList = (names: readonly string[]) =>
     ? `${names.slice(0, MAX_INVESTOR_NAMES).join(", ")} + ${names.length - MAX_INVESTOR_NAMES} more`
     : names.join(", ");
 
-/** Official sources first; names sharing a date are grouped: "A; B, 9 Dec 2026". */
-const sourceLine = (d: FundingData) => {
-  const sorted = [...d.sources].sort((a, b) => (a.type === b.type ? 0 : a.type === "official" ? -1 : 1));
-  const groups: { date: string; names: string[] }[] = [];
-  for (const s of sorted) {
-    const g = groups.find((x) => x.date === s.date);
-    if (g) {
-      if (!g.names.includes(s.name)) g.names.push(s.name);
-    } else groups.push({ date: s.date, names: [s.name] });
-  }
-  // Non-breaking spaces keep each date on one line.
-  return groups.map((g) => `${g.names.join("; ")}, ${formatDate(g.date).replace(/ /g, "\u00A0")}`).join("; ");
-};
+const sourceLine = (d: FundingData) => typedSourceLine(d.sources);
 
 export const buildFundingAlert = (d: FundingInput): BuiltFundingAlert => {
   const money = { amount: d.round.amount, currency: d.round.currency };

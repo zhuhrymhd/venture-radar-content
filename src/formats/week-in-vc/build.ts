@@ -22,8 +22,8 @@ import { sourceNameOf, type LogRow } from "../../lib/fundingLog";
 import { pickHashtags } from "../../lib/hashtags";
 import { formatMoney, type Money } from "../../lib/money";
 import { computeTotal, rankByAmount, type Fx } from "../../lib/totals";
-import { CAPTION_WORDS, listJoin } from "../funding-alert/caption";
-import { wordCount } from "../funding-alert/schema";
+import { CAPTION_WORDS } from "../../lib/caption";
+import { listJoin, wordCount } from "../../lib/text";
 import type { WeekNote } from "./schema";
 
 export const WEEK_FORMAT_ID = "week-in-vc";

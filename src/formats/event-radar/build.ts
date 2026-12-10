@@ -15,7 +15,7 @@ import { validatePost, type Post, type Slide } from "../../carousel/schema";
 import { assertCleanCopy } from "../../lib/copyGuard";
 import { formatDate, formatDateRange } from "../../lib/dates";
 import { pickHashtags } from "../../lib/hashtags";
-import { wordCount } from "../funding-alert/schema";
+import { wordCount } from "../../lib/text";
 import type { RadarData, RadarEvent } from "./schema";
 
 export const RADAR_FORMAT_ID = "event-radar";
