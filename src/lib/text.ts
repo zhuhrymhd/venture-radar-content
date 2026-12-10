@@ -11,3 +11,7 @@ export const listJoin = (items: readonly string[]): string =>
 
 /** Adds a final period unless the text already ends a sentence. */
 export const ensurePeriod = (s: string) => (/[.!?]["”’)]?$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
+
+/** "A, B and C", or "A, B, C and others" past `max` names (captions; full lists stay in the data file). */
+export const listWithOthers = (names: readonly string[], max = 3): string =>
+  names.length > max ? `${names.slice(0, max).join(", ")} and others` : listJoin(names);

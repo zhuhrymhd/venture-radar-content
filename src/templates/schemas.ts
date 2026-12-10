@@ -35,7 +35,7 @@ export const darkStatementSchema = z.strictObject({
   body: text,
 });
 
-/** Funding / deal details on white. */
+/** Funding / deal / fund details on white. */
 export const lightFactsSchema = z
   .strictObject({
     label: text,
@@ -44,7 +44,8 @@ export const lightFactsSchema = z
     /** Instead of money when no figure was disclosed: the word itself, never a number. */
     figureText: z.enum(["Undisclosed"]).optional(),
     moneyLabel: text.optional(),
-    facts: z.array(z.strictObject({ label: text, value: text })).min(2).max(5),
+    /** 2–7 rows; the SafeArea check fails the render if they don't fit. */
+    facts: z.array(z.strictObject({ label: text, value: text })).min(2).max(7),
     body: text.optional(),
     source: text,
   })
@@ -98,6 +99,17 @@ export const lightEventListSchema = z.strictObject({
   source: text,
 });
 
+/** Fund list on white (THE WEEK IN VC): firm, fund, size type, size or none (undisclosed). Not ranked, no total. */
+export const lightFundListSchema = z.strictObject({
+  label: text,
+  headline: text,
+  funds: z
+    .array(z.strictObject({ firm: text, fund: text, sizeType: text.max(24), money: moneySchema.optional() }))
+    .min(1)
+    .max(5),
+  source: text,
+});
+
 const NO_SALES = /roads\s*2\s*rome|venture\s*fit/i;
 
 /** Last slide. Handle and tagline come from src/config/channel.ts; sources from the post. */
@@ -116,3 +128,4 @@ export type LightRankingProps = z.infer<typeof lightRankingSchema>;
 export type LightTextProps = z.infer<typeof lightTextSchema>;
 export type OutroProps = z.infer<typeof outroSchema>;
 export type LightEventListProps = z.infer<typeof lightEventListSchema>;
+export type LightFundListProps = z.infer<typeof lightFundListSchema>;

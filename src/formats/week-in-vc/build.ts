@@ -5,6 +5,8 @@
  *   DarkHero      label "The Week in VC", "{{count}} rounds worth {{total}}"
  *   LightRanking  top 5 by USD amount (original amounts shown)
  *   LightText     "Sector watch": computed counts by sector and region (optional)
+ *   LightFundList "New funds this week": fund-log rows announced in the week (only when
+ *                 there is at least one; firm, fund, size + size type; no ranking, no total)
  *   LightText     "Analysis" (only with a weekly note analysis)
  *   Outro
  *
@@ -19,11 +21,13 @@ import { assertCleanCopy } from "../../lib/copyGuard";
 import { assertNoTypedFigures } from "../../lib/placeholders";
 import { addDays, formatDate, formatDateRange, weekday } from "../../lib/dates";
 import { sourceNameOf, type LogRow } from "../../lib/fundingLog";
+import type { FundLogRow } from "../../lib/fundLog";
+import { SIZE_TYPES, type SizeType } from "../../config/funds";
 import { pickHashtags } from "../../lib/hashtags";
 import { formatMoney, type Money } from "../../lib/money";
 import { computeTotal, rankByAmount, type Fx } from "../../lib/totals";
 import { CAPTION_WORDS } from "../../lib/caption";
-import { listJoin, wordCount } from "../../lib/text";
+import { listJoin, listWithOthers, wordCount } from "../../lib/text";
 import type { WeekNote } from "./schema";
 
 export const WEEK_FORMAT_ID = "week-in-vc";
@@ -104,9 +108,33 @@ export const weekStats = (rows: LogRow[], fx?: Fx) => {
   return { count: rows.length, ranked, total, sectors, regions };
 };
 
+/** Fund-log rows announced in the week, oldest first (then by firm). */
+export const fundsInWeek = (rows: FundLogRow[], monday: string) => {
+  const { sunday } = weekOf(monday);
+  return rows
+    .filter((r) => r.announced_date >= monday && r.announced_date <= sunday)
+    .sort((a, b) => a.announced_date.localeCompare(b.announced_date) || a.firm.localeCompare(b.firm));
+};
+
+export const MAX_FUND_PAGES = 2;
+const FUNDS_PER_PAGE = 5;
+const sizeTypeLabel = (t: string) => (t in SIZE_TYPES ? SIZE_TYPES[t as SizeType].label : t);
+const fundMoney = (r: FundLogRow): Money | undefined => (r.size ? { amount: Number(r.size), currency: r.currency } : undefined);
+/**
+ * Caption line for the funds slide. The recap caption is already close to the
+ * 100-word limit, so it names the firms only (sizes and size types are on the
+ * slide); if that still doesn't fit, just the count.
+ */
+const fundsCaptionLine = (funds: FundLogRow[], short: boolean) =>
+  short
+    ? `New funds: ${funds.length} fund ${funds.length === 1 ? "announcement" : "announcements"} (see slide).`
+    : `New funds from ${listWithOthers([...new Set(funds.map((f) => f.firm))])} (see slide).`;
+
 export type BuildWeekInput = {
   monday: string;
   rows: LogRow[];
+  /** Fund-log rows (any week; filtered here). Optional: no rows → no funds slide. */
+  funds?: FundLogRow[];
   fx?: Fx;
   fxSourceUrl?: string;
   note?: WeekNote;
@@ -185,6 +213,29 @@ export const buildWeekInVc = (input: BuildWeekInput): BuiltWeekInVc => {
       },
     });
   }
+  // New funds: only fund-log rows announced this week; shown in date order, never ranked or totalled.
+  const funds = fundsInWeek(input.funds ?? [], monday);
+  const fundPages = Math.ceil(funds.length / FUNDS_PER_PAGE);
+  if (fundPages > MAX_FUND_PAGES) {
+    throw new WeekDataError(`${funds.length} fund announcements this week; the funds slides show at most ${MAX_FUND_PAGES * FUNDS_PER_PAGE}.`);
+  }
+  for (let p = 0; p < fundPages; p++) {
+    const page = funds.slice(p * FUNDS_PER_PAGE, (p + 1) * FUNDS_PER_PAGE);
+    slides.push({
+      template: "LightFundList",
+      props: {
+        label: `New funds this week${fundPages > 1 ? ` · ${p + 1}/${fundPages}` : ""}`,
+        headline: `[[${funds.length} ${funds.length === 1 ? "fund" : "funds"}]] announced`,
+        funds: page.map((r) => ({
+          firm: r.firm,
+          fund: r.fund,
+          sizeType: sizeTypeLabel(r.size_type),
+          ...(fundMoney(r) ? { money: fundMoney(r) } : {}),
+        })),
+        source: `Tech & Venture Radar fund log, ${range} (sources in caption)`,
+      },
+    });
+  }
   if (input.note?.analysis) {
     slides.push({
       template: "LightText",
@@ -197,7 +248,9 @@ export const buildWeekInVc = (input: BuildWeekInput): BuiltWeekInVc => {
       },
     });
   }
-  const outroSources = `${rows.length} company and investor announcements (see caption)${fx ? `; FX: ${fx.source}` : ""}`;
+  const outroSources = funds.length
+    ? `${rows.length + funds.length} company, investor and fund announcements (see caption)${fx ? `; FX: ${fx.source}` : ""}`
+    : `${rows.length} company and investor announcements (see caption)${fx ? `; FX: ${fx.source}` : ""}`;
   slides.push({ template: "Outro", props: { sourcesSummary: outroSources.length <= 120 ? outroSources : "see caption" } });
 
   // --- Caption ---------------------------------------------------------------------
@@ -208,19 +261,19 @@ export const buildWeekInVc = (input: BuildWeekInput): BuiltWeekInVc => {
   const others = stats.ranked
     .slice(TOP_N)
     .map(({ row }) => `${row.company} (${formatMoney(moneyOf(row))}, ${sectorLabel(primarySector(row))}, ${regionLabel(row.region)})`);
-  const facts = [
+  const factsText = (shortFunds: boolean) => [
     `We tracked ${stats.count} verified funding rounds announced ${range}, totalling ${stats.total.text}.`,
     `The largest were ${listJoin(largest)}.`,
     others.length ? `Also tracked: ${listJoin(others)}.` : null,
     `By primary sector: ${sectorSummary(stats.sectors)}. By region: ${regionText}.`,
+    funds.length ? fundsCaptionLine(funds, shortFunds) : null,
     fx ? `USD conversion (ranking and total only): ${fx.source}, ${formatDate(fx.rateDate)}.` : null,
   ]
     .filter(Boolean)
     .join(" ");
-  const paragraphs = [facts, input.note?.analysis ? `Our read: ${input.note.analysis.body.trim()}` : null].filter(
-    (p): p is string => Boolean(p),
-  );
-  const mainText = paragraphs.join("\n\n");
+  const analysisPara = input.note?.analysis ? `Our read: ${input.note.analysis.body.trim()}` : null;
+  const mainFor = (shortFunds: boolean) => [factsText(shortFunds), analysisPara].filter((p): p is string => Boolean(p)).join("\n\n");
+  const mainText = wordCount(mainFor(false)) <= CAPTION_WORDS.max ? mainFor(false) : mainFor(true);
   const words = wordCount(mainText);
   if (words < CAPTION_WORDS.min || words > CAPTION_WORDS.max) {
     throw new WeekDataError(
@@ -229,11 +282,12 @@ export const buildWeekInVc = (input: BuildWeekInput): BuiltWeekInVc => {
         `\n--- main text ---\n${mainText}`,
     );
   }
-  const sourceNames = [...new Set(rows.map(sourceNameOf))];
+  const sourceNames = [...new Set([...rows.map(sourceNameOf), ...funds.map((f) => f.source_name)])];
   const hashtags = pickHashtags({
     ordered: [
       ...FUNDING_HASHTAGS.core,
       "#VentureCapital",
+      ...(funds.length ? ["#NewFund"] : []),
       // Same primary sectors as the slides, most frequent first.
       ...stats.sectors.slice(0, 3).map((s) => (s.key in SECTORS ? SECTORS[s.key as Sector].hashtags[0] : null)),
       ...stats.regions.map((r) => (r.key in REGIONS ? REGIONS[r.key as Region].hashtags[0] : null)),
@@ -262,7 +316,11 @@ export const buildWeekInVc = (input: BuildWeekInput): BuiltWeekInVc => {
   const postId = input.sample ? `sample-${WEEK_FORMAT_ID}-${monday}` : `${monday}-${WEEK_FORMAT_ID}`;
   const postDate = addDays(sunday, 1);
   const sources = [
-    ...new Map(rows.map((r) => [r.source_url, { name: sourceNameOf(r), url: r.source_url, date: r.announced_date }])).values(),
+    ...new Map(
+      [...rows.map((r) => ({ name: sourceNameOf(r), url: r.source_url, date: r.announced_date })), ...funds.map((f) => ({ name: f.source_name, url: f.source_url, date: f.announced_date }))].map(
+        (s) => [s.url, s],
+      ),
+    ).values(),
     ...(fx && input.fxSourceUrl ? [{ name: fx.source, url: input.fxSourceUrl, date: fx.rateDate }] : []),
   ];
   const post = validatePost({ id: postId, date: postDate, format: WEEK_FORMAT_ID, caption: captionText, sources, slides });

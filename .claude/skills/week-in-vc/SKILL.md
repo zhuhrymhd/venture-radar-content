@@ -5,7 +5,7 @@ description: Produce THE WEEK IN VC recap carousel for Tech & Venture Radar from
 
 # The Week in VC
 
-A weekly recap built **only from rounds already in `data/funding-log.csv`**: alerts that were verified and rendered (or published) that week. **No new research and no new rounds**: if a round isn't in the log, it isn't in the recap. Read `AGENTS.md` first ("THE WEEK IN VC format" section). FX sources follow the **verify-sources** skill (tier 1 = official).
+A weekly recap built **only from rounds already in `data/funding-log.csv`**: alerts that were verified and rendered (or published) that week. Fund announcements already in `data/fund-log.csv` for that week (VC MOVEMENT posts) add an optional "New funds this week" slide; the build adds it by itself when there is at least one. **No new research and no new rounds**: if a round isn't in the log, it isn't in the recap. Read `AGENTS.md` first ("THE WEEK IN VC format" section). FX sources follow the **verify-sources** skill (tier 1 = official).
 
 **Never publish or schedule anything to Instagram or any social platform**, even if a tool for it is available. The output is for human review.
 
@@ -68,6 +68,7 @@ Read `out/<post-id>/caption.txt` and `content/<post-id>.json`:
 - [ ] Ranking order makes sense in USD; original currencies are shown.
 - [ ] FX source and rate date are right and official.
 - [ ] Sector watch counts match the rows' sectors and regions.
+- [ ] "New funds this week" (if present): every fund is a fund-log row announced that week; firm, fund, size and size type match its VC MOVEMENT data file; no total.
 - [ ] Analysis (if any) is opinion, labelled, figure-free, no hype words.
 - [ ] Caption 50–100 words; sources line names the original alerts' sources and the FX source.
 

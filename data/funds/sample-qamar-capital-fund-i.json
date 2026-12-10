@@ -1,0 +1,67 @@
+{
+  "sample": true,
+  "firm": {
+    "name": "Qamar Capital",
+    "hq": {
+      "city": "Dubai",
+      "country": "United Arab Emirates"
+    },
+    "type": "vc"
+  },
+  "fund": {
+    "name": "Fund I",
+    "size": {
+      "amount": 120000000,
+      "currency": "EUR"
+    }
+  },
+  "sizeType": "first-close",
+  "announcedDate": "2026-12-04",
+  "focus": {
+    "stages": [
+      "pre-seed",
+      "seed"
+    ],
+    "sectors": [
+      "fintech",
+      "saas"
+    ],
+    "regions": [
+      "middle-east",
+      "europe"
+    ]
+  },
+  "people": [
+    {
+      "name": "Layla Haddad",
+      "role": "Founding Partner",
+      "source": 0
+    }
+  ],
+  "context": {
+    "whyItMatters": "Qamar Capital said it is among the first Gulf funds to back European founders from day one.",
+    "whyItMattersSource": 0,
+    "analysis": {
+      "headline": "Gulf funds are looking [[beyond the region]]",
+      "body": "Gulf managers backing European founders suggests local capital wants a wider deal flow."
+    }
+  },
+  "copy": {
+    "headline": "{{firm}} holds a [[{{size}}]] first close"
+  },
+  "sources": [
+    {
+      "name": "Qamar Capital announcement",
+      "url": "https://example.com/qamar-capital/fund-i-first-close",
+      "date": "2026-12-04",
+      "type": "official"
+    }
+  ],
+  "lps": {
+    "names": [
+      "Gulf Horizon Holdings",
+      "Saffron Family Office"
+    ],
+    "source": 0
+  }
+}

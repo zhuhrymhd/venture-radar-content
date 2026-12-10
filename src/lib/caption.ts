@@ -12,7 +12,7 @@
  */
 
 import { stripAccent } from "../components/text/accent";
-import { wordCount } from "./text";
+import { ensurePeriod, wordCount } from "./text";
 
 export const CAPTION_WORDS = { min: 50, max: 100 } as const;
 
@@ -47,3 +47,10 @@ export const assembleCaption = (o: {
   ].join("\n\n");
   return { text: `${text}\n`, mainText, words, hashtags: o.hashtags };
 };
+
+/** Facts first, then "Why it matters:" (sourced fact), then "Our read:" (analysis, if any). Never mixed. */
+export const storyParagraphs = (facts: string, context: { whyItMatters: string; analysis?: { body: string } }) => [
+  facts,
+  `Why it matters: ${ensurePeriod(context.whyItMatters)}`,
+  context.analysis ? `Our read: ${ensurePeriod(context.analysis.body)}` : null,
+];

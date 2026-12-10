@@ -1,0 +1,86 @@
+{
+  "sample": true,
+  "firm": {
+    "name": "Alder Peak Ventures",
+    "hq": {
+      "city": "Amsterdam",
+      "country": "Netherlands"
+    },
+    "type": "vc",
+    "website": "https://example.com/alder-peak"
+  },
+  "fund": {
+    "name": "Fund III",
+    "size": {
+      "amount": 300000000,
+      "currency": "EUR"
+    }
+  },
+  "sizeType": "final-close",
+  "announcedDate": "2026-12-03",
+  "closeDate": {
+    "date": "2026-12-01",
+    "source": 0
+  },
+  "focus": {
+    "stages": [
+      "seed",
+      "early-stage"
+    ],
+    "sectors": [
+      "ai",
+      "climate"
+    ],
+    "regions": [
+      "europe"
+    ],
+    "ticketSize": {
+      "min": 1000000,
+      "max": 8000000,
+      "currency": "EUR",
+      "source": 0
+    }
+  },
+  "people": [
+    {
+      "name": "Marit de Vries",
+      "role": "Managing Partner",
+      "source": 0
+    }
+  ],
+  "previousFund": {
+    "name": "Fund II",
+    "size": {
+      "amount": 180000000,
+      "currency": "EUR"
+    },
+    "source": 1
+  },
+  "context": {
+    "strategy": {
+      "text": "Marit de Vries said the fund will lead first institutional rounds.",
+      "source": 0
+    },
+    "whyItMatters": "It is the largest early-stage fund closed in the Netherlands this year, according to Dutch Venture Monitor.",
+    "whyItMattersSource": 1
+  },
+  "copy": {
+    "headline": "{{firm}} closes {{fund}} at [[{{size}}]]",
+    "statement": "Leading first rounds in [[applied AI]] and climate",
+    "highlight": "Seed to Series A"
+  },
+  "sources": [
+    {
+      "name": "Alder Peak Ventures announcement",
+      "url": "https://example.com/alder-peak/fund-iii",
+      "date": "2026-12-03",
+      "type": "official"
+    },
+    {
+      "name": "Dutch Venture Monitor",
+      "url": "https://example.com/dutch-venture-monitor/alder-peak-fund-iii",
+      "date": "2026-12-03",
+      "type": "media"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /**
- * FactRows: 2–5 label/value rows (Stage, Lead investor, Investors, HQ, Sector)
+ * FactRows: 2–7 label/value rows (Stage, Lead investor, Investors, HQ, Sector)
  * with thin dividers. Values: Inter, max 2 lines; throws if longer.
  */
 
@@ -103,8 +103,8 @@ const Row: React.FC<{
 
 export const FactRows: React.FC<FactRowsProps> = ({ rows, maxWidth, theme = "light", delay = 0, static: isStatic }) => {
   const contentWidth = useContentWidth();
-  if (rows.length < 2 || rows.length > 5) {
-    throw new Error(`FactRows needs 2–5 rows, got ${rows.length}.`);
+  if (rows.length < 2 || rows.length > 7) {
+    throw new Error(`FactRows needs 2–7 rows, got ${rows.length}.`);
   }
   const width = maxWidth ?? contentWidth;
   return (

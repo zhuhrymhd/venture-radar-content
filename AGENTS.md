@@ -57,12 +57,14 @@ _This section will be filled in as each step is built._
 
 ```
 data/funding/<file>.json ─ funding-alert ─┐
-data/funding-log.csv + data/fx/ ─ week-in-vc ─┤
-data/deals/<file>.json ─ deal-watch ──────┼→ content/<post-id>.json + caption → render → out/<post-id>/
+data/funding-log.csv + data/fund-log.csv + data/fx/ ─ week-in-vc ─┤
+data/deals/<file>.json ─ deal-watch ──────┤
+data/funds/<file>.json ─ vc-movement ─────┼→ content/<post-id>.json + caption → render → out/<post-id>/
 data/events/<file>.json ─ event-radar ────┘            ↓ templates (src/templates) ← components (src/components)
                                                                                    ← background loop (public/backgrounds)
 funding-alert renders add a row to data/funding-log.csv, which feeds week-in-vc.
 deal-watch renders add a row to data/deal-log.csv (separate log).
+vc-movement renders add a row to data/fund-log.csv, which feeds week-in-vc's "New funds this week" slide.
 ```
 
 | Step | Folder | Status |
@@ -75,10 +77,11 @@ deal-watch renders add a row to data/deal-log.csv (separate log).
 | 6 | `.claude/skills/`: `funding-alert` (end-to-end workflow), `verify-sources` (shared verification rules) | ✅ done |
 | 7 | `src/formats/week-in-vc/`, `src/formats/event-radar/`, `LightEventList` template, skills `week-in-vc` + `event-radar` (`npm run week:*` / `events:*`) | ✅ done |
 | 8 | `src/formats/deal-watch/`: acquisitions, mergers, IPOs, SPAC listings, secondary sales → carousel + caption, deal log + 180-day duplicate check, skill `deal-watch` (`npm run deal:build` / `deal:post`); shared single-story modules in `src/lib/` | ✅ done |
+| 9 | `src/formats/vc-movement/`: new VC funds, fund closes, new CVC arms, institutional / sovereign tech commitments → carousel + caption, fund log + 180-day duplicate check, skill `vc-movement` (`npm run fund:build` / `fund:post`); `LightFundList` template + "New funds this week" slide in THE WEEK IN VC | ✅ done |
 
-**Phase 1 (steps 1–8, extended with DEAL WATCH) is done.** Phase 2 = reels and static posts (not in scope yet).
+**Phase 1 (steps 1–9, extended with DEAL WATCH and VC MOVEMENT) is done.** Phase 2 = reels and static posts (not in scope yet).
 
-**Shared modules** (`src/lib/`, used by funding alert and deal watch; new formats reuse them instead of copying): `text.ts` (word/sentence count, `listJoin`), `caption.ts` (50–100-word caption assembly, sources line), `hashtags.ts` (curated picker), `dataFile.ts` (zod field helpers, official/media source schema, file-name and sample rules, slugs, accent check), `sourceLine.ts` (data-slide source line, primary source), `csvLog.ts` (CSV post log: read, upsert, `markPublished`), `copyGuard.ts`, `placeholders.ts`.
+**Shared modules** (`src/lib/`, used by funding alert, deal watch and vc movement; new formats reuse them instead of copying): `text.ts` (word/sentence count, `listJoin`, `listWithOthers`), `caption.ts` (50–100-word caption assembly, facts / "Why it matters:" / "Our read:" paragraphs, sources line), `hashtags.ts` (curated picker), `dataFile.ts` (zod field helpers incl. `hq`, `oneLiner`, `sourced`; official/media source schema; file-name and sample rules; slugs; shared copy, source-index and "reportedly" rules; `validateStoryFile`), `story.ts` (post id, copy placeholders + typed-figure and copy guards, chips, name lists, Analysis slide, post assembly), `sourceLine.ts` (data-slide source line, primary source), `csvLog.ts` (CSV post log: read, upsert, `markPublished`, shared duplicate window), `copyGuard.ts`, `placeholders.ts`.
 
 ### Background loop (dark slides)
 
@@ -112,6 +115,7 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 | `BigNumber` | Hero figure from structured money: `<BigNumber money={{ amount: 25_000_000, currency: "EUR" }} label="Series A" countUp />` → "€25M". With no disclosed figure: `text="Undisclosed"` (digits are rejected). |
 | `FactRows` | 2–5 label/value rows with dividers: `rows={[{ label: "Lead investor", value: "…" }]}`. |
 | `RankList` | Up to 5 numbered rows: `items={[{ company, money, descriptor }]}`. |
+| `FundList` | Up to 5 fund rows, same layout as RankList but not numbered or sorted: `items={[{ firm, fund, sizeType, money? }]}` (no money → "Undisclosed"). |
 | `Chip` / `ChipRow` | Small pill for sector or region: `<ChipRow items={["AI", "Europe"]} />`. |
 | `EventList` | 1–4 event rows: date block (same month "14–16" over "JAN"; across months "29 DEC –" over "2 JAN", never "29–2 / DEC–JAN"), name (max 2 lines), city + country, audience chip: `items={[{ name, startDate, endDate, city, country, audience }]}`. |
 | `SafeArea` | Wraps slide content in the safe zone (64px on carousels) and fails the render if content overflows it. |
@@ -127,7 +131,7 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 
 **Motion.** Fade + 20px rise, ease-out, lines and rows staggered by 4 frames. Highlight blocks wipe in left to right, then show their text. Entrances finish within about 1.2–1.4s, then hold. All timing lives in `src/lib/motion.ts`.
 
-**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` fails as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags, log status; week in vc: <3 rounds, missing FX, mixed-currency ranking, computed figures; event radar: 6-week window, officialUrl, duplicates, pagination, caption; deal watch: undisclosed value, figure-type labels, status wording, cross-border regions, 180-day duplicate rule, reportedly rule, deal log).
+**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` fails as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags, log status; week in vc: <3 rounds, missing FX, mixed-currency ranking, computed figures; event radar: 6-week window, officialUrl, duplicates, pagination, caption; deal watch: undisclosed value, figure-type labels, status wording, cross-border regions, 180-day duplicate rule, reportedly rule, deal log; vc movement: caption wording per size type ("raised" never for a target), BigNumber label per size type, undisclosed size, duplicate rule with and without isUpdate, people / LPs only when sourced, fund log, log:published routing, Week in VC funds slide only with fund rows).
 
 ### Templates (`src/templates/`)
 
@@ -137,11 +141,12 @@ Each template is a full 1080×1350 slide built only from components. Props are z
 |---|---|---|
 | `DarkHero` | video | Slide 1 only. Logo, `label`, `headline` (`[[accent]]`), optional `highlight`, SwipeHint. Nothing else. |
 | `DarkStatement` | video | `headline` + `highlight` (phrase on a block, subhead size) + short `body` (max 3 lines). No logo. |
-| `LightFacts` | white | `label`, optional `chips` (≤3), `money` (BigNumber) **or** `figureText: "Undisclosed"` (deals with no disclosed value; the only allowed text) + `moneyLabel`, `facts` (2–5 rows), optional `body`, `source`. Label + chips sit at the top; the BigNumber + rows (+ body) block is centred vertically in the space above the source line, which stays pinned at the bottom (a full slide lays out as before). |
+| `LightFacts` | white | `label`, optional `chips` (≤3), `money` (BigNumber) **or** `figureText: "Undisclosed"` (deals with no disclosed value; the only allowed text) + `moneyLabel`, `facts` (2–7 rows; fund posts use up to 7, other formats up to 5), optional `body`, `source`. Label + chips sit at the top; the BigNumber + rows (+ body) block is centred vertically in the space above the source line, which stays pinned at the bottom (a full slide lays out as before). |
 | `LightRanking` | white | `label`, `headline` (use `{{total}}` / `{{count}}`), `items` (1–5, sorted in code), optional `fx`, `source`. The FX source is appended to the source line. |
 | `LightText` | white | `label`, `kind` (`"context"` or `"analysis"`), `headline`, `body` (block centred vertically), `source` (pinned at the bottom). `kind: "analysis"` requires a label starting with "Analysis". |
 | `Outro` | video | Last slide only. Logo, tagline (default from `src/config/channel.ts`), "Follow @handle" (only when `channel.handle` is set in `channel.ts`; it is `null` until the account exists, and the line is hidden), and the post's source names. Optional `tagline` override; optional `sourcesSummary` (≤ 120 chars) replaces the list of source names when it would be too long (full list stays in the post JSON). Roads2Rome / VentureFit Lens mentions are rejected. |
 | `LightEventList` | white | `label`, `events` (1–4: name, startDate, endDate, city, country, audience chip text), `source`. |
+| `LightFundList` | white | `label`, `headline`, `funds` (1–5: firm, fund, sizeType label, optional `money`), `source`. Rows keep the given order (never ranked) and there is no total. |
 
 Dark slides seed their `BackgroundLoop` from `<post id>:<slide index>`, so each starts at a different point in the loop.
 
@@ -189,7 +194,7 @@ About 1 minute for a 5-slide post. **Studio** (→ Carousel): `Slide` (one slide
 2. `npm run funding:build -- data/funding/<file>.json`: validates the data, runs the duplicate check, writes `content/<post-id>.json` (post id `<date>-funding-alert-<slug>`) and `out/<post-id>/caption.txt`. No render. Review the caption here.
 3. `npm run funding:post -- data/funding/<file>.json`: build + render + caption. Output in `out/<post-id>/`: `slide-NN.mp4`, `cover.png`, `contact-sheet.png`, `caption.txt`.
 4. Only after a successful render, a row goes into `data/funding-log.csv` with `status: rendered` (commit it with the data file and content JSON). Re-rendering the same post replaces its row (a `published` status and date are kept).
-5. After the post is live on Instagram, a human (or an agent asked to) runs `npm run log:published -- <post-id>` (works for deal posts too: it picks the deal log from the post id) (`--date=YYYY-MM-DD`, default today) to set `status: published` and `published_date`.
+5. After the post is live on Instagram, a human (or an agent asked to) runs `npm run log:published -- <post-id>` (works for deal and fund posts too: it picks the deal or fund log from the post id) (`--date=YYYY-MM-DD`, default today) to set `status: published` and `published_date`.
 
 Samples (`data/funding/sample-<slug>.json` with `"sample": true`) use fictional data and log to `out/funding-log.sample.csv`, never the real log.
 
@@ -231,7 +236,7 @@ Samples (`data/funding/sample-<slug>.json` with `"sample": true`) use fictional 
 
 ### THE WEEK IN VC format (`src/formats/week-in-vc/`)
 
-A weekly recap built **only from `data/funding-log.csv` rows announced in one Monday–Sunday week** (already verified alerts, `rendered` or `published`). **Never new research.**
+A weekly recap built **only from `data/funding-log.csv` rows announced in one Monday–Sunday week** (already verified alerts, `rendered` or `published`), plus an optional "New funds this week" slide from **`data/fund-log.csv` rows announced in the same week** (already verified VC MOVEMENT posts). **Never new research.**
 
 **Workflow**
 1. `npm run week:build -- <monday>`: reads the week's rows, checks FX, writes `content/<monday>-week-in-vc.json` and `out/<post-id>/caption.txt`. The post date is the Monday after the week.
@@ -242,13 +247,14 @@ A weekly recap built **only from `data/funding-log.csv` rows announced in one Mo
 - **FX.** If the week has more than one currency, ranking and the total need `data/fx/<rate-date>.json` (otherwise the build fails): `{ base: "USD", rateDate, source: { name, url }, rates: { EUR: 1.0841, … } }`, `rates[CODE]` = value of 1 CODE in USD, official rates (ECB euro reference rates preferred) for the **last business day of the week**. The file's rate date must be inside the week and cover every currency. The build picks the latest FX file dated inside the week (or `--fx=<path>`). Slides show **original amounts**; USD is used only for ranking and the "approx. USD" total.
 - **Optional weekly note** `data/week-in-vc/<monday>.json`: `analysis { headline, body }` (opinion → "Analysis" slide + "Our read:"; typed figures are rejected) and `sectorWatch: false` to drop the sector slide.
 - All counts, totals, rankings and sector/region counts are computed in code.
+- **New funds this week.** Shown only when the fund log has at least one row announced in the week (`--fund-log=<path>` to use another log). Rows are listed by announcement date with firm, fund, size and size type ("Undisclosed" when there is no figure); at most 2 slides of 5. Funds are never ranked or totalled, so no FX is needed; if a total is ever added, the same FX rules apply. The caption names the firms ("New funds from A and B (see slide)."), or only the count when the caption would pass 100 words.
 - **Primary sector.** Each round counts once, under its **primary sector** = the first entry of `tags.sector` in its funding alert (log column `sectors`). The ranking rows, Sector watch, caption and hashtags all use it, with the one canonical label from `src/config/sectors.ts`, so every number on the Sector watch slide can be checked against the ranking (slide 2) and the caption. Rounds outside the top 5 are named in the caption ("Also tracked: …") with their primary sector and region. When writing a funding alert, list the most defining sector first.
 
-**Slides built:** DarkHero (label "The Week in VC", headline "This week: [[N rounds]] totalling <total>" ("totalling", never "worth", which reads like a valuation), highlight = date range) → LightRanking (top 5 by USD, original amounts, descriptor stage · sector · region; FX source on the source line) → LightText "Sector watch" (counts by primary sector and region: "AI led with 2 of 6 rounds"; "By primary sector: AI 2; 4 other sectors with 1 round each. By region: …") → LightText "Analysis" (only with a note analysis) → Outro (sources summary).
+**Slides built:** DarkHero (label "The Week in VC", headline "This week: [[N rounds]] totalling <total>" ("totalling", never "worth", which reads like a valuation), highlight = date range) → LightRanking (top 5 by USD, original amounts, descriptor stage · sector · region; FX source on the source line) → LightText "Sector watch" (counts by primary sector and region: "AI led with 2 of 6 rounds"; "By primary sector: AI 2; 4 other sectors with 1 round each. By region: …") → LightFundList "New funds this week" (only with fund-log rows that week; headline "[[N funds]] announced") → LightText "Analysis" (only with a note analysis) → Outro (sources summary).
 
-**Caption:** headline line; facts (count, range, total, the 3 largest rounds, "Also tracked" rounds outside the top 5, the same primary-sector and region line as the slide, FX note), then "Our read:" if any; **50–100 words**; "Sources:" names the original alerts' sources (log `source_name`) and the FX source; 5–8 curated hashtags (core, sectors, regions). Copy guard applies.
+**Caption:** headline line; facts (count, range, total, the 3 largest rounds, "Also tracked" rounds outside the top 5, the same primary-sector and region line as the slide, new funds if any, FX note), then "Our read:" if any; **50–100 words**; "Sources:" names the original alerts' and fund posts' sources (log `source_name`) and the FX source; 5–8 curated hashtags (core, `#NewFund` when there are funds, sectors, regions). Copy guard applies.
 
-**Samples:** `npm run week:build -- 2026-11-30 --sample` reads `data/samples/week-in-vc/` (fictional log, FX file and note, all marked sample). Never the real log.
+**Samples:** `npm run week:build -- 2026-11-30 --sample` reads `data/samples/week-in-vc/` (fictional funding log, fund log, FX file and note, all marked sample). Never the real logs.
 
 ### DEAL WATCH format (`src/formats/deal-watch/`)
 
@@ -294,6 +300,51 @@ Samples (`data/deals/sample-<slug>.json`, `"sample": true`, fictional) log to `o
 
 **Duplicate rule:** same parties (any order, ignoring case and punctuation) + same deal type, announced within **180 days** of a logged row → fail, unless `"isUpdate": true` with an `"updateReason"` (a status change is a valid update).
 
+### VC MOVEMENT format (`src/formats/vc-movement/`)
+
+New VC funds, fund closes, new corporate VC arms and major institutional or sovereign commitments to technology investing. Funding rounds stay in FUNDING ALERT; M&A and exits stay in DEAL WATCH. **Each fund announcement is its own post.** Same patterns as FUNDING ALERT and DEAL WATCH: agents fill in one data file; the format builds the carousel JSON and the caption.
+
+**Workflow**
+1. Write `data/funds/<YYYY-MM-DD>-<slug>.json` (date = post date; slug = **firm name + fund name**, e.g. `alder-peak-ventures-fund-iii`; the fund name alone when it already starts with the firm name, e.g. `corvane-energy-ventures`).
+2. `npm run fund:build -- data/funds/<file>.json`: validates, runs the duplicate check (and lists earlier posts on the same fund with another size type), writes `content/<post-id>.json` (post id `<date>-vc-movement-<slug>`) and `out/<post-id>/caption.txt`. No render.
+3. `npm run fund:post -- data/funds/<file>.json`: build + render + caption. Only after a successful render, a row goes into `data/fund-log.csv` with `status: rendered` (re-rendering replaces the row and keeps a `published` status).
+4. After the post is live, `npm run log:published -- <post-id>` (it picks the fund log from the post id).
+
+Samples (`data/funds/sample-<slug>.json`, `"sample": true`, fictional) log to `out/fund-log.sample.csv`: `sample-alder-peak-ventures-fund-iii` (final close, close date, ticket size, partner, previous fund, statement), `sample-qamar-capital-fund-i` (first close, LPs, analysis), `sample-corvane-energy-ventures` (corporate VC, target size, statement).
+
+**Data fields** (zod, `schema.ts`; unknown fields are rejected; vocabulary in `src/config/funds.ts`)
+
+| Field | Rules |
+|---|---|
+| `firm { name, hq { city, country }, type, website? }` | `type`: `vc`, `cvc` (the corporate parent is the firm), `growth`, `pe`, `sovereign`, `family-office`, `accelerator` |
+| `fund { name, size }` | `name` as the firm writes it ("Fund III"); `size` = `{ amount, currency }` or `"undisclosed"`. Never typed as text |
+| `sizeType` | **required, explicit**: `target`, `first-close`, `final-close`, `hard-cap`, `commitment`. The most common mistake is mixing these up: a target is not money raised, a first close is not the fund size |
+| `announcedDate` | `YYYY-MM-DD`, not after the post date: when this size type was announced |
+| `closeDate { date, source }` | first or final close only, and only if a source states the date (may be before the announcement) |
+| `focus.stages` | 1–3 of `pre-seed`, `seed`, `early-stage`, `growth`, `late-stage`, `multi-stage` (alone) |
+| `focus.sectors` | 0–3 from `src/config/sectors.ts`, most defining first; empty = sector-agnostic |
+| `focus.regions` | 1–3 of `europe`, `north-america`, `middle-east`, `other`, or `global` (alone) |
+| `focus.ticketSize { min, max, currency, source }` | optional, only if stated |
+| `people[] { name, role?, source }` | optional, key partners / GPs, only names stated in a source |
+| `lps { names[], source }` | optional, limited partners confirmed in a source; never guessed |
+| `previousFund { name, size, source }` | optional, only with a source |
+| `reported` | `true` when only media sources exist: the headline must say "reportedly". Otherwise ≥ 1 `official` source (the firm, its LPs or a regulator filing) |
+| `context.strategy { text, source }` | optional: the firm's stated strategy or a quote, attributed ("Jane Doe said …") |
+| `context.whyItMatters` + `whyItMattersSource` | 1–2 factual sentences + the index of the source backing them (required) |
+| `context.analysis { headline, body }` | optional opinion → "Analysis" slide + "Our read:" |
+| `copy.headline` | one `[[accent]]`; placeholders `{{firm}}`, `{{fund}}`, `{{size}}` (not when undisclosed); no typed figures |
+| `copy.statement` + `copy.highlight` | optional, together, and only with `context.strategy` (statement slide body) |
+| `sources[] { name, url, date, type }` | as funding alerts |
+| `isUpdate` + `updateReason` | a follow-up on a logged fund, e.g. first close → final close |
+
+**Slides built:** DarkHero (label "VC movement", headline, highlight = size type in plain words: "Final close", "First close", "Target size", "Hard cap", "Commitment"; **"New CVC fund"** when a corporate VC launches a fund (target, hard cap or commitment)) → DarkStatement (only with `copy.statement`; body = stated strategy) → LightFacts (BigNumber = fund size labelled with its size type "Final close" / "First close" / "Target" / "Hard cap" / "Commitment", or **"Undisclosed"** with no number; rows Firm, Fund, Stage focus, Sector focus, Region focus, Ticket size (if stated), Close date (if stated) or Announced / Reported; chip = firm type; source line) → LightText "Analysis" (only with `context.analysis`) → Outro (tagline "New funds and capital moves for founders, tech and VC").
+
+**Caption** (`caption.ts`, same rules as the other formats: 50–100 words, facts first, "Why it matters:", "Our read:", sources line, 5–8 curated hashtags). The first sentence matches the size type, so a target is **never** reported as raised: "has closed its €300M Fund III" (final close), "has held a first close of €120M for Fund I" (first close), "is raising Fund III, a fund targeting €300M" (target; a corporate VC "has launched <fund>, a corporate venture fund targeting $200M"), "is raising …, a fund with a hard cap of …" (hard cap), "has committed $1B to …" (commitment); "reportedly" for reported funds; "was not disclosed" with no figure. Then the close date (if stated), the firm and where it is based, the focus ("The fund backs seed and early-stage companies in AI and climate tech across Europe, with tickets of €1M–€8M"; "will back" while raising), previous fund, people, LPs (if sourced), the stated strategy. Hashtags (all from `src/config/funds.ts`, `sectors.ts` and the region tags): `#VentureCapital`, `#NewFund` → firm type (`#CorporateVC`, `#GrowthEquity`, `#PrivateEquity`, `#SovereignWealth`, `#FamilyOffice`, `#Accelerator`) → sectors → regions → fill (`#Startups`, `#TechNews`, `#Founders`, `#Investing`). Copy guard applies.
+
+**Fund log** (`src/lib/fundLog.ts`): `data/fund-log.csv`, separate from the other logs. Columns `date, announced_date, firm, firm_type, fund, size, currency, size_type, regions, sectors, source_name, source_url, post_id, status, published_date` (`size` empty when undisclosed; `announced_date` drives the duplicate window and THE WEEK IN VC; `status` = the post's `rendered` | `published`).
+
+**Duplicate rule:** same firm + same fund (ignoring case and punctuation) + same size type, announced within **180 days** of a logged row → fail, unless `"isUpdate": true` with an `"updateReason"`. A size-type change (first close → final close) is a valid update: it is not blocked, and the build lists the earlier post so the data file can say so.
+
 ### EVENT RADAR format (`src/formats/event-radar/`)
 
 Upcoming tech, startup and VC events in the next 6 weeks.
@@ -334,7 +385,8 @@ Claude Code discovers skills here. Other agents can read the same `SKILL.md` fil
 | `week-in-vc` | "Make this week's Week in VC": pick the last full Mon–Sun week → check the log has ≥ 3 rounds (else skip) → fetch official FX rates (ECB) for the last business day → optional analysis note → `week:build` + self-review → `week:post` → report. |
 | `event-radar` | "Make the event radar for the next 6 weeks": find events (Europe / North America / Middle East) → verify name, dates, city and registration link **on the organizer's own site** (never only a listing site) → skip unverified → write data file → `events:build` + self-review → `events:post` → report produced and skipped (with reasons) plus the official links for the bio. |
 | `deal-watch` | "Make today's deal watch": scope (last 48h, tech M&A, IPOs and exits, Europe / North America / Middle East first) → search → dedupe against `data/deal-log.csv` and `data/deals/` (status changes are updates) → select up to 3 (deal size, strategic significance, notable parties) → verify (deal value, figure type and status first) → write data files → `deal:build` + self-review → `deal:post` → report produced and skipped items. Never publishes or schedules. |
-| `verify-sources` | Shared by all formats (incl. deal, event and FX rules). Source tiers (1 official, 2 reputable media, 3 not enough), confirmed vs reported vs skip, field-by-field checks (amount and currency never converted, announcement date not article date, only confirmed investors), conflicts, verification notes. |
+| `vc-movement` | "Make today's VC movement": scope (last 48h, fund launches and closes, new CVC arms, sovereign / institutional tech commitments; Europe / North America / Middle East first) → search → dedupe against `data/fund-log.csv` and `data/funds/` (a new size type is an update) → select up to 3 (fund size, firm significance, new focus areas) → verify (size type and target vs closed first) → write data files → `fund:build` + self-review → `fund:post` → report produced and skipped items with reasons. Never publishes or schedules. |
+| `verify-sources` | Shared by all formats (incl. deal, fund, event and FX rules). Source tiers (1 official, 2 reputable media, 3 not enough), confirmed vs reported vs skip, field-by-field checks (amount and currency never converted, announcement date not article date, only confirmed investors), conflicts, verification notes. |
 
 `CLAUDE.md` at the repo root imports this file, so Claude Code always loads it.
 
@@ -360,8 +412,10 @@ npm run funding:build -- data/funding/<file>.json  # funding alert: validate + b
 npm run funding:post -- data/funding/<file>.json   # funding alert: build + render + log
 npm run deal:build -- data/deals/<file>.json       # deal watch: validate + build content JSON + caption (no render)
 npm run deal:post -- data/deals/<file>.json        # deal watch: build + render + deal log
-npm run log:published -- <post-id>                 # mark a funding alert or deal post as published (after posting on Instagram)
-npm run week:build -- <monday>                     # week in vc: build from the funding log (no render); --sample for the fixture
+npm run fund:build -- data/funds/<file>.json       # vc movement: validate + build content JSON + caption (no render)
+npm run fund:post -- data/funds/<file>.json        # vc movement: build + render + fund log
+npm run log:published -- <post-id>                 # mark a funding alert, deal or fund post as published (after posting on Instagram)
+npm run week:build -- <monday>                     # week in vc: build from the funding + fund logs (no render); --sample for the fixture
 npm run week:post -- <monday>                      # week in vc: build + render
 npm run events:build -- data/events/<file>.json    # event radar: validate + build (no render)
 npm run events:post -- data/events/<file>.json     # event radar: build + render

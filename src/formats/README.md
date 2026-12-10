@@ -17,6 +17,13 @@ Editorial formats. A format turns one structured data file into a carousel post 
   - `log.ts`: deal log row
   - CLI: `scripts/deal.mts` (`npm run deal:build` / `deal:post`)
 
-Shared pieces live outside the formats, in `src/lib/`: `text.ts`, `caption.ts` (caption assembly + 50–100 word rule), `hashtags.ts` (curated picker), `dataFile.ts` (field helpers, source schema, file names, slugs), `sourceLine.ts`, `csvLog.ts` (CSV post log), `fundingLog.ts` / `dealLog.ts` (logs + duplicate checks), `copyGuard.ts` (banned words), `placeholders.ts`; vocabularies in `src/config/`.
+- **vc-movement/** (VC MOVEMENT): `data/funds/*.json` → `content/<post-id>.json` + `caption.txt`.
+  - `schema.ts`: data schema, size types, sourced people / LPs (`validateFundData`, `fundSlug`)
+  - `build.ts`: slide sequence, size-type label and highlight, fact rows (`buildFund`)
+  - `caption.ts`: size-type wording (never "raised" for a target), caption, hashtags
+  - `log.ts`: fund log row (also read by week-in-vc for "New funds this week")
+  - CLI: `scripts/fund.mts` (`npm run fund:build` / `fund:post`)
+
+Shared pieces live outside the formats, in `src/lib/`: `text.ts`, `caption.ts` (caption assembly + 50–100 word rule), `hashtags.ts` (curated picker), `dataFile.ts` (field helpers, source schema, file names, slugs, shared rules, `validateStoryFile`), `story.ts` (post id, copy guards, chips, Analysis slide, post assembly), `sourceLine.ts`, `csvLog.ts` (CSV post log, duplicate window), `fundingLog.ts` / `dealLog.ts` / `fundLog.ts` (logs + duplicate checks), `copyGuard.ts` (banned words), `placeholders.ts`; vocabularies in `src/config/`.
 
 Note: "format" here means editorial format. Canvas sizes (carousel, reel) live in `tokens.canvas`.

@@ -17,9 +17,9 @@
  */
 
 import { STAGES } from "../../config/funding";
-import { assembleCaption, type Caption } from "../../lib/caption";
+import { assembleCaption, storyParagraphs, type Caption } from "../../lib/caption";
 import { formatMoney } from "../../lib/money";
-import { ensurePeriod, listJoin } from "../../lib/text";
+import { ensurePeriod, listJoin, listWithOthers } from "../../lib/text";
 import { selectHashtags } from "./hashtags";
 import type { FundingData } from "./schema";
 
@@ -28,10 +28,7 @@ export { listJoin } from "../../lib/text";
 
 /** Caption shows at most 3 other investors, then "and others". The full list stays on the LightFacts slide. */
 export const MAX_CAPTION_INVESTORS = 3;
-export const captionInvestors = (names: readonly string[]): string =>
-  names.length > MAX_CAPTION_INVESTORS
-    ? `${names.slice(0, MAX_CAPTION_INVESTORS).join(", ")} and others`
-    : listJoin(names);
+export const captionInvestors = (names: readonly string[]): string => listWithOthers(names, MAX_CAPTION_INVESTORS);
 
 /** Fact paragraph: amount, stage, investors, what the company does, use of funds. */
 export const factParagraph = (d: FundingData): string => {
@@ -55,11 +52,7 @@ export const factParagraph = (d: FundingData): string => {
 export const buildCaption = (d: FundingData, headline: string): Caption =>
   assembleCaption({
     headline,
-    paragraphs: [
-      factParagraph(d),
-      `Why it matters: ${ensurePeriod(d.context.whyItMatters)}`,
-      d.context.analysis ? `Our read: ${ensurePeriod(d.context.analysis.body)}` : null,
-    ],
+    paragraphs: storyParagraphs(factParagraph(d), d.context),
     sourceNames: d.sources.map((s) => s.name),
     hashtags: selectHashtags({ stage: d.round.stage, sectors: d.tags.sector, region: d.tags.region }),
     fix: {

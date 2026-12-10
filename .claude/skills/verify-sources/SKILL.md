@@ -1,6 +1,6 @@
 ---
 name: verify-sources
-description: Verify a news item (funding round, event, deal) against its sources before it goes into a Tech & Venture Radar data file. Use whenever research results become a post, for example inside the funding-alert skill, or when asked to check, fact-check or verify a round, figure or claim. Decides confirmed / reported / skip and records the evidence.
+description: Verify a news item (funding round, event, deal, fund announcement) against its sources before it goes into a Tech & Venture Radar data file. Use whenever research results become a post, for example inside the funding-alert skill, or when asked to check, fact-check or verify a round, figure or claim. Decides confirmed / reported / skip and records the evidence.
 ---
 
 # Verify sources
@@ -61,6 +61,25 @@ The three most common mistakes are the **deal value**, the **figure type** and t
 - **Rationale**: the companies' own stated reason, attributed ("Acme said …"), with its source. Your own reading of the deal goes in `context.analysis`.
 - **Parties and HQs**: exact legal/brand names as the announcement writes them; HQ city and country from the companies' own sites. A cross-border deal lists both regions.
 
+### Funds (VC MOVEMENT)
+
+The key checks are the **size type** and **target vs closed**. Most fund mistakes report a target as money raised, or a first close as the fund size.
+
+- **Official sources** (tier 1) for funds: the firm's own announcement (site, LinkedIn post from the firm's account, press release), an **LP's** announcement naming its commitment (e.g. a sovereign fund, a pension fund, the European Investment Fund), or a **regulator filing** (SEC Form D, fund registration notices). Confirmed funds need at least one; media only → `"reported": true` and "reportedly" in the headline. "Is in talks with LPs", "plans to raise", "people familiar" → **skip** (no launched fund).
+- **Size type** (`sizeType`): what the stated number is.
+  - `target`: the amount the firm aims to raise ("targeting", "aims to raise", "seeking"). Nothing has been raised yet as far as the post is concerned. Never write "raised".
+  - `first-close`: money committed at the first close. The size is the first-close amount, not the target.
+  - `final-close`: the fund has closed ("final close", "closed at", "closed its … fund"). An "oversubscribed" fund that only held a first close is still a first close.
+  - `hard-cap`: the stated maximum the fund can take.
+  - `commitment`: a sovereign, corporate or institutional investor commits a sum to tech / venture investing (a programme, fund-of-funds or a new CVC arm funded from the balance sheet).
+  If the source doesn't say which it is ("a new €200M fund"), look for the firm's own wording; still unclear → skip, or ask.
+- **Size**: only the figure a source states for that size type. Not stated → `"size": "undisclosed"`. Never convert currencies; never add a first close and a later close together yourself.
+- **Announced date**: when this size type was first announced (firm or LP release, filing date), not the article date. A close date (`closeDate`) only if a source states it; it may be before the announcement.
+- **Firm and fund**: the firm's name and the fund's name as the firm writes them ("Fund III", "Alder Peak Ventures III"). For a corporate VC, the firm is the corporate parent (`firm.type: "cvc"`); HQ from the firm's own site.
+- **Focus**: stages, sectors, regions and ticket size from the firm's own description of this fund. Ticket size only if stated.
+- **People, LPs, previous fund**: only names and figures a source states, each with its source index. Never list LPs from memory or from earlier funds.
+- **Strategy**: the firm's own stated strategy or a quote, attributed ("Jane Doe said …"), with its source. Your own reading goes in `context.analysis`.
+
 ### Events (EVENT RADAR)
 
 - **Only the organizer's own site** (or its official registration page) confirms an event: name, start/end dates, city and country, registration link, organizer. A listing site, aggregator, media round-up or social post alone is **not enough → skip**.
@@ -110,4 +129,18 @@ For a deal:
 - Sources: tier 1: <…>; tier 2: <…>
 - Conflicts / open points: <none or details>
 ```
+For a fund:
+
+```
+<Firm> <Fund>: CONFIRMED | REPORTED | SKIPPED (<reason>)
+- Size type: <exact wording from the source> → <target | first-close | final-close | hard-cap | commitment> (<source>)
+- Size: <as stated, or undisclosed> (<source>)
+- Firm / type / HQ: <…> (<source>)
+- Focus (stages, sectors, regions, ticket size): <…> (<source>)
+- Announced: <date>; close date: <date or not stated> (<source>)
+- People / LPs / previous fund: <names or not stated> (<source>)
+- Sources: tier 1: <…>; tier 2: <…>
+- Conflicts / open points: <none or details>
+```
+
 

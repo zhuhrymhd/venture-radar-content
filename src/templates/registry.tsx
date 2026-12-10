@@ -10,6 +10,7 @@ import { DarkHero } from "./DarkHero";
 import { DarkStatement } from "./DarkStatement";
 import { LightEventList } from "./LightEventList";
 import { LightFacts } from "./LightFacts";
+import { LightFundList } from "./LightFundList";
 import { LightRanking } from "./LightRanking";
 import { LightText } from "./LightText";
 import { Outro } from "./Outro";
@@ -18,6 +19,7 @@ import {
   darkStatementSchema,
   lightEventListSchema,
   lightFactsSchema,
+  lightFundListSchema,
   lightRankingSchema,
   lightTextSchema,
   outroSchema,
@@ -36,6 +38,7 @@ export const templates = {
   LightRanking: { schema: lightRankingSchema, kind: "data", component: LightRanking },
   LightText: { schema: lightTextSchema, kind: "data", component: LightText },
   LightEventList: { schema: lightEventListSchema, kind: "data", component: LightEventList },
+  LightFundList: { schema: lightFundListSchema, kind: "data", component: LightFundList },
   Outro: { schema: outroSchema, kind: "outro", component: Outro },
 } satisfies Record<string, Entry>;
 

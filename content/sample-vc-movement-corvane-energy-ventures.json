@@ -1,0 +1,87 @@
+{
+  "id": "sample-vc-movement-corvane-energy-ventures",
+  "date": "2026-12-08",
+  "format": "vc-movement",
+  "caption": "Corvane Energy launches a $200M venture fund\n\nCorvane Energy has launched Corvane Energy Ventures, a corporate venture fund targeting $200M. Corvane Energy is based in Houston, United States. The fund will back early-stage and growth-stage companies in energy and climate tech across North America and Europe, with tickets of $2M–$15M. Corvane Energy said the fund will invest in grid software, storage and industrial heat startups it can pilot at its own sites.\n\nWhy it matters: It is Corvane Energy's first dedicated venture fund, according to its announcement.\n\nSources: Corvane Energy press release; Energy Tech Wire\n\n#VentureCapital #NewFund #CorporateVC #EnergyTransition #ClimateTech #NorthAmericanStartups #EuropeanStartups #CleanEnergy\n",
+  "sources": [
+    {
+      "name": "Corvane Energy press release",
+      "url": "https://example.com/corvane-energy/ventures",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "Energy Tech Wire",
+      "url": "https://example.com/energy-tech-wire/corvane-ventures",
+      "date": "2026-12-08"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "VC movement",
+        "headline": "Corvane Energy launches a [[$200M]] venture fund",
+        "highlight": "New CVC fund"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Startups get a [[test site]] as well as capital",
+        "highlight": "Pilots at Corvane sites",
+        "body": "Corvane Energy said the fund will invest in grid software, storage and industrial heat startups it can pilot at its own sites."
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "VC movement",
+        "chips": [
+          "Corporate VC"
+        ],
+        "money": {
+          "amount": 200000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Target",
+        "facts": [
+          {
+            "label": "Firm",
+            "value": "Corvane Energy"
+          },
+          {
+            "label": "Fund",
+            "value": "Corvane Energy Ventures"
+          },
+          {
+            "label": "Stage focus",
+            "value": "Early stage, Growth"
+          },
+          {
+            "label": "Sector focus",
+            "value": "Energy, Climate tech"
+          },
+          {
+            "label": "Region focus",
+            "value": "North America, Europe"
+          },
+          {
+            "label": "Ticket size",
+            "value": "$2M–$15M"
+          },
+          {
+            "label": "Announced",
+            "value": "8 Dec 2026"
+          }
+        ],
+        "source": "Corvane Energy press release; Energy Tech Wire, 8 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "New funds and capital moves for founders, tech and VC"
+      }
+    }
+  ]
+}

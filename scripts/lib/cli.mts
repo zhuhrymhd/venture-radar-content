@@ -58,6 +58,7 @@ export const KNOWN_ERRORS = [
   "DataRuleError",
   "DuplicateError",
   "DealDuplicateError",
+  "FundDuplicateError",
 ];
 
 export const failFromError = (e: unknown): never => {

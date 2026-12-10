@@ -1,0 +1,87 @@
+{
+  "id": "sample-vc-movement-alder-peak-ventures-fund-iii",
+  "date": "2026-12-03",
+  "format": "vc-movement",
+  "caption": "Alder Peak Ventures closes Fund III at €300M\n\nAlder Peak Ventures has closed its €300M Fund III. The final close was held on 1 Dec 2026. Alder Peak Ventures is a venture capital firm based in Amsterdam, Netherlands. The fund backs seed and early-stage companies in AI and climate tech across Europe, with tickets of €1M–€8M. Its previous fund, Fund II, was €180M. The fund is managed by Marit de Vries (Managing Partner). Marit de Vries said the fund will lead first institutional rounds.\n\nWhy it matters: It is the largest early-stage fund closed in the Netherlands this year, according to Dutch Venture Monitor.\n\nSources: Alder Peak Ventures announcement; Dutch Venture Monitor\n\n#VentureCapital #NewFund #AI #ClimateTech #EuropeanStartups #Sustainability\n",
+  "sources": [
+    {
+      "name": "Alder Peak Ventures announcement",
+      "url": "https://example.com/alder-peak/fund-iii",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "Dutch Venture Monitor",
+      "url": "https://example.com/dutch-venture-monitor/alder-peak-fund-iii",
+      "date": "2026-12-03"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "VC movement",
+        "headline": "Alder Peak Ventures closes Fund III at [[€300M]]",
+        "highlight": "Final close"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Leading first rounds in [[applied AI]] and climate",
+        "highlight": "Seed to Series A",
+        "body": "Marit de Vries said the fund will lead first institutional rounds."
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "VC movement",
+        "chips": [
+          "VC firm"
+        ],
+        "money": {
+          "amount": 300000000,
+          "currency": "EUR"
+        },
+        "moneyLabel": "Final close",
+        "facts": [
+          {
+            "label": "Firm",
+            "value": "Alder Peak Ventures"
+          },
+          {
+            "label": "Fund",
+            "value": "Fund III"
+          },
+          {
+            "label": "Stage focus",
+            "value": "Seed, Early stage"
+          },
+          {
+            "label": "Sector focus",
+            "value": "AI, Climate tech"
+          },
+          {
+            "label": "Region focus",
+            "value": "Europe"
+          },
+          {
+            "label": "Ticket size",
+            "value": "€1M–€8M"
+          },
+          {
+            "label": "Close date",
+            "value": "1 Dec 2026"
+          }
+        ],
+        "source": "Alder Peak Ventures announcement; Dutch Venture Monitor, 3 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "New funds and capital moves for founders, tech and VC"
+      }
+    }
+  ]
+}

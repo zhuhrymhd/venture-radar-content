@@ -14,7 +14,7 @@
 import { DEAL_TYPES, DEAL_HASHTAGS, DEAL_STATUSES } from "../../config/deals";
 import { REGIONS } from "../../config/funding";
 import { SECTORS } from "../../config/sectors";
-import { assembleCaption, type Caption } from "../../lib/caption";
+import { assembleCaption, storyParagraphs, type Caption } from "../../lib/caption";
 import { pickHashtags } from "../../lib/hashtags";
 import { formatMoney } from "../../lib/money";
 import { ensurePeriod, listJoin } from "../../lib/text";
@@ -146,11 +146,7 @@ export const selectDealHashtags = (d: Pick<DealData, "dealType" | "tags" | "star
 export const buildDealCaption = (d: DealData, headline: string): Caption =>
   assembleCaption({
     headline,
-    paragraphs: [
-      factParagraph(d),
-      `Why it matters: ${ensurePeriod(d.context.whyItMatters)}`,
-      d.context.analysis ? `Our read: ${ensurePeriod(d.context.analysis.body)}` : null,
-    ],
+    paragraphs: storyParagraphs(factParagraph(d), d.context),
     sourceNames: d.sources.map((s) => s.name),
     hashtags: selectDealHashtags(d),
     fix: {

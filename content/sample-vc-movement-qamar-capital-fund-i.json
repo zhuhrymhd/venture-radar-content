@@ -1,0 +1,80 @@
+{
+  "id": "sample-vc-movement-qamar-capital-fund-i",
+  "date": "2026-12-04",
+  "format": "vc-movement",
+  "caption": "Qamar Capital holds a €120M first close\n\nQamar Capital has held a first close of €120M for Fund I. Qamar Capital is a venture capital firm based in Dubai, United Arab Emirates. The fund will back pre-seed and seed companies in fintech and SaaS across the Middle East and Europe. The fund is managed by Layla Haddad (Founding Partner). Limited partners include Gulf Horizon Holdings and Saffron Family Office.\n\nWhy it matters: Qamar Capital said it is among the first Gulf funds to back European founders from day one.\n\nOur read: Gulf managers backing European founders suggests local capital wants a wider deal flow.\n\nSource: Qamar Capital announcement\n\n#VentureCapital #NewFund #FinTech #SaaS #MENAStartups #EuropeanStartups #B2BSoftware #MiddleEast\n",
+  "sources": [
+    {
+      "name": "Qamar Capital announcement",
+      "url": "https://example.com/qamar-capital/fund-i-first-close",
+      "date": "2026-12-04"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "VC movement",
+        "headline": "Qamar Capital holds a [[€120M]] first close",
+        "highlight": "First close"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "VC movement",
+        "chips": [
+          "VC firm"
+        ],
+        "money": {
+          "amount": 120000000,
+          "currency": "EUR"
+        },
+        "moneyLabel": "First close",
+        "facts": [
+          {
+            "label": "Firm",
+            "value": "Qamar Capital"
+          },
+          {
+            "label": "Fund",
+            "value": "Fund I"
+          },
+          {
+            "label": "Stage focus",
+            "value": "Pre-seed, Seed"
+          },
+          {
+            "label": "Sector focus",
+            "value": "Fintech, SaaS"
+          },
+          {
+            "label": "Region focus",
+            "value": "Middle East, Europe"
+          },
+          {
+            "label": "Announced",
+            "value": "4 Dec 2026"
+          }
+        ],
+        "source": "Qamar Capital announcement, 4 Dec 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Gulf funds are looking [[beyond the region]]",
+        "body": "Gulf managers backing European founders suggests local capital wants a wider deal flow.",
+        "source": "Tech & Venture Radar analysis; Qamar Capital announcement"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "New funds and capital moves for founders, tech and VC"
+      }
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import {
   darkStatementSchema,
   lightEventListSchema,
   lightFactsSchema,
+  lightFundListSchema,
   lightRankingSchema,
   lightTextSchema,
   outroSchema,
@@ -29,6 +30,7 @@ export const slideSchema = z.discriminatedUnion("template", [
   z.strictObject({ template: z.literal("LightRanking"), props: lightRankingSchema, durationSeconds }),
   z.strictObject({ template: z.literal("LightText"), props: lightTextSchema, durationSeconds }),
   z.strictObject({ template: z.literal("LightEventList"), props: lightEventListSchema, durationSeconds }),
+  z.strictObject({ template: z.literal("LightFundList"), props: lightFundListSchema, durationSeconds }),
   z.strictObject({ template: z.literal("Outro"), props: outroSchema, durationSeconds }),
 ]);
 

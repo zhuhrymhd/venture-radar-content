@@ -1,0 +1,47 @@
+{
+  "sample": true,
+  "firm": {
+    "name": "Corvane Energy",
+    "hq": { "city": "Houston", "country": "United States" },
+    "type": "cvc"
+  },
+  "fund": {
+    "name": "Corvane Energy Ventures",
+    "size": { "amount": 200000000, "currency": "USD" }
+  },
+  "sizeType": "target",
+  "announcedDate": "2026-12-08",
+  "focus": {
+    "stages": ["early-stage", "growth"],
+    "sectors": ["energy", "climate"],
+    "regions": ["north-america", "europe"],
+    "ticketSize": { "min": 2000000, "max": 15000000, "currency": "USD", "source": 0 }
+  },
+  "context": {
+    "strategy": {
+      "text": "Corvane Energy said the fund will invest in grid software, storage and industrial heat startups it can pilot at its own sites.",
+      "source": 0
+    },
+    "whyItMatters": "It is Corvane Energy's first dedicated venture fund, according to its announcement.",
+    "whyItMattersSource": 0
+  },
+  "copy": {
+    "headline": "{{firm}} launches a [[{{size}}]] venture fund",
+    "statement": "Startups get a [[test site]] as well as capital",
+    "highlight": "Pilots at Corvane sites"
+  },
+  "sources": [
+    {
+      "name": "Corvane Energy press release",
+      "url": "https://example.com/corvane-energy/ventures",
+      "date": "2026-12-08",
+      "type": "official"
+    },
+    {
+      "name": "Energy Tech Wire",
+      "url": "https://example.com/energy-tech-wire/corvane-ventures",
+      "date": "2026-12-08",
+      "type": "media"
+    }
+  ]
+}
