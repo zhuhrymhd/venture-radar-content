@@ -62,6 +62,8 @@ data/deals/<file>.json ─ deal-watch ──────┤
 data/funds/<file>.json ─ vc-movement ─────┼→ content/<post-id>.json + caption → render → out/<post-id>/
 data/spotlights/<file>.json ─ startup-spotlight ─┤
 data/tech-pulse/<file>.json ─ tech-pulse ─┤
+data/market-signal/<file>.json + data/funding-log.csv + data/fx/ ─ market-signal ─┤
+data/funding-log.csv + data/fund-log.csv + data/investor-aliases.json ─ investor-watch ─┤
 data/events/<file>.json ─ event-radar ────┘            ↓ templates (src/templates) ← components (src/components)
                                                                                    ← background loop (public/backgrounds)
 funding-alert renders add a row to data/funding-log.csv, which feeds week-in-vc.
@@ -69,6 +71,8 @@ deal-watch renders add a row to data/deal-log.csv (separate log).
 vc-movement renders add a row to data/fund-log.csv, which feeds week-in-vc's "New funds this week" slide.
 startup-spotlight renders add a row to data/spotlight-log.csv (12-month repeat rule); a spotlight can link the funding alert it builds on (checked against data/funding-log.csv).
 tech-pulse renders add a row to data/tech-pulse-log.csv (30-day repeat rule per topic slug).
+market-signal renders add a row to data/market-signal-log.csv (30-day repeat rule per theme slug).
+investor-watch renders add a row to data/investor-watch-log.csv (one post per period + focus).
 ```
 
 | Step | Folder | Status |
@@ -85,10 +89,11 @@ tech-pulse renders add a row to data/tech-pulse-log.csv (30-day repeat rule per 
 
 | 10 | `src/formats/startup-spotlight/`: profile of one technology company with a recent, sourced hook → carousel + caption (50–120 words), company claims attributed, superlatives guard, disclosure line, spotlight log + 12-month repeat rule, skill `startup-spotlight` (`npm run spotlight:build` / `spotlight:post`); LightFacts without a BigNumber (rows under the label), optional Founders slide, Outro disclosure | ✅ done |
 | 11 | `src/formats/tech-pulse/`: one technology development (regulation, policy, standard, platform / cost / capability shift, market structure) with its investment implications → carousel (6 slides) + caption (50–100 words); numbers only from structured `keyStats` (free-text numbers rejected, stats cite the primary source), regulation status wording, tech pulse log + 30-day repeat rule, skill `tech-pulse` (`npm run pulse:build` / `pulse:post`); new reusable `LightStatGrid` template (`StatGrid` component, `lib/stats.ts` formatter) | ✅ done |
+| 12 | `src/formats/market-signal/` + `src/formats/investor-watch/`: the two formats built from our own logs. MARKET SIGNAL = one investment theme (reproducible log filter, ≥ 5 matching rounds, change vs the previous period, share, FX total, example rounds, optional external stat) → 6 slides; INVESTOR WATCH = who is deploying capital (most active investors by rounds, led vs participated, sector / region mix, new funds; ≥ 10 rounds) → 4–6 slides. Shared data prep: funding-log `investors` + `one_liner` columns (`npm run log:backfill`), investor aliases (`data/investor-aliases.json`, variant report), coverage disclaimer + coverage-start guard (`lib/coverage.ts`); LightRanking count rankings; skills `market-signal`, `investor-watch` (`npm run signal:*` / `investors:*`) | ✅ done |
 
-**Phase 1 (steps 1–11, extended with DEAL WATCH, VC MOVEMENT, STARTUP SPOTLIGHT and TECH PULSE) is done.** Phase 2 = reels and static posts (not in scope yet).
+**Phase 1 (steps 1–12) is done: all 9 formats from the brief are built** (FUNDING ALERT, THE WEEK IN VC, DEAL WATCH, VC MOVEMENT, STARTUP SPOTLIGHT, TECH PULSE, MARKET SIGNAL, INVESTOR WATCH, EVENT RADAR). Phase 2 = reels and static posts (not in scope yet).
 
-**Shared modules** (`src/lib/`, used by funding alert, deal watch, vc movement, startup spotlight and tech pulse; new formats reuse them instead of copying): `text.ts` (word/sentence count, `listJoin`, `listWithOthers`), `wording.ts` (region, country and sector wording in running text), `caption.ts` (caption assembly with a word range (default 50–100), facts / "Why it matters:" / "Our read:" paragraphs, optional disclosure line, sources line), `hashtags.ts` (curated picker), `dataFile.ts` (zod field helpers incl. `hq`, `oneLiner`, `sourced`; official/media source schema; file-name and sample rules; slugs; shared copy, source-index and "reportedly" rules; `validateStoryFile`), `story.ts` (post id, copy placeholders + typed-figure and copy guards, chips, name lists, Analysis slide, post assembly), `sourceLine.ts` (data-slide source line, primary source), `csvLog.ts` (CSV post log: read, upsert, `markPublished`, shared duplicate window), `fundingLog.ts` / `dealLog.ts` / `fundLog.ts` / `spotlightLog.ts` / `techPulseLog.ts` (logs + duplicate rules), `copyGuard.ts` (hype words; formats can pass extra word lists, e.g. the spotlight superlatives), `placeholders.ts` (`{{placeholders}}` incl. `{{stat1}}`; typed-figure guard; the stricter `assertNoFreeNumbers` / `hasNoFreeNumbers` for formats whose numbers all come from structured stats), `stats.ts` (structured stats: kinds, validation, `formatStat`; used by `LightStatGrid`, TECH PULSE and MARKET SIGNAL later).
+**Shared modules** (`src/lib/`, used by funding alert, deal watch, vc movement, startup spotlight, tech pulse, market signal and investor watch; new formats reuse them instead of copying): `text.ts` (word/sentence count, `listJoin`, `listWithOthers`), `wording.ts` (region, country and sector wording in running text), `caption.ts` (caption assembly with a word range (default 50–100), facts / "Why it matters:" / "Our read:" paragraphs, optional disclosure line, sources line), `hashtags.ts` (curated picker), `dataFile.ts` (zod field helpers incl. `hq`, `oneLiner`, `sourced`; official/media source schema; file-name and sample rules; slugs; shared copy, source-index and "reportedly" rules; `validateStoryFile`), `story.ts` (post id, copy placeholders + typed-figure and copy guards, chips, name lists, Analysis slide, post assembly), `sourceLine.ts` (data-slide source line, primary source), `csvLog.ts` (CSV post log: read, upsert, `markPublished`, shared duplicate window), `fundingLog.ts` / `dealLog.ts` / `fundLog.ts` / `spotlightLog.ts` / `techPulseLog.ts` (logs + duplicate rules), `copyGuard.ts` (hype words; formats can pass extra word lists, e.g. the spotlight superlatives), `placeholders.ts` (`{{placeholders}}` incl. `{{stat1}}`; typed-figure guard; the stricter `assertNoFreeNumbers` / `hasNoFreeNumbers` for formats whose numbers all come from structured stats), `stats.ts` (structured stats: kinds, validation, `formatStat`; used by `LightStatGrid`, TECH PULSE and MARKET SIGNAL), `coverage.ts` (the "among rounds covered by Tech & Venture Radar" source lines, `assertCoverageNotes`, coverage start + `assertCovered`), `investors.ts` (alias file, `canonicalInvestor`, `investorActivity` with led vs participated, `variantCandidates`), `roundFilter.ts` (reproducible filter on log rows: sectors, regions, stages, oneLiner keywords; `describeFilter`), `marketSignalLog.ts` / `investorWatchLog.ts` (logs + duplicate rules).
 
 ### Background loop (dark slides)
 
@@ -121,7 +126,7 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 | `SwipeHint` | "Swipe →" at the bottom-right of slide 1. |
 | `BigNumber` | Hero figure from structured money: `<BigNumber money={{ amount: 25_000_000, currency: "EUR" }} label="Series A" countUp />` → "€25M". With no disclosed figure: `text="Undisclosed"` (digits are rejected). |
 | `FactRows` | 2–5 label/value rows with dividers: `rows={[{ label: "Lead investor", value: "…" }]}`. |
-| `RankList` | Up to 5 numbered rows: `items={[{ company, money, descriptor }]}`. |
+| `RankList` | Up to 5 numbered rows: `items={[{ company, money, descriptor }]}`, sorted by amount; or a count ranking `items={[{ company, count, countUnit: "rounds", descriptor }]}` ("3 rounds"), sorted by count (equal counts keep the given order). |
 | `FundList` | Up to 5 fund rows, same layout as RankList but not numbered or sorted: `items={[{ firm, fund, sizeType, money? }]}` (no money → "Undisclosed"). |
 | `StatGrid` | 2–4 stat tiles (2 → one row; 3 → first full width, two below; 4 → 2×2): big number formatted from `{ value, kind, currency?, unit? }` by `lib/stats.ts` (12%, €4.2B, 3.5×, 18 months, 1,200; money via the money formatter), label (max 2 lines), small "as of · source" tag (max 2 lines), thin divider on top. All figures share one size (the largest that fits every tile); a label or tag that can't fit throws, naming the text. |
 | `Chip` / `ChipRow` | Small pill for sector or region: `<ChipRow items={["AI", "Europe"]} />`. |
@@ -139,7 +144,7 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 
 **Motion.** Fade + 20px rise, ease-out, lines and rows staggered by 4 frames. Highlight blocks wipe in left to right, then show their text. Entrances finish within about 1.2–1.4s, then hold. All timing lives in `src/lib/motion.ts`.
 
-**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` and `Test-StatGridOverflow` (a tile label within the schema limit that can't fit its tile) fail as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags, log status; week in vc: <3 rounds, missing FX, mixed-currency ranking, computed figures; event radar: 6-week window, officialUrl, duplicates, pagination, caption; deal watch: undisclosed value, figure-type labels, status wording, cross-border regions, 180-day duplicate rule, reportedly rule, deal log; vc movement: caption and headline / statement wording per size type ("raised" never for a target), BigNumber label per size type, undisclosed size, duplicate rule with and without isUpdate, people / LPs only when sourced, fund log, log:published routing, Week in VC funds slide only with fund rows; startup spotlight: missing / stale hook fails, unattributed superlatives fail, company-only claims attributed, independent source required, disclosure line when relationship = true (paid placements fail), LightFacts without a BigNumber, Founders slide only with sourced backgrounds (team size there, else on the facts slide), 12-month duplicate rule, caption 50–120 words, funding-alert link, spotlight log; tech pulse: free-text numbers rejected, stat formatting per kind, 2–4 stats, at least one primary source (stats cite a primary source), regulation status wording, 30-day duplicate rule, LightStatGrid limits, implications length, caption 50–100 words with numbers only from keyStats, tech pulse log + log:published routing).
+**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` and `Test-StatGridOverflow` (a tile label within the schema limit that can't fit its tile) fail as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags, log status; week in vc: <3 rounds, missing FX, mixed-currency ranking, computed figures; event radar: 6-week window, officialUrl, duplicates, pagination, caption; deal watch: undisclosed value, figure-type labels, status wording, cross-border regions, 180-day duplicate rule, reportedly rule, deal log; vc movement: caption and headline / statement wording per size type ("raised" never for a target), BigNumber label per size type, undisclosed size, duplicate rule with and without isUpdate, people / LPs only when sourced, fund log, log:published routing, Week in VC funds slide only with fund rows; startup spotlight: missing / stale hook fails, unattributed superlatives fail, company-only claims attributed, independent source required, disclosure line when relationship = true (paid placements fail), LightFacts without a BigNumber, Founders slide only with sourced backgrounds (team size there, else on the facts slide), 12-month duplicate rule, caption 50–120 words, funding-alert link, spotlight log; tech pulse: free-text numbers rejected, stat formatting per kind, 2–4 stats, at least one primary source (stats cite a primary source), regulation status wording, 30-day duplicate rule, LightStatGrid limits, implications length, caption 50–100 words with numbers only from keyStats, tech pulse log + log:published routing; market signal / investor watch (`tests/analysis-formats.test.mts`): minimum evidence (5 rounds / 10 rounds), change vs the previous period, alias normalisation and the variant report, led vs participated, coverage disclaimer on slides and caption + coverage-start guard, FX rules for totals, direction wording, free-text numbers, duplicate rules, LightRanking count items, backfill, log:published routing).
 
 ### Templates (`src/templates/`)
 
@@ -150,7 +155,7 @@ Each template is a full 1080×1350 slide built only from components. Props are z
 | `DarkHero` | video | Slide 1 only. Logo, `label`, `headline` (`[[accent]]`), optional `highlight`, SwipeHint. Nothing else. |
 | `DarkStatement` | video | `headline` + optional `highlight` (phrase on a block, subhead size; the news formats always set one) + short `body` (max 3 lines). No logo. |
 | `LightFacts` | white | `label`, optional `chips` (≤3), optional big number: `money` (BigNumber) **or** `figureText: "Undisclosed"` (deals with no disclosed value; the only allowed text) + `moneyLabel`; with neither (a spotlight with no stated total raised, or the spotlight Founders slide) the slide has no big number, the rows start right under the label / chips, and `moneyLabel` is rejected, `facts` (2–7 rows; fund posts use up to 7, other formats up to 5), optional `body`, `source`. Label + chips sit at the top; the BigNumber + rows (+ body) block is centred vertically in the space above the source line, which stays pinned at the bottom (a full slide lays out as before). |
-| `LightRanking` | white | `label`, `headline` (use `{{total}}` / `{{count}}`), `items` (1–5, sorted in code), optional `fx`, `source`. The FX source is appended to the source line. |
+| `LightRanking` | white | `label`, `headline` (use `{{total}}` / `{{count}}`), `items` (1–5, sorted in code): all by amount (`money`) or all by count (`count` + `countUnit`: `rounds`, `deals`, `funds`; INVESTOR WATCH), optional `fx` (amounts only), `source`. The FX source is appended to the source line. `{{total}}` and `fx` are rejected for count rankings. |
 | `LightText` | white | `label`, `kind` (`"context"` or `"analysis"`), `headline`, `body` (block centred vertically), `source` (pinned at the bottom). `kind: "analysis"` requires a label starting with "Analysis". |
 | `Outro` | video | Last slide only. Logo, tagline (default from `src/config/channel.ts`), "Follow @handle" (only when `channel.handle` is set in `channel.ts`; it is `null` until the account exists, and the line is hidden), and the post's source names. Optional `tagline` override; optional `sourcesSummary` (≤ 120 chars) replaces the list of source names when it would be too long (full list stays in the post JSON); optional `disclosure` (≤ 140 chars) adds a "Disclosure: …" line above the sources (STARTUP SPOTLIGHT relationships). Roads2Rome / VentureFit Lens mentions are rejected in the tagline; they may appear only in a disclosure. |
 | `LightEventList` | white | `label`, `events` (1–4: name, startDate, endDate, city, country, audience chip text), `source`. |
@@ -203,7 +208,7 @@ About 1 minute for a 5-slide post. **Studio** (→ Carousel): `Slide` (one slide
 2. `npm run funding:build -- data/funding/<file>.json`: validates the data, runs the duplicate check, writes `content/<post-id>.json` (post id `<date>-funding-alert-<slug>`) and `out/<post-id>/caption.txt`. No render. Review the caption here.
 3. `npm run funding:post -- data/funding/<file>.json`: build + render + caption. Output in `out/<post-id>/`: `slide-NN.mp4`, `cover.png`, `contact-sheet.png`, `caption.txt`.
 4. Only after a successful render, a row goes into `data/funding-log.csv` with `status: rendered` (commit it with the data file and content JSON). Re-rendering the same post replaces its row (a `published` status and date are kept).
-5. After the post is live on Instagram, a human (or an agent asked to) runs `npm run log:published -- <post-id>` (works for deal, fund, spotlight and tech pulse posts too: it picks the matching log from the post id) (`--date=YYYY-MM-DD`, default today) to set `status: published` and `published_date`.
+5. After the post is live on Instagram, a human (or an agent asked to) runs `npm run log:published -- <post-id>` (works for deal, fund, spotlight, tech pulse, market signal and investor watch posts too: it picks the matching log from the post id) (`--date=YYYY-MM-DD`, default today) to set `status: published` and `published_date`.
 
 Samples (`data/funding/sample-<slug>.json` with `"sample": true`) use fictional data and log to `out/funding-log.sample.csv`, never the real log.
 
@@ -239,7 +244,7 @@ Samples (`data/funding/sample-<slug>.json` with `"sample": true`) use fictional 
 
 **Copy guard** (`src/lib/copyGuard.ts`, shared by all formats). Banned hype words (`src/config/copy.ts`: revolutionary, game-changing, unbelievable, disrupt, groundbreaking, …, with their word forms) fail the build when found in the headline, statement, highlight, analysis or caption, **unless** the word is inside a quote with attribution (`"…," said Jane Doe`, `Jane Doe said: "…"`, `"…" — Jane Doe`). Typed figures in `copy.*` fail too.
 
-**Duplicate rule** (`src/lib/fundingLog.ts`). Before building: same company (name compared without case or punctuation) + same stage, announced within **90 days** of a logged row → fail. Set `"isUpdate": true` with an `"updateReason"` for a genuine follow-up. Duplicates count rows of both statuses. The log columns are `date, announced_date, company, stage, amount, currency, lead_investors, region, sectors, source_url, source_name, post_id, status, published_date` (`status` = `rendered` | `published`; older logs without the last columns still read).
+**Duplicate rule** (`src/lib/fundingLog.ts`). Before building: same company (name compared without case or punctuation) + same stage, announced within **90 days** of a logged row → fail. Set `"isUpdate": true` with an `"updateReason"` for a genuine follow-up. Duplicates count rows of both statuses. The log columns are `date, announced_date, company, stage, amount, currency, lead_investors, investors, region, sectors, one_liner, source_url, source_name, post_id, status, published_date` (`investors` = all confirmed investors, leads first, "; "-separated, empty when none were confirmed; `one_liner` = the company's oneLiner, read by MARKET SIGNAL keyword filters; `status` = `rendered` | `published`; older logs without the later columns still read, and `npm run log:backfill` fills `investors` / `one_liner` from the data files).
 
 **Caption investors.** The caption names the lead investor(s) plus at most 3 others, then "and others". The LightFacts slide shows at most 3 other investors + "+ N more"; the full list stays in the data file.
 
@@ -436,6 +441,77 @@ Samples (`data/tech-pulse/sample-<slug>.json`, `"sample": true`, fictional) log 
 
 **Duplicate rule:** the same topic slug posted within **30 days** of a logged post → fail, unless `"isUpdate": true` with an `"updateReason"`.
 
+### Formats built from our logs: THE WEEK IN VC vs MARKET SIGNAL vs INVESTOR WATCH
+
+Three formats are built from our own logs instead of new research. **Keep them apart:**
+
+| Format | Question it answers | Unit | Never |
+|---|---|---|---|
+| THE WEEK IN VC | What happened this week? | one Mon–Sun week, all rounds | a theme or an investor ranking |
+| MARKET SIGNAL | Which investment theme is emerging? | one theme (a reproducible filter) over 1–6 months | a weekly round-up or an investor ranking |
+| INVESTOR WATCH | Who is deploying capital? | one period (default a calendar month), optional region / sector focus | a theme claim or a weekly round-up |
+
+**Shared data prep and rules (MARKET SIGNAL, INVESTOR WATCH):**
+- **Funding log columns.** `investors` (all confirmed investors, leads first) and `one_liner` (the company's oneLiner) are written by `funding:post`; `npm run log:backfill` fills them for older rows from `data/funding/` (rows without a data file are reported). The builds refuse a log without these columns.
+- **Investor names** go through `data/investor-aliases.json` (`{ "aliases": { "a16z": "Andreessen Horowitz" }, "distinct": [] }`) before every count; case, accents and punctuation are ignored. Chains (an alias pointing to another alias) are rejected. The investor watch build reports **possible variants** across the whole log (same name without "Ventures" / "Capital" / …, or one is the other's initials) for a human to resolve: same firm → add an alias, different firms → add the pair to `distinct`. Names are never merged on a guess.
+- **Coverage disclaimer.** Our logs are not the whole market. Every figure from them is described as **"among rounds covered by Tech & Venture Radar"** ("among funds covered by …" on the fund-log slide): on every Light* data slide's source line, the statement body and the caption. The build fails if one is missing (`assertCoverageNotes`). Never present the log as market totals.
+- **Coverage start.** The log only covers rounds announced from its first post date minus the 48-hour funding-alert scope. A MARKET SIGNAL comparison period or an INVESTOR WATCH period that starts earlier fails (`CoverageError`): its numbers would show when we started logging, not the market.
+- **Reproducible.** Only log rows logged on or before the post date count, so a re-run gives the same numbers. All counts, totals, changes, shares and rankings are computed; copy and analysis reject free-text numbers.
+
+### MARKET SIGNAL format (`src/formats/market-signal/`)
+
+One emerging investment theme or trend (e.g. "AI for compliance is drawing more rounds"), computed from the funding log. Each theme is its own post.
+
+**Workflow**
+1. Write `data/market-signal/<YYYY-MM-DD>-<theme-slug>.json` (date = post date; slug = `theme.slug`).
+2. `npm run signal:build -- data/market-signal/<file>.json`: validates, runs the 30-day duplicate check, prints the matched rounds (check them), computes the figures, writes `content/<post-id>.json` (post id `<date>-market-signal-<slug>`) and `out/<post-id>/caption.txt`. No render.
+3. `npm run signal:post -- …`: build + render; only then a row goes into `data/market-signal-log.csv` (`date, theme_slug, window_from, window_to, rounds, filter, post_id, status, published_date`).
+4. After the post is live, `npm run log:published -- <post-id>`.
+
+Sample: `data/market-signal/sample-ai-compliance.json` reads the fictional fixtures in `data/samples/analysis/` (funding log, FX file) and logs to `out/market-signal-log.sample.csv`.
+
+**Data fields** (zod, `schema.ts`; unknown fields are rejected; limits in `src/config/marketSignal.ts`)
+
+| Field | Rules |
+|---|---|
+| `theme { slug, title }` | `slug` = the file slug, the duplicate key; `title` ≤ 60, completes "… matched <title>" |
+| `filter` | reproducible filter (`lib/roundFilter.ts`): `sectors` (any of the round's sectors), `keywords` (a word in the log's `one_liner` starting with the keyword, case-insensitive), optional `regions`, `stages`. **At least sectors or keywords.** Every dimension set must match |
+| `window { from, to }` | 28–184 days, `to` not after the post date. The **comparison period** is the same number of days just before (computed) |
+| `externalStat` | optional, one structured stat (as a TECH PULSE key stat) citing a **primary** source in `sources`; replaces the share tile |
+| `sources[]` | external sources only (`official`, `company`, `report`, `media`); the matched rounds' sources are added from the log |
+| `copy { headline, statement, highlight?, statsHeadline? }` | one `[[accent]]`; figures only as `{{count}}`, `{{total}}`, `{{change}}`, `{{share}}`, `{{previous}}`, `{{allRounds}}`. **Direction words match the data** (`SIGNAL_WORDING`): "more" / "rising" / "growing" only when matching rounds rose (or the theme is new), "fewer" / "cooling" only when they fell. The statement slide is a fact slide: it says only what the numbers show |
+| `analysis { headline, body }` | opinion → "Analysis" slide + "Our read:"; body ≤ 150; no figures |
+| `isUpdate` + `updateReason` | the same theme again within 30 days |
+
+**Computed (never typed):** matching rounds in the window (**fewer than 5 → "Not enough evidence for a signal"**; never widen the filter to pass), total (same currency exact; mixed currencies need `data/fx/<rate-date>.json` dated inside the window, total "approx. USD …"), change vs the previous period (% of matching rounds; "none" when the previous period had none, shown as a count, never a percentage), share of all covered rounds in the window, the 5 largest example rounds (FX-ranked).
+
+**Slides (6):** DarkHero (label "Market signal", highlight = `copy.highlight` or the window) → DarkStatement (headline = `copy.statement`, body "Among rounds covered by Tech & Venture Radar: 6 of 21 in 1 Sep – 30 Nov 2026, up from 3 in the previous 91 days.") → LightStatGrid "Key numbers" (rounds, total, change ("100% more matching rounds than the period before", tag = the comparison period), share or the external stat; source line = coverage line + FX) → LightRanking (largest rounds, descriptor stage · primary sector · region · month) → LightText "Analysis" → Outro (tagline "Investment themes from the rounds we track, for founders, tech and VC").
+
+**Caption** (50–100 words): "Among rounds covered by Tech & Venture Radar, 6 of 21 announced … matched <title>, totalling …" · matching rounds in the previous period with the % change · the largest three · the external stat ("Separately, <source> reports …") · "Theme filter: …" · FX note; then "Our read:". Sources: "Tech & Venture Radar funding log", the matched rounds' sources, external sources, FX. Hashtags: `#MarketSignal`, `#VentureCapital` → filter sectors → regions → fill (`#StartupFunding`, `#TechTrends`, `#Investing`, `#Startups`, `#TechNews`). Copy guard applies.
+
+### INVESTOR WATCH format (`src/formats/investor-watch/`)
+
+Who is deploying capital: the most active investors in a period, computed from the funding log and the fund log. One post per period + focus.
+
+**Workflow**
+1. Optional note `data/investor-watch/<period-id>[-<focus>].json`: `analysis { headline, body }` (opinion, no figures; adds the Analysis slide) and `isUpdate` + `updateReason`.
+2. `npm run investors:build -- <period> [--focus=<id>]`: `<period>` = `YYYY-MM` (default kind; the build refuses a period that hasn't ended) or `from..to` (≤ 92 days); focus = a region (`europe`, `north-america`, `middle-east`) or a sector id. Prints the most active investors and possible name variants; writes `content/<post-id>.json` (post id `<post date>-investor-watch-<period-id>[-<focus>]`, post date = the day after the period unless `--date`) and the caption. No render.
+3. `npm run investors:post -- …`: build + render; then a row goes into `data/investor-watch-log.csv` (`date, period_from, period_to, focus, rounds, top_investors, post_id, status, published_date`).
+4. After the post is live, `npm run log:published -- <post-id>`.
+
+Sample: `npm run investors:build -- 2026-11 --sample` reads `data/samples/analysis/` (funding log, fund log, aliases, note) and logs to `out/investor-watch-log.sample.csv`.
+
+**Rules** (`src/config/investorWatch.ts`)
+- **Fewer than 10 rounds** in the period (after the focus filter) → fail. Skip the period; never pad it.
+- **Led vs participated**: an investor in `lead_investors` led the round, one only in `investors` participated; a round counts once per investor. Both are shown.
+- **Ranking**: only investors with **at least 2 rounds**, by rounds then rounds led, top 5. Tie groups (same rounds and led) are shown together or left out together; if the first group alone is longer than 5, 5 are shown alphabetically and the caption says so. Nobody with 2+ rounds → fail.
+- **Where they invested**: the primary-sector and region mix of the distinct rounds the ranked investors backed.
+- **New funds**: fund-log rows announced in the period (focus: the fund's regions incl. `global`, or its sectors, empty = agnostic); never ranked or totalled; at most 2 slides of 5.
+
+**Slides (4–6):** DarkHero (label "Investor watch", "Most active investors in [[November 2026]]" / "Most active AI investors in …" / "… investors in Europe in …", highlight "Among 12 rounds we covered") → LightRanking (count ranking "4 rounds", descriptor "Led 2 · participated in 2 · AI, Deep tech") → LightText "Where they invested" (`kind: "context"`) → LightFundList "New funds" (only with fund rows) → LightText "Analysis" (only with a note) → Outro (tagline "Who is deploying capital, for founders, tech and VC").
+
+**Caption** (50–100 words): "Among rounds covered by Tech & Venture Radar in <period>, N in all, the most active investors were A (4 rounds, 2 led), …" · investors with 2+ rounds not shown · the sector / region mix · new funds · rounds that named no investors; optional sentences are dropped (last first) when the caption would pass 100 words. Then "Our read:". Sources: the funding log, the rounds' and funds' sources. Hashtags: `#InvestorWatch`, `#VentureCapital`, `#NewFund` (with funds) → top sectors → regions → fill. Copy guard applies.
+
 ### EVENT RADAR format (`src/formats/event-radar/`)
 
 Upcoming tech, startup and VC events in the next 6 weeks.
@@ -479,6 +555,8 @@ Claude Code discovers skills here. Other agents can read the same `SKILL.md` fil
 | `vc-movement` | "Make today's VC movement": scope (last 48h, fund launches and closes, new CVC arms, sovereign / institutional tech commitments; Europe / North America / Middle East first) → search → dedupe against `data/fund-log.csv` and `data/funds/` (a new size type is an update) → select up to 3 (fund size, firm significance, new focus areas) → verify (size type and target vs closed first) → write data files → `fund:build` + self-review → `fund:post` → report produced and skipped items with reasons. Never publishes or schedules. |
 | `startup-spotlight` | "Make a startup spotlight": pick companies with a real hook from the last 30 days (often a recent funding alert), preferring a new category, strong confirmed traction or notable founders / investors → avoid repeats (`data/spotlight-log.csv`, 12 months) → research → verify (founder names and roles, founding year and total raised first) → attribute company claims → check disclosure (paid placements: skip) → write the data file → `spotlight:build` + self-review → `spotlight:post` → report produced and skipped candidates with reasons. Never publishes or schedules. |
 | `tech-pulse` | "Make today's tech pulse": developments from the last 7 days with a clear commercial or investment effect in the priority sectors (AI / GenAI, enterprise SaaS, cybersecurity, fintech, supply chain, deep tech, climate / energy, health, robotics; Europe / North America / Middle East first, global if major) → skip plain product launches → dedupe against `data/tech-pulse-log.csv` (topic slug, 30 days) → verify (regulation status: proposed vs adopted vs in force; development dates; stats from the original report) → separate facts from implications → write the data file → `pulse:build` + self-review → `pulse:post` → report produced and skipped candidates with reasons. Never publishes or schedules. |
+| `market-signal` | "Make a market signal": when the log shows a theme with enough evidence → define the theme as a reproducible filter (sectors and/or oneLiner keywords, optional regions / stages, a 28–184-day window) → check the matched rounds (never bend the filter to reach 5) → optional external stat from the original source → copy without typed figures, direction words matching the data → `signal:build` + self-review → `signal:post` → report produced or skipped (not enough evidence, comparison period not covered). Never publishes or schedules. |
+| `investor-watch` | "Make this month's investor watch": last complete month (or a period ≤ 92 days, optional region / sector focus) → `investors:build` → resolve reported name variants in `data/investor-aliases.json` (same firm → alias; different → `distinct`) → optional note with analysis → self-review → `investors:post` → report produced or skipped (fewer than 10 rounds, period not covered, nobody with 2+ rounds, period not over). Never publishes or schedules. |
 | `verify-sources` | Shared by all formats (incl. deal, fund, startup profile, development / stats, event and FX rules). Source tiers (1 official, 2 reputable media, 3 not enough), confirmed vs reported vs skip, field-by-field checks (amount and currency never converted, announcement date not article date, only confirmed investors), conflicts, verification notes. |
 
 `CLAUDE.md` at the repo root imports this file, so Claude Code always loads it.
@@ -511,7 +589,12 @@ npm run spotlight:build -- data/spotlights/<file>.json  # startup spotlight: val
 npm run spotlight:post -- data/spotlights/<file>.json   # startup spotlight: build + render + spotlight log
 npm run pulse:build -- data/tech-pulse/<file>.json # tech pulse: validate + build content JSON + caption (no render)
 npm run pulse:post -- data/tech-pulse/<file>.json  # tech pulse: build + render + tech pulse log
-npm run log:published -- <post-id>                 # mark a funding alert, deal, fund, spotlight or tech pulse post as published (after posting on Instagram)
+npm run signal:build -- data/market-signal/<file>.json  # market signal: validate + compute from the funding log + caption (no render)
+npm run signal:post -- data/market-signal/<file>.json   # market signal: build + render + market signal log
+npm run investors:build -- <YYYY-MM> [--focus=<id>]     # investor watch: compute from the funding + fund logs (no render); --sample for the fixture
+npm run investors:post -- <YYYY-MM> [--focus=<id>]      # investor watch: build + render + investor watch log
+npm run log:backfill                               # fill the funding log's investors / one_liner columns from data/funding/ (--check: report only)
+npm run log:published -- <post-id>                 # mark a funding alert, deal, fund, spotlight, tech pulse, market signal or investor watch post as published (after posting on Instagram)
 npm run week:build -- <monday>                     # week in vc: build from the funding + fund logs (no render); --sample for the fixture
 npm run week:post -- <monday>                      # week in vc: build + render
 npm run events:build -- data/events/<file>.json    # event radar: validate + build (no render)

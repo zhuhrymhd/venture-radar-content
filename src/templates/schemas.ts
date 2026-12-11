@@ -61,16 +61,44 @@ export const lightFactsSchema = z
   });
 
 /** Ranking on white. Use {{total}} / {{count}} in the headline for computed values. */
-export const lightRankingSchema = z.strictObject({
-  label: text,
-  headline: text,
-  items: z
-    .array(z.strictObject({ company: text, money: moneySchema, descriptor: text.optional() }))
-    .min(1)
-    .max(5),
-  fx: fxSchema.optional(),
-  source: text,
-});
+export const RANK_COUNT_UNITS = ["rounds", "deals", "funds"] as const;
+
+/** A ranked row: by amount (`money`) or by a count (`count` + `countUnit`, e.g. an investor's rounds). */
+const rankItemSchema = z
+  .strictObject({
+    /** Row title: the company, or the investor for a count ranking. */
+    company: text,
+    money: moneySchema.optional(),
+    count: z.number().int().positive().optional(),
+    countUnit: z.enum(RANK_COUNT_UNITS).optional(),
+    descriptor: text.optional(),
+  })
+  .refine((i) => (i.money ? 1 : 0) + (i.count !== undefined ? 1 : 0) === 1, {
+    message: 'Each item needs exactly one of "money" (ranked by amount) or "count" (ranked by a count).',
+    path: ["money"],
+  })
+  .refine((i) => (i.count !== undefined) === Boolean(i.countUnit), {
+    message: '"countUnit" goes with "count" (and only with it).',
+    path: ["countUnit"],
+  });
+
+export const lightRankingSchema = z
+  .strictObject({
+    label: text,
+    headline: text,
+    items: z.array(rankItemSchema).min(1).max(5),
+    fx: fxSchema.optional(),
+    source: text,
+  })
+  .refine((p) => p.items.every((i) => Boolean(i.money)) || p.items.every((i) => i.count !== undefined), {
+    message: "A ranking is by amount or by count, not both: every item needs the same kind.",
+    path: ["items"],
+  })
+  .refine((p) => !p.fx || p.items.every((i) => Boolean(i.money)), { message: '"fx" is only for rankings by amount.', path: ["fx"] })
+  .refine((p) => p.items.every((i) => Boolean(i.money)) || !/\{\{\s*total\s*\}\}/.test(p.headline), {
+    message: "{{total}} is only for rankings by amount.",
+    path: ["headline"],
+  });
 
 /** Context or analysis on white. Analysis must be labelled "Analysis". */
 export const lightTextSchema = z

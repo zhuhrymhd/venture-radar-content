@@ -22,8 +22,12 @@ export const LOG_COLUMNS = [
   "amount",
   "currency",
   "lead_investors",
+  /** All confirmed investors (leads first, then the others), "; "-separated. Empty = none confirmed. */
+  "investors",
   "region",
   "sectors",
+  /** The company's oneLiner ("automates customs paperwork …"): MARKET SIGNAL keyword filters read it. */
+  "one_liner",
   "source_url",
   "source_name",
   "post_id",
@@ -34,7 +38,10 @@ export const LOG_COLUMNS = [
 export type LogRow = Record<(typeof LOG_COLUMNS)[number], string> & { status: LogStatus };
 
 /** Columns added later; older logs without them read as status "rendered", no published date. */
-const log = createCsvLog(LOG_COLUMNS, { status: "rendered", published_date: "", source_name: "" });
+const log = createCsvLog(LOG_COLUMNS, { status: "rendered", published_date: "", source_name: "", investors: "", one_liner: "" });
+
+/** Columns the analysis formats need; logs written before they existed must be backfilled (npm run log:backfill). */
+export const ANALYSIS_COLUMNS = ["investors", "one_liner"] as const;
 
 export const readLog = (path: string): LogRow[] => log.read(path);
 export const writeLog = (path: string, rows: LogRow[]) => log.write(path, rows);

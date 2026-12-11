@@ -13,7 +13,7 @@ Reusable text and data components. See AGENTS.md → "Components" for the rules 
 | `SwipeHint.tsx` | "Swipe →" for slide 1. |
 | `BigNumber.tsx` | Hero figure from `{ amount, currency }`, optional count-up. |
 | `FactRows.tsx` | 2–5 label/value rows. |
-| `RankList.tsx` | Up to 5 ranked rows (company, amount, descriptor). |
+| `RankList.tsx` | Up to 5 ranked rows (company, amount, descriptor), or a count ranking ("3 rounds"). |
 | `FundList.tsx` | Up to 5 fund rows (not ranked). |
 | `EventRow.tsx` | `EventList`: up to 4 event rows with date blocks. |
 | `StatGrid.tsx` | 2–4 stat tiles: number from a structured stat (`lib/stats.ts`), label, "as of · source" tag. |

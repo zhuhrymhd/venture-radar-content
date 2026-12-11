@@ -3,6 +3,8 @@
  * e.g. "Top 5 funding rounds this week". Amounts are structured Money.
  * The ORDER IS COMPUTED: rows are sorted by amount (largest first). With mixed
  * currencies, pass `fx` so amounts can be compared; without it, this throws.
+ * Count rankings (`count` + `countUnit`, e.g. investors by rounds) sort by the
+ * count, largest first; equal counts keep the given order (the format breaks ties).
  * Company and descriptor are one line each; throws if they overflow.
  *
  * FigureRows (exported) is the shared row layout: RankList and FundList use it.
@@ -21,7 +23,11 @@ import { sizes } from "./sizes";
 import { useFit } from "./text/useFit";
 import { themes, type BaseProps, type Theme } from "./theme";
 
-export type RankItem = { company: string; money: Money; descriptor?: string };
+/** Ranked by amount (`money`) or by a count (`count` + `countUnit`, e.g. "3 rounds"). */
+export type RankItem = { company: string; money?: Money; count?: number; countUnit?: "rounds" | "deals" | "funds"; descriptor?: string };
+
+const SINGULAR = { rounds: "round", deals: "deal", funds: "fund" } as const;
+export const formatRankCount = (n: number, unit: keyof typeof SINGULAR) => `${n.toLocaleString("en-US")} ${n === 1 ? SINGULAR[unit] : unit}`;
 
 export type RankListProps = BaseProps & { items: RankItem[]; fx?: Fx; maxWidth?: number };
 
@@ -193,10 +199,16 @@ export const RankList: React.FC<RankListProps> = ({ items: input, fx, maxWidth, 
   if (input.length < 1 || input.length > 5) {
     throw new Error(`RankList needs 1–5 items, got ${input.length}.`);
   }
-  const items = rankByAmount(input, fx);
+  const byCount = input.every((i) => i.count !== undefined);
+  if (!byCount && !input.every((i) => i.money)) throw new Error("RankList items must all have money or all have a count.");
+  const rows = byCount
+    ? [...input]
+        .sort((a, b) => b.count! - a.count!)
+        .map((i) => ({ title: i.company, descriptor: i.descriptor, figure: formatRankCount(i.count!, i.countUnit ?? "rounds") }))
+    : rankByAmount(input as (RankItem & { money: Money })[], fx).map((i) => ({ title: i.company, descriptor: i.descriptor, figure: formatMoney(i.money) }));
   return (
     <FigureRows
-      rows={items.map((i) => ({ title: i.company, descriptor: i.descriptor, figure: formatMoney(i.money) }))}
+      rows={rows}
       numbered
       name="RankList"
       maxWidth={maxWidth}

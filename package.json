@@ -30,7 +30,12 @@
     "upgrade": "remotion upgrade",
     "render:backgrounds": "node scripts/render-backgrounds.mjs",
     "fetch:fonts": "node scripts/fetch-fonts.mjs",
-    "test": "node scripts/test-components.mjs && tsx --test tests/*.test.mts"
+    "test": "node scripts/test-components.mjs && tsx --test tests/*.test.mts",
+    "log:backfill": "tsx scripts/backfill-funding-log.mts",
+    "signal:build": "tsx scripts/signal.mts build",
+    "signal:post": "tsx scripts/signal.mts post",
+    "investors:build": "tsx scripts/investors.mts build",
+    "investors:post": "tsx scripts/investors.mts post"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.549",

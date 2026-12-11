@@ -1,0 +1,172 @@
+{
+  "id": "sample-market-signal-ai-compliance",
+  "date": "2026-12-01",
+  "format": "market-signal",
+  "caption": "AI for compliance is drawing more rounds\n\nAmong rounds covered by Tech & Venture Radar, 6 of 21 announced 1 Sep – 30 Nov 2026 matched AI for compliance, totalling approx. USD 130M. Matching rounds in the previous 91 days (2 Jun – 31 Aug 2026): 3 (+100%). The largest were Sentinel Ledger ($35M, Series B), Vigil Audit (£21M, Series A) and Regula AI ($25M, Series A). Theme filter: sector AI; oneLiner keywords “compliance”, “compliant”, “regulatory” or “audit”. FX (total and ranking): Sample FX rates (fictional), 30 Nov 2026.\n\nOur read: Buyers facing new rules want tools that show their work: audit trails matter more than raw model quality.\n\nSources: Tech & Venture Radar funding log; Clausewise announcement; Sentinel Ledger announcement; Proofstack announcement; Regula AI announcement; Compliant Cloud announcement; Vigil Audit announcement; FX: Sample FX rates (fictional)\n\n#MarketSignal #VentureCapital #AI #EuropeanStartups #NorthAmericanStartups\n",
+  "sources": [
+    {
+      "name": "Clausewise announcement",
+      "url": "https://example.com/clausewise/series-a",
+      "date": "2026-09-03"
+    },
+    {
+      "name": "Sentinel Ledger announcement",
+      "url": "https://example.com/sentinel-ledger/series-b",
+      "date": "2026-09-24"
+    },
+    {
+      "name": "Proofstack announcement",
+      "url": "https://example.com/proofstack/series-a",
+      "date": "2026-10-15"
+    },
+    {
+      "name": "Regula AI announcement",
+      "url": "https://example.com/regula-ai/series-a",
+      "date": "2026-11-02"
+    },
+    {
+      "name": "Compliant Cloud announcement",
+      "url": "https://example.com/compliant-cloud/seed",
+      "date": "2026-11-09"
+    },
+    {
+      "name": "Vigil Audit announcement",
+      "url": "https://example.com/vigil-audit/series-a",
+      "date": "2026-11-20"
+    },
+    {
+      "name": "Sample FX rates (fictional)",
+      "url": "https://example.com/fx/2026-11-30",
+      "date": "2026-11-30"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Market signal",
+        "headline": "AI for compliance is drawing [[more rounds]]",
+        "highlight": "1 Sep – 30 Nov 2026"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "More of the AI rounds we track target [[compliance work]]",
+        "body": "Among rounds covered by Tech & Venture Radar: 6 of 21 in 1 Sep – 30 Nov 2026, up from 3 in the previous 91 days."
+      }
+    },
+    {
+      "template": "LightStatGrid",
+      "props": {
+        "label": "Key numbers",
+        "headline": "The theme [[in numbers]]",
+        "stats": [
+          {
+            "value": 6,
+            "kind": "count",
+            "label": "rounds matching the theme",
+            "tag": "1 Sep – 30 Nov 2026 · T&VR funding log"
+          },
+          {
+            "value": 129890000,
+            "kind": "money",
+            "currency": "USD",
+            "label": "raised in these rounds (approx., in USD)",
+            "tag": "1 Sep – 30 Nov 2026 · T&VR funding log"
+          },
+          {
+            "value": 100,
+            "kind": "percent",
+            "label": "more matching rounds than the period before",
+            "tag": "vs 2 Jun – 31 Aug 2026"
+          },
+          {
+            "value": 29,
+            "kind": "percent",
+            "label": "of all rounds we covered in the period",
+            "tag": "1 Sep – 30 Nov 2026 · T&VR funding log"
+          }
+        ],
+        "source": "Among rounds covered by Tech & Venture Radar, 2 Jun – 30 Nov 2026 (not the whole market). FX: Sample FX rates (fictional), 30 Nov 2026"
+      }
+    },
+    {
+      "template": "LightRanking",
+      "props": {
+        "label": "Market signal",
+        "headline": "[[Largest {{count}}]] rounds in the theme",
+        "items": [
+          {
+            "company": "Sentinel Ledger",
+            "money": {
+              "amount": 35000000,
+              "currency": "USD"
+            },
+            "descriptor": "Series B · AI · North America · Sep 2026"
+          },
+          {
+            "company": "Vigil Audit",
+            "money": {
+              "amount": 21000000,
+              "currency": "GBP"
+            },
+            "descriptor": "Series A · AI · Europe · Nov 2026"
+          },
+          {
+            "company": "Regula AI",
+            "money": {
+              "amount": 25000000,
+              "currency": "USD"
+            },
+            "descriptor": "Series A · AI · North America · Nov 2026"
+          },
+          {
+            "company": "Clausewise",
+            "money": {
+              "amount": 18000000,
+              "currency": "EUR"
+            },
+            "descriptor": "Series A · AI · Europe · Sep 2026"
+          },
+          {
+            "company": "Proofstack",
+            "money": {
+              "amount": 14000000,
+              "currency": "GBP"
+            },
+            "descriptor": "Series A · AI · Europe · Oct 2026"
+          }
+        ],
+        "fx": {
+          "base": "USD",
+          "rates": {
+            "EUR": 1.06,
+            "GBP": 1.27,
+            "AED": 0.2723
+          },
+          "rateDate": "2026-11-30",
+          "source": "Sample FX rates (fictional)"
+        },
+        "source": "Among rounds covered by Tech & Venture Radar, 1 Sep – 30 Nov 2026 (not the whole market). FX: Sample FX rates (fictional), 30 Nov 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Regulation is creating [[demand for AI tools]]",
+        "body": "Buyers facing new rules want tools that show their work: audit trails matter more than raw model quality.",
+        "source": "Tech & Venture Radar analysis; figures among rounds covered by Tech & Venture Radar"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Investment themes from the rounds we track, for founders, tech and VC",
+        "sourcesSummary": "6 funding alerts in our log (see caption)"
+      }
+    }
+  ]
+}

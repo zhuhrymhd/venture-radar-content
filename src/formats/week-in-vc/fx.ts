@@ -28,11 +28,16 @@ export const fxFileSchema = z.strictObject({
 
 export type FxFile = z.infer<typeof fxFileSchema>;
 
-/** Validates an FX file for a week and the currencies it must cover. Returns the Fx used by lib/totals. */
+/**
+ * Validates an FX file for a period (a week, or a MARKET SIGNAL window) and the
+ * currencies it must cover. Returns the Fx used by lib/totals.
+ * `monday` / `sunday` are the period's first and last day; `periodName` names it in errors.
+ */
 export const validateFxFile = (
   input: unknown,
-  o: { fileName: string; monday: string; sunday: string; currencies: string[] },
+  o: { fileName: string; monday: string; sunday: string; currencies: string[]; periodName?: string },
 ): { fx: Fx; file: FxFile } => {
+  const period = o.periodName ?? "the week";
   const r = fxFileSchema.safeParse(input);
   if (!r.success) throw new Error(`Invalid FX file ${o.fileName}:\n${z.prettifyError(r.error)}`);
   const f = r.data;
@@ -40,7 +45,7 @@ export const validateFxFile = (
   const base = o.fileName.replace(/^.*[\\/]/, "").replace(/\.json$/, "");
   if (base !== f.rateDate) problems.push(`file name must be ${f.rateDate}.json (its rateDate).`);
   if (f.rateDate < o.monday || f.rateDate > o.sunday) {
-    problems.push(`rateDate ${f.rateDate} is outside the week ${o.monday}…${o.sunday}. Use the last business day of the week.`);
+    problems.push(`rateDate ${f.rateDate} is outside ${period} ${o.monday}…${o.sunday}. Use the last business day of ${period}.`);
   }
   const missing = o.currencies.filter((c) => c !== "USD" && !(c in f.rates));
   if (missing.length) problems.push(`missing rate(s) for ${missing.join(", ")}.`);

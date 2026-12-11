@@ -15,7 +15,7 @@ export const resolveRanking = (props: LightRankingProps) => {
     "Totals must be computed: write {{total}} instead of typing the amount.",
   );
   const needsTotal = /\{\{\s*total\s*\}\}/.test(props.headline);
-  const total = needsTotal ? computeTotal(props.items.map((i) => i.money), props.fx) : null;
+  const total = needsTotal ? computeTotal(props.items.map((i) => i.money!), props.fx) : null;
   const values: Record<string, string> = { count: String(props.items.length) };
   if (total) values.total = total.text;
   const headline = fillPlaceholders(props.headline, values, "LightRanking headline");

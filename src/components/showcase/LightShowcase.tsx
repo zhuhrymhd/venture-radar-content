@@ -89,7 +89,7 @@ export const LightRankingShowcase: React.FC<{ static?: boolean }> = ({ static: i
         theme="light"
         text={fillPlaceholders(
           "Top 5 rounds: [[{{total}}]]",
-          { total: computeTotal(RANK_ITEMS.map((i) => i.money), SAMPLE_FX).text },
+          { total: computeTotal(RANK_ITEMS.map((i) => i.money!), SAMPLE_FX).text },
           "showcase headline",
         )}
         maxLines={2}

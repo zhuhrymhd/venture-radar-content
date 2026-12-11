@@ -1,0 +1,20 @@
+{
+  "aliases": {
+    "a16z": "Andreessen Horowitz",
+    "Andreessen Horowitz (a16z)": "Andreessen Horowitz",
+    "NEA": "New Enterprise Associates",
+    "BCV": "Bain Capital Ventures",
+    "Lightspeed": "Lightspeed Venture Partners",
+    "Lightspeed Ventures": "Lightspeed Venture Partners",
+    "Sequoia": "Sequoia Capital",
+    "Accel Partners": "Accel",
+    "Google Ventures": "GV",
+    "YC": "Y Combinator",
+    "KPCB": "Kleiner Perkins",
+    "Kleiner Perkins Caufield & Byers": "Kleiner Perkins",
+    "General Catalyst Partners": "General Catalyst",
+    "Insight Venture Partners": "Insight Partners",
+    "Tiger Global Management": "Tiger Global"
+  },
+  "distinct": []
+}

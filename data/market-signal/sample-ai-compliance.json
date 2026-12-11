@@ -1,0 +1,24 @@
+{
+  "sample": true,
+  "theme": {
+    "slug": "ai-compliance",
+    "title": "AI for compliance"
+  },
+  "filter": {
+    "sectors": ["ai"],
+    "keywords": ["compliance", "compliant", "regulatory", "audit"]
+  },
+  "window": {
+    "from": "2026-09-01",
+    "to": "2026-11-30"
+  },
+  "copy": {
+    "headline": "AI for compliance is drawing [[more rounds]]",
+    "statement": "More of the AI rounds we track target [[compliance work]]",
+    "statsHeadline": "The theme [[in numbers]]"
+  },
+  "analysis": {
+    "headline": "Regulation is creating [[demand for AI tools]]",
+    "body": "Buyers facing new rules want tools that show their work: audit trails matter more than raw model quality."
+  }
+}

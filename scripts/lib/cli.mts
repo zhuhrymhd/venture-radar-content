@@ -62,6 +62,11 @@ export const KNOWN_ERRORS = [
   "SpotlightDuplicateError",
   "FundingAlertLinkError",
   "PulseDuplicateError",
+  "SignalDuplicateError",
+  "SignalEvidenceError",
+  "WatchDuplicateError",
+  "WatchDataError",
+  "CoverageError",
 ];
 
 export const failFromError = (e: unknown): never => {

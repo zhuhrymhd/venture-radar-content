@@ -1,0 +1,14 @@
+{
+  "sample": true,
+  "base": "USD",
+  "rateDate": "2026-11-30",
+  "source": {
+    "name": "Sample FX rates (fictional)",
+    "url": "https://example.com/fx/2026-11-30"
+  },
+  "rates": {
+    "EUR": 1.06,
+    "GBP": 1.27,
+    "AED": 0.2723
+  }
+}

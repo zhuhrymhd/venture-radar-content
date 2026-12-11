@@ -1,0 +1,191 @@
+{
+  "id": "sample-investor-watch-2026-11",
+  "date": "2026-12-01",
+  "format": "investor-watch",
+  "caption": "Most active investors in November 2026\n\nAmong rounds covered by Tech & Venture Radar in November 2026, 12 in all, the most active investors were Brightwater Ventures (4 rounds, 2 led), Harbor Lane Capital (3 rounds, 3 led), Northlake Capital (3 rounds, 1 led) and Dune Capital (2 rounds, 2 led). 2 more investors backed 2 rounds each. Their rounds by primary sector: AI 4, Logistics 2, 4 others with 1 each; by region: Europe 5, North America 3, Middle East 2. New funds: 3 (see slide).\n\nOur read: The busiest firms kept coming back to AI, often joining rounds rather than leading them.\n\nSources: Tech & Venture Radar funding log; Regula AI announcement; Lumora Health announcement; Qasr Pay announcement; Compliant Cloud announcement; Harrow Freight announcement; Tessera Labs announcement; Oakline Insure announcement; Baraka Energy announcement; Vigil Audit announcement; Northwind AI announcement; Atlas Seed Co announcement; Mira Robotics announcement; Alder Peak Ventures announcement; Qamar Capital announcement; Corvane Energy Ventures announcement\n\n#InvestorWatch #VentureCapital #NewFund #AI #Logistics #EuropeanStartups #NorthAmericanStartups #MENAStartups\n",
+  "sources": [
+    {
+      "name": "Regula AI announcement",
+      "url": "https://example.com/regula-ai/series-a",
+      "date": "2026-11-02"
+    },
+    {
+      "name": "Lumora Health announcement",
+      "url": "https://example.com/lumora-health/series-a",
+      "date": "2026-11-04"
+    },
+    {
+      "name": "Qasr Pay announcement",
+      "url": "https://example.com/qasr-pay/series-a",
+      "date": "2026-11-06"
+    },
+    {
+      "name": "Compliant Cloud announcement",
+      "url": "https://example.com/compliant-cloud/seed",
+      "date": "2026-11-09"
+    },
+    {
+      "name": "Harrow Freight announcement",
+      "url": "https://example.com/harrow-freight/series-b",
+      "date": "2026-11-11"
+    },
+    {
+      "name": "Tessera Labs announcement",
+      "url": "https://example.com/tessera-labs/series-a",
+      "date": "2026-11-13"
+    },
+    {
+      "name": "Oakline Insure announcement",
+      "url": "https://example.com/oakline-insure/series-a",
+      "date": "2026-11-16"
+    },
+    {
+      "name": "Baraka Energy announcement",
+      "url": "https://example.com/baraka-energy/seed",
+      "date": "2026-11-18"
+    },
+    {
+      "name": "Vigil Audit announcement",
+      "url": "https://example.com/vigil-audit/series-a",
+      "date": "2026-11-20"
+    },
+    {
+      "name": "Northwind AI announcement",
+      "url": "https://example.com/northwind-ai/series-a",
+      "date": "2026-11-23"
+    },
+    {
+      "name": "Atlas Seed Co announcement",
+      "url": "https://example.com/atlas-seed-co/seed",
+      "date": "2026-11-25"
+    },
+    {
+      "name": "Mira Robotics announcement",
+      "url": "https://example.com/mira-robotics/series-a",
+      "date": "2026-11-27"
+    },
+    {
+      "name": "Alder Peak Ventures announcement",
+      "url": "https://example.com/alder-peak-ventures/fund-iii",
+      "date": "2026-11-05"
+    },
+    {
+      "name": "Qamar Capital announcement",
+      "url": "https://example.com/qamar-capital/fund-i",
+      "date": "2026-11-12"
+    },
+    {
+      "name": "Corvane Energy Ventures announcement",
+      "url": "https://example.com/corvane-energy-ventures/corvane-energy-ventures",
+      "date": "2026-11-24"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Investor watch",
+        "headline": "Most active investors in [[November 2026]]",
+        "highlight": "Among 12 rounds we covered"
+      }
+    },
+    {
+      "template": "LightRanking",
+      "props": {
+        "label": "Investor watch",
+        "headline": "[[Most active]] by rounds backed",
+        "items": [
+          {
+            "company": "Brightwater Ventures",
+            "count": 4,
+            "countUnit": "rounds",
+            "descriptor": "Led 2 · participated in 2 · AI, Deep tech"
+          },
+          {
+            "company": "Harbor Lane Capital",
+            "count": 3,
+            "countUnit": "rounds",
+            "descriptor": "Led 3 · participated in 0 · AI, Energy"
+          },
+          {
+            "company": "Northlake Capital",
+            "count": 3,
+            "countUnit": "rounds",
+            "descriptor": "Led 1 · participated in 2 · AI, Logistics"
+          },
+          {
+            "company": "Dune Capital",
+            "count": 2,
+            "countUnit": "rounds",
+            "descriptor": "Led 2 · participated in 0 · AI, Fintech"
+          }
+        ],
+        "source": "Among rounds covered by Tech & Venture Radar, 1–30 Nov 2026 (not the whole market)"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Where they invested",
+        "kind": "context",
+        "headline": "[[AI]] drew 4 of the 10 rounds they backed",
+        "body": "By primary sector: AI 4, Logistics 2, 4 others with 1 each. By region: Europe 5, North America 3, Middle East 2.",
+        "source": "Among rounds covered by Tech & Venture Radar, 1–30 Nov 2026 (not the whole market)"
+      }
+    },
+    {
+      "template": "LightFundList",
+      "props": {
+        "label": "New funds",
+        "headline": "[[3 funds]] announced",
+        "funds": [
+          {
+            "firm": "Alder Peak Ventures",
+            "fund": "Fund III",
+            "sizeType": "Final close",
+            "money": {
+              "amount": 300000000,
+              "currency": "EUR"
+            }
+          },
+          {
+            "firm": "Qamar Capital",
+            "fund": "Fund I",
+            "sizeType": "First close",
+            "money": {
+              "amount": 120000000,
+              "currency": "USD"
+            }
+          },
+          {
+            "firm": "Corvane Energy Ventures",
+            "fund": "Corvane Energy Ventures",
+            "sizeType": "Target",
+            "money": {
+              "amount": 200000000,
+              "currency": "USD"
+            }
+          }
+        ],
+        "source": "Among funds covered by Tech & Venture Radar, 1–30 Nov 2026 (not the whole market)"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Repeat backers are [[doubling down]]",
+        "body": "The busiest firms kept coming back to AI, often joining rounds rather than leading them.",
+        "source": "Tech & Venture Radar analysis; figures among rounds covered by Tech & Venture Radar"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Who is deploying capital, for founders, tech and VC",
+        "sourcesSummary": "12 funding alerts and 3 fund posts in our logs (see caption)"
+      }
+    }
+  ]
+}

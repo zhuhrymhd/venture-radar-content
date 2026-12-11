@@ -35,6 +35,9 @@ export const parseCsv = (text: string): string[][] => {
   return rows.filter((r) => r.some((c) => c !== ""));
 };
 
+/** Header row of a CSV log (empty when the file doesn't exist). */
+export const readCsvHeader = (path: string): string[] => (existsSync(path) ? (parseCsv(readFileSync(path, "utf8"))[0] ?? []) : []);
+
 /** Names compared without case, accents or punctuation. */
 export const nameKey = (name: string) =>
   name
