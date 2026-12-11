@@ -12,7 +12,7 @@
  */
 
 import { resolve } from "node:path";
-import { buildMarketSignal, postDateOf, postIdFor, previousPeriod } from "../src/formats/market-signal/build";
+import { buildMarketSignal, computeSignal, postDateOf, postIdFor, previousPeriod, signalAnalysisFacts } from "../src/formats/market-signal/build";
 import { validateMarketSignalData } from "../src/formats/market-signal/schema";
 import { formatDateRange } from "../src/lib/dates";
 import { checkSignalDuplicate, readSignalLog, SAMPLE_SIGNAL_LOG, SIGNAL_LOG, upsertSignalLogRow } from "../src/lib/marketSignalLog";
@@ -65,6 +65,14 @@ try {
     sample,
     periodName: "the window",
   });
+
+  // Facts for the copy and analysis: printed before the build, so text that contradicts them can be fixed.
+  try {
+    const facts = signalAnalysisFacts(computeSignal(allRows, data, postDate, fx?.fx));
+    console.log(`✓ Facts for the copy and analysis (every claim about our data must match these):\n${facts.map((f) => `  · ${f}`).join("\n")}`);
+  } catch {
+    /* computeSignal's own error is reported by the build below */
+  }
 
   // 4. Build, 5. render (post only), 6. log after a successful render.
   const built = buildMarketSignal(data, allRows, { fx: fx?.fx, fxSourceUrl: fx?.url });

@@ -4,7 +4,13 @@
  */
 
 /** Fewer matching rounds in the window → no signal ("not enough evidence"). */
-export const MIN_SIGNAL_ROUNDS = 5;
+export const MIN_SIGNAL_ROUNDS = 8;
+/** Fewer matching rounds in the previous period → no comparison at all (current period only, no "more" / "fewer"). */
+export const MIN_COMPARISON_ROUNDS = 3;
+/** Fewer matching rounds in the previous period → the comparison is shown as counts ("9 vs 3"), never as a % change. */
+export const MIN_PERCENT_BASE = 10;
+/** The hero (headline or highlight) must say it's our coverage. The default highlight does: "In rounds we track · <window>". */
+export const HERO_COVERAGE = /\b(rounds we (track|cover|covered)|our coverage|covered by Tech & Venture Radar)\b/i;
 /** Window length limits (days, inclusive): long enough to mean something, short enough to be recent. */
 export const SIGNAL_WINDOW_DAYS = { min: 28, max: 184 } as const;
 /** The same theme slug can't be posted again within 30 days (unless isUpdate). */

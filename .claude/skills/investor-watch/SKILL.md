@@ -28,13 +28,13 @@ Monthly, after the month ends. The period needs **at least 10 rounds** (after th
 npm run investors:build -- <period> [--focus=<id>]
 ```
 
-The build prints the most active investors and **possible name variants** across the whole log ("Ostra Capital" / "Ostra Ventures"). For each: check the firms' own sites. Same firm → add `"variant": "Canonical Name"` to `data/investor-aliases.json`; different firms → add the pair to `"distinct"`. Never merge on a guess. Also scan the printed list for variants the heuristic can't see (e.g. "a16z").
+The build prints the most active investors, **"Facts for the analysis"** (the ranked investors' led vs participated totals, how many distinct rounds they backed, the top sector and region with shares, funds) and **possible name variants** across the whole log ("Ostra Capital" / "Ostra Ventures"). For each: check the firms' own sites. Same firm → add `"variant": "Canonical Name"` to `data/investor-aliases.json`; different firms → add the pair to `"distinct"`. Never merge on a guess. Also scan the printed list for variants the heuristic can't see (e.g. "a16z").
 
 If the log lacks the `investors` / `one_liner` columns, run `npm run log:backfill` first.
 
 ### 3. Optional note
 
-`data/investor-watch/<period-id>[-<focus>].json`: `analysis { headline, body }` (opinion, qualitative, no figures; the Analysis slide only appears with it) and `isUpdate` + `updateReason` to post the same period and focus again. Without an analysis the caption may fall under 50 words: the build says so.
+`data/investor-watch/<period-id>[-<focus>].json`: `analysis { headline, body }` (opinion, qualitative, no figures; write it **after** reading the "Facts for the analysis" block, and make every claim about our data match it: e.g. "often joining rounds rather than leading them" only when the ranked investors participated in more rounds than they led (the build checks led vs joined wording); the Analysis slide only appears with it) and `isUpdate` + `updateReason` to post the same period and focus again. Without an analysis the caption may fall under 50 words: the build says so.
 
 ### 4. Self-review
 
@@ -43,6 +43,8 @@ If the log lacks the `investors` / `one_liner` columns, run `npm run log:backfil
 - [ ] Ties are handled as the build says (tie groups shown together or left out together; a cut first group is shown alphabetically and the caption says so).
 - [ ] The coverage note is on every data slide and in the caption (enforced).
 - [ ] The analysis is opinion, not a claim about the whole market.
+- [ ] **Every claim in the analysis that refers to our data matches the computed numbers** ("Facts for the analysis"): led vs joined, which sector or region dominates, how concentrated the activity is. The build catches led vs joined wording; read the rest yourself.
+- [ ] The mix slide and caption name who they describe ("the top 4 investors"), never a bare "they".
 
 ### 5. Render
 

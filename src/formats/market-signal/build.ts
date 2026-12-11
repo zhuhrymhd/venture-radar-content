@@ -1,9 +1,11 @@
 /**
  * MARKET SIGNAL: one emerging investment theme, computed from the funding log.
  *
- *   DarkHero        label "Market signal", headline (figures only via placeholders), highlight = window
+ *   DarkHero        label "Market signal", headline (figures only via placeholders),
+ *                   highlight "In rounds we track · <window>" (the hero must say it's our coverage)
  *   DarkStatement   the signal in one line; body = the computed comparison, "Among rounds covered by …"
- *   LightStatGrid   rounds in the theme, total raised, change vs the previous period,
+ *   LightStatGrid   rounds in the theme, total raised, the comparison with the previous period
+ *                   (% change from a base of 10, "9 vs 3" from 3, none below 3),
  *                   share of all covered rounds (or the external stat, when given)
  *   LightRanking    the largest example rounds from the log
  *   LightText       "Analysis" (opinion)
@@ -16,7 +18,16 @@
  */
 
 import { REGIONS, STAGES, type Region, type Stage } from "../../config/funding";
-import { MIN_SIGNAL_ROUNDS, SIGNAL_HASHTAGS, SIGNAL_OUTRO_TAGLINE, SIGNAL_TOP_EXAMPLES, SIGNAL_WORDING } from "../../config/marketSignal";
+import {
+  HERO_COVERAGE,
+  MIN_COMPARISON_ROUNDS,
+  MIN_PERCENT_BASE,
+  MIN_SIGNAL_ROUNDS,
+  SIGNAL_HASHTAGS,
+  SIGNAL_OUTRO_TAGLINE,
+  SIGNAL_TOP_EXAMPLES,
+  SIGNAL_WORDING,
+} from "../../config/marketSignal";
 import { SECTORS, type Sector } from "../../config/sectors";
 import type { Slide } from "../../carousel/schema";
 import type { StatTileProps } from "../../templates/schemas";
@@ -76,7 +87,12 @@ export type SignalStats = {
   count: number;
   allRounds: number;
   previousCount: number;
-  /** % change in matching rounds vs the previous period (rounded); null when the previous period had none. */
+  /**
+   * How the previous period is compared: "none" (fewer than 3 matching rounds: current period
+   * only), "counts" (3–9: "9 vs 3", no %), "percent" (10+: % change).
+   */
+  comparison: "none" | "counts" | "percent";
+  /** % change in matching rounds vs the previous period (rounded); only for comparison "percent". */
   change: number | null;
   /** Matching rounds as a % of all covered rounds in the window (rounded). */
   share: number;
@@ -87,7 +103,7 @@ export type SignalStats = {
 
 /**
  * Computes the signal from the log. Throws CoverageError when the log doesn't
- * cover the comparison period, SignalEvidenceError with fewer than 5 matching
+ * cover the comparison period, SignalEvidenceError with fewer than 8 matching
  * rounds, and DataRuleError for mixed currencies without FX.
  */
 export const computeSignal = (allRows: readonly LogRow[], d: Pick<MarketSignalData, "filter" | "window">, postDate: string, fx?: Fx): SignalStats => {
@@ -136,7 +152,8 @@ export const computeSignal = (allRows: readonly LogRow[], d: Pick<MarketSignalDa
     count,
     allRounds: all.length,
     previousCount,
-    change: previousCount ? Math.round(((count - previousCount) / previousCount) * 100) : null,
+    comparison: previousCount < MIN_COMPARISON_ROUNDS ? "none" : previousCount < MIN_PERCENT_BASE ? "counts" : "percent",
+    change: previousCount >= MIN_PERCENT_BASE ? Math.round(((count - previousCount) / previousCount) * 100) : null,
     share: Math.round((count / all.length) * 100),
     total,
     examples,
@@ -147,24 +164,44 @@ export const computeSignal = (allRows: readonly LogRow[], d: Pick<MarketSignalDa
 /** "−40%" / "+67%" / "0%" for running text (stat tiles show the absolute value with "more" / "fewer"). */
 const signedPercent = (n: number) => (n > 0 ? `+${n}%` : n < 0 ? `−${Math.abs(n)}%` : "0%");
 
+/** Placeholder values; {{change}} only exists for a % comparison, {{previous}} only when there is a comparison. */
 export const placeholderValues = (s: SignalStats): Record<string, string> => ({
   count: String(s.count),
   total: s.total.text,
-  change: s.change === null ? "new" : signedPercent(s.change),
   share: `${s.share}%`,
-  previous: String(s.previousCount),
   allRounds: String(s.allRounds),
+  ...(s.comparison !== "none" ? { previous: String(s.previousCount) } : {}),
+  ...(s.change !== null ? { change: signedPercent(s.change) } : {}),
 });
 
-/** Direction words must match the computed change ("more" only when matching rounds rose). */
+/** Rejects {{change}} / {{previous}} when the comparison rules don't allow them. */
+export const checkComparisonPlaceholders = (s: SignalStats, texts: Record<string, string | undefined>) => {
+  for (const [where, t] of Object.entries(texts)) {
+    if (!t) continue;
+    if (/\{\{\s*change\s*\}\}/.test(t) && s.change === null) {
+      throw new DataRuleError(
+        `${where} uses {{change}}, but the previous period had ${s.previousCount} matching round(s): a % change needs at least ${MIN_PERCENT_BASE}. ` +
+          (s.comparison === "counts" ? "Write {{count}} vs {{previous}} instead." : "There is no comparison: describe the current period only."),
+      );
+    }
+    if (/\{\{\s*previous\s*\}\}/.test(t) && s.comparison === "none") {
+      throw new DataRuleError(`${where} uses {{previous}}, but the previous period had ${s.previousCount} matching round(s): a comparison needs at least ${MIN_COMPARISON_ROUNDS}. Describe the current period only.`);
+    }
+  }
+};
+
+/** Direction words must match the comparison: "more" only when matching rounds rose, never without a comparison. */
 export const checkSignalWording = (s: SignalStats, texts: Record<string, string | undefined>) => {
-  const up = s.change === null || s.change > 0;
-  const down = s.change !== null && s.change < 0;
+  const up = s.comparison !== "none" && s.count > s.previousCount;
+  const down = s.comparison !== "none" && s.count < s.previousCount;
   for (const [where, t] of Object.entries(texts)) {
     if (!t) continue;
     const u = t.match(SIGNAL_WORDING.up);
     const dn = t.match(SIGNAL_WORDING.down);
-    const said = `${s.count} matching rounds vs ${s.previousCount} in the previous period`;
+    const said =
+      s.comparison === "none"
+        ? `the previous period had only ${s.previousCount} matching round(s), too few to compare (minimum ${MIN_COMPARISON_ROUNDS})`
+        : `${s.count} matching rounds vs ${s.previousCount} in the previous period`;
     if (u && !up) throw new DataRuleError(`${where} says "${u[0]}", but matching rounds didn't rise (${said}). Match the wording to the data.`);
     if (dn && !down) throw new DataRuleError(`${where} says "${dn[0]}", but matching rounds didn't fall (${said}). Match the wording to the data.`);
   }
@@ -185,35 +222,85 @@ export const statTiles = (s: SignalStats, d: MarketSignalData): StatTileProps[] 
       label: s.total.approx ? "raised in these rounds (approx., in USD)" : "raised in these rounds",
       tag,
     },
-    s.change === null
-      ? { value: 0, kind: "count", label: "matching rounds in the previous period", tag: prevTag }
-      : {
-          value: Math.abs(s.change),
-          kind: "percent",
-          label: s.change > 0 ? "more matching rounds than the period before" : s.change < 0 ? "fewer matching rounds than the period before" : "change vs the period before",
-          tag: prevTag,
-        },
   ];
+  // Comparison tile: % from a base of 10, "9 vs 3" from a base of 3, nothing below that.
+  if (s.comparison === "percent") {
+    tiles.push({
+      value: Math.abs(s.change!),
+      kind: "percent",
+      label: s.change! > 0 ? "more matching rounds than the period before" : s.change! < 0 ? "fewer matching rounds than the period before" : "change vs the period before",
+      tag: prevTag,
+    });
+  } else if (s.comparison === "counts") {
+    tiles.push({ value: s.count, kind: "versus", versus: s.previousCount, label: "matching rounds, this period vs the period before", tag: prevTag });
+  }
+  const share: StatTileProps = { value: s.share, kind: "percent", label: "of all rounds we covered in the period", tag };
+  // Last tile: the external stat (if any) replaces the share; without a comparison tile there's room for both.
   if (d.externalStat) {
     const x = d.externalStat;
     const xTag = `${x.asOf} · ${d.sources[x.source].name}`;
     if (xTag.length > TAG_MAX) throw new DataRuleError(`External stat tag "${xTag}" is over ${TAG_MAX} characters: shorten the source name.`);
+    if (s.comparison === "none") tiles.push(share);
     tiles.push({ value: x.value, kind: x.kind, ...(x.currency ? { currency: x.currency } : {}), ...(x.unit ? { unit: x.unit } : {}), label: x.label, tag: xTag });
   } else {
-    tiles.push({ value: s.share, kind: "percent", label: "of all rounds we covered in the period", tag });
+    tiles.push(share);
   }
   return tiles;
 };
 
 const fxText = (fx?: Fx) => (fx ? `FX: ${fx.source}, ${formatDate(fx.rateDate)}` : undefined);
 
-/** "Up from 3 in the previous 91 days" etc., for the statement body and caption. */
+/** ", up from 3 in the previous 91 days" etc. for the statement body; empty without a comparison. */
 const comparisonText = (s: SignalStats) => {
+  if (s.comparison === "none") return "";
   const p = `the previous ${s.previous.days} days`;
-  if (s.change === null) return `none in ${p}`;
-  if (s.count > s.previousCount) return `up from ${s.previousCount} in ${p}`;
-  if (s.count < s.previousCount) return `down from ${s.previousCount} in ${p}`;
-  return `the same as in ${p}`;
+  if (s.count > s.previousCount) return `, up from ${s.previousCount} in ${p}`;
+  if (s.count < s.previousCount) return `, down from ${s.previousCount} in ${p}`;
+  return `, the same as in ${p}`;
+};
+
+/** The caption's comparison sentence: % from a base of 10, counts from 3, nothing below that. */
+const comparisonSentence = (s: SignalStats) => {
+  const prev = `the previous ${s.previous.days} days (${formatDateRange(s.previous.from, s.previous.to)})`;
+  if (s.comparison === "none") return null;
+  if (s.comparison === "counts") return `That compares with ${s.previousCount} in ${prev}.`;
+  return `Matching rounds in ${prev}: ${s.previousCount} (${signedPercent(s.change!)}).`;
+};
+
+const tally = (keys: string[], label: (k: string) => string) =>
+  [...keys.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())]
+    .sort((a, b) => b[1] - a[1] || label(a[0]).localeCompare(label(b[0])))
+    .map(([k, n]) => `${label(k)} ${n}`)
+    .join(", ");
+
+/**
+ * Computed summary facts printed by the build for whoever writes the copy and the analysis.
+ * Every claim in the analysis that refers to our data must match these.
+ */
+export const signalAnalysisFacts = (s: SignalStats): string[] => {
+  const cmp =
+    s.comparison === "none"
+      ? `NO comparison: the previous period had ${s.previousCount} matching round(s) (minimum ${MIN_COMPARISON_ROUNDS}); don't claim more / fewer / rising / cooling.`
+      : s.comparison === "counts"
+        ? `Comparison as counts only (base under ${MIN_PERCENT_BASE}): ${s.count} vs ${s.previousCount} → ${s.count > s.previousCount ? "UP" : s.count < s.previousCount ? "DOWN" : "FLAT"}; no % change.`
+        : `Change: ${signedPercent(s.change!)} (${s.count} vs ${s.previousCount}) → ${s.change! > 0 ? "UP" : s.change! < 0 ? "DOWN" : "FLAT"}.`;
+  return [
+    `Matching rounds: ${s.count} of ${s.allRounds} covered in the window (${s.share}%), totalling ${s.total.text}.`,
+    cmp,
+    `By primary sector: ${tally(s.theme.map(primarySector), sectorLabel)}.`,
+    `By region: ${tally(s.theme.map((r) => r.region), regionLabel)}.`,
+    `By stage: ${tally(s.theme.map((r) => r.stage), stageLabel)}.`,
+    `Largest: ${s.examples.slice(0, 3).map(({ row, money }) => `${row.company} ${formatMoney(money)}`).join("; ")}.`,
+  ];
+};
+
+/** The hero must say the figures are our coverage, in the headline or the highlight. */
+export const checkHeroCoverage = (headline: string, highlight: string) => {
+  if (!HERO_COVERAGE.test(headline) && !HERO_COVERAGE.test(highlight)) {
+    throw new DataRuleError(
+      `The hero slide must say these are rounds we track: put "rounds we track" (or "our coverage") in copy.headline or copy.highlight, or leave copy.highlight out to get "In rounds we track · <window>". Got headline "${headline}", highlight "${highlight}".`,
+    );
+  }
 };
 
 export const buildMarketSignal = (d: MarketSignalData, rows: readonly LogRow[], o: { fx?: Fx; fxSourceUrl?: string } = {}): BuiltStory & { stats: SignalStats } => {
@@ -223,14 +310,16 @@ export const buildMarketSignal = (d: MarketSignalData, rows: readonly LogRow[], 
   const values = placeholderValues(s);
   const fill = (t: string, where: string) => fillPlaceholders(t, values, where);
 
+  checkComparisonPlaceholders(s, { "copy.headline": d.copy.headline, "copy.statement": d.copy.statement, "copy.highlight": d.copy.highlight, "copy.statsHeadline": d.copy.statsHeadline, "analysis.headline": d.analysis.headline, "analysis.body": d.analysis.body });
   const headline = fill(d.copy.headline, "copy.headline");
   const statement = fill(d.copy.statement, "copy.statement");
-  const highlight = d.copy.highlight ? fill(d.copy.highlight, "copy.highlight") : formatDateRange(s.window.from, s.window.to);
-  checkSignalWording(s, { "copy.headline": headline, "copy.statement": statement, "copy.highlight": d.copy.highlight });
+  const highlight = d.copy.highlight ? fill(d.copy.highlight, "copy.highlight") : `In rounds we track · ${formatDateRange(s.window.from, s.window.to)}`;
+  checkSignalWording(s, { "copy.headline": headline, "copy.statement": statement, "copy.highlight": d.copy.highlight, "copy.statsHeadline": d.copy.statsHeadline, "analysis.headline": d.analysis.headline });
+  checkHeroCoverage(headline, highlight);
   const analysis = { headline: fill(d.analysis.headline, "analysis.headline"), body: fill(d.analysis.body, "analysis.body") };
 
   const range = formatDateRange(s.window.from, s.window.to);
-  const statementBody = `Among rounds covered by Tech & Venture Radar: ${s.count} of ${s.allRounds} in ${range}, ${comparisonText(s)}.`;
+  const statementBody = `Among rounds covered by Tech & Venture Radar: ${s.count} of ${s.allRounds} in ${range}${comparisonText(s)}.`;
   const external = d.externalStat ? d.sources[d.externalStat.source] : undefined;
   const fxNote = fxText(s.fx);
 
@@ -243,7 +332,7 @@ export const buildMarketSignal = (d: MarketSignalData, rows: readonly LogRow[], 
         label: "Key numbers",
         ...(d.copy.statsHeadline ? { headline: fill(d.copy.statsHeadline, "copy.statsHeadline") } : {}),
         stats: statTiles(s, d),
-        source: coverageSourceLine(s.previous.from, s.window.to, [external ? `Also: ${external.name}` : null, fxNote].filter(Boolean).join(". ") || undefined),
+        source: coverageSourceLine(s.comparison === "none" ? s.window.from : s.previous.from, s.window.to, [external ? `Also: ${external.name}` : null, fxNote].filter(Boolean).join(". ") || undefined),
       },
     },
     {
@@ -281,9 +370,7 @@ export const buildMarketSignal = (d: MarketSignalData, rows: readonly LogRow[], 
   const x = d.externalStat;
   const facts = [
     `Among rounds covered by Tech & Venture Radar, ${s.count} of ${s.allRounds} announced ${range} matched ${d.theme.title}, totalling ${s.total.text}.`,
-    s.change === null
-      ? `Matching rounds in the previous ${s.previous.days} days (${formatDateRange(s.previous.from, s.previous.to)}): none.`
-      : `Matching rounds in the previous ${s.previous.days} days (${formatDateRange(s.previous.from, s.previous.to)}): ${s.previousCount} (${signedPercent(s.change)}).`,
+    comparisonSentence(s),
     `The largest were ${listJoin(largest)}.`,
     x && external ? `Separately, ${external.name} reports ${formatStat(x)} ${x.label} (${x.asOf}).` : null,
     `Theme filter: ${describeFilter(d.filter)}.`,

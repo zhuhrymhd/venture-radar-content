@@ -39,11 +39,11 @@ Editorial formats. A format turns one structured data file into a carousel post 
   - CLI: `scripts/pulse.mts` (`npm run pulse:build` / `pulse:post`)
 - **market-signal/** (MARKET SIGNAL): `data/market-signal/*.json` + the funding log → `content/<post-id>.json` + `caption.txt`.
   - `schema.ts`: theme, reproducible filter, window, optional external stat, copy (placeholders only), analysis (`validateMarketSignalData`)
-  - `build.ts`: `computeSignal` (≥ 5 matching rounds, previous period, change, share, FX total, examples), direction-wording check, 6 slides, caption (`buildMarketSignal`)
+  - `build.ts`: `computeSignal` (≥ 8 matching rounds, previous period, comparison rules: none / counts / %, share, FX total, examples), direction-wording, comparison-placeholder and hero-coverage checks, `signalAnalysisFacts`, 6 slides, caption (`buildMarketSignal`)
   - CLI: `scripts/signal.mts` (`npm run signal:build` / `signal:post`)
 - **investor-watch/** (INVESTOR WATCH): period (+ focus, optional note) + the funding and fund logs → `content/<post-id>.json` + `caption.txt`.
   - `schema.ts`: `parsePeriod`, `parseFocus`, note schema
-  - `build.ts`: `computeWatch` (≥ 10 rounds, investor activity via aliases, tie-aware ranking, mix, funds), 4–6 slides, caption (`buildInvestorWatch`)
+  - `build.ts`: `computeWatch` (≥ 10 rounds, investor activity via aliases, tie-aware ranking, mix, funds), `watchAnalysisFacts`, led vs joined wording check, 4–6 slides, caption (`buildInvestorWatch`)
   - CLI: `scripts/investors.mts` (`npm run investors:build` / `investors:post`); shared CLI inputs in `scripts/lib/analysisInputs.mts`
 
 Shared pieces live outside the formats, in `src/lib/`: `text.ts`, `wording.ts` (region / country / sector wording), `caption.ts` (caption assembly + word range, default 50–100), `hashtags.ts` (curated picker), `dataFile.ts` (field helpers, source schema, file names, slugs, shared rules, `validateStoryFile`), `story.ts` (post id, copy guards, chips, Analysis slide, post assembly), `sourceLine.ts`, `csvLog.ts` (CSV post log, duplicate window), `fundingLog.ts` / `dealLog.ts` / `fundLog.ts` / `spotlightLog.ts` / `techPulseLog.ts` (logs + duplicate checks), `copyGuard.ts` (banned words, extra word lists), `placeholders.ts` (incl. the free-number guard), `stats.ts` (structured stats + `formatStat`), `coverage.ts` (coverage disclaimer and start), `investors.ts` (aliases, led vs participated, variant report), `roundFilter.ts` (reproducible log filter), `marketSignalLog.ts` / `investorWatchLog.ts`; vocabularies in `src/config/`.

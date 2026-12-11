@@ -2,7 +2,7 @@
   "id": "sample-investor-watch-2026-11",
   "date": "2026-12-01",
   "format": "investor-watch",
-  "caption": "Most active investors in November 2026\n\nAmong rounds covered by Tech & Venture Radar in November 2026, 12 in all, the most active investors were Brightwater Ventures (4 rounds, 2 led), Harbor Lane Capital (3 rounds, 3 led), Northlake Capital (3 rounds, 1 led) and Dune Capital (2 rounds, 2 led). 2 more investors backed 2 rounds each. Their rounds by primary sector: AI 4, Logistics 2, 4 others with 1 each; by region: Europe 5, North America 3, Middle East 2. New funds: 3 (see slide).\n\nOur read: The busiest firms kept coming back to AI, often joining rounds rather than leading them.\n\nSources: Tech & Venture Radar funding log; Regula AI announcement; Lumora Health announcement; Qasr Pay announcement; Compliant Cloud announcement; Harrow Freight announcement; Tessera Labs announcement; Oakline Insure announcement; Baraka Energy announcement; Vigil Audit announcement; Northwind AI announcement; Atlas Seed Co announcement; Mira Robotics announcement; Alder Peak Ventures announcement; Qamar Capital announcement; Corvane Energy Ventures announcement\n\n#InvestorWatch #VentureCapital #NewFund #AI #Logistics #EuropeanStartups #NorthAmericanStartups #MENAStartups\n",
+  "caption": "Most active investors in November 2026\n\nAmong rounds covered by Tech & Venture Radar in November 2026, 12 in all, the most active investors were Brightwater Ventures (4 rounds, 3 led), Harbor Lane Capital (3 rounds, 3 led), Northlake Capital (3 rounds, 1 led) and Fjord Seed (2 rounds, 1 led). Rounds backed by the top 4 investors, by primary sector: AI 4, Logistics 2, 3 others with 1 each; by region: Europe 5, North America 3, Middle East 1. New funds: 3 (see slide).\n\nOur read: The busiest firms mostly led their rounds, and AI drew more of their deals than any other sector.\n\nSources: Tech & Venture Radar funding log; Regula AI announcement; Lumora Health announcement; Qasr Pay announcement; Compliant Cloud announcement; Harrow Freight announcement; Tessera Labs announcement; Oakline Insure announcement; Baraka Energy announcement; Vigil Audit announcement; Northwind AI announcement; Atlas Seed Co announcement; Mira Robotics announcement; Alder Peak Ventures announcement; Qamar Capital announcement; Corvane Energy press release\n\n#InvestorWatch #VentureCapital #NewFund #AI #Logistics #EuropeanStartups #NorthAmericanStartups #MENAStartups\n",
   "sources": [
     {
       "name": "Regula AI announcement",
@@ -75,8 +75,8 @@
       "date": "2026-11-12"
     },
     {
-      "name": "Corvane Energy Ventures announcement",
-      "url": "https://example.com/corvane-energy-ventures/corvane-energy-ventures",
+      "name": "Corvane Energy press release",
+      "url": "https://example.com/corvane-energy/ventures",
       "date": "2026-11-24"
     }
   ],
@@ -99,7 +99,7 @@
             "company": "Brightwater Ventures",
             "count": 4,
             "countUnit": "rounds",
-            "descriptor": "Led 2 · participated in 2 · AI, Deep tech"
+            "descriptor": "Led 3 · participated in 1 · AI, Deep tech"
           },
           {
             "company": "Harbor Lane Capital",
@@ -114,10 +114,10 @@
             "descriptor": "Led 1 · participated in 2 · AI, Logistics"
           },
           {
-            "company": "Dune Capital",
+            "company": "Fjord Seed",
             "count": 2,
             "countUnit": "rounds",
-            "descriptor": "Led 2 · participated in 0 · AI, Fintech"
+            "descriptor": "Led 1 · participated in 1 · AI, Deep tech"
           }
         ],
         "source": "Among rounds covered by Tech & Venture Radar, 1–30 Nov 2026 (not the whole market)"
@@ -126,10 +126,10 @@
     {
       "template": "LightText",
       "props": {
-        "label": "Where they invested",
+        "label": "Where the top 4 invested",
         "kind": "context",
-        "headline": "[[AI]] drew 4 of the 10 rounds they backed",
-        "body": "By primary sector: AI 4, Logistics 2, 4 others with 1 each. By region: Europe 5, North America 3, Middle East 2.",
+        "headline": "[[AI]] drew 4 of the 9 rounds backed by the top 4 investors",
+        "body": "By primary sector: AI 4, Logistics 2, 3 others with 1 each. By region: Europe 5, North America 3, Middle East 1.",
         "source": "Among rounds covered by Tech & Venture Radar, 1–30 Nov 2026 (not the whole market)"
       }
     },
@@ -154,13 +154,13 @@
             "sizeType": "First close",
             "money": {
               "amount": 120000000,
-              "currency": "USD"
+              "currency": "EUR"
             }
           },
           {
-            "firm": "Corvane Energy Ventures",
+            "firm": "Corvane Energy",
             "fund": "Corvane Energy Ventures",
-            "sizeType": "Target",
+            "sizeType": "Commitment",
             "money": {
               "amount": 200000000,
               "currency": "USD"
@@ -176,7 +176,7 @@
         "label": "Analysis",
         "kind": "analysis",
         "headline": "Repeat backers are [[doubling down]]",
-        "body": "The busiest firms kept coming back to AI, often joining rounds rather than leading them.",
+        "body": "The busiest firms mostly led their rounds, and AI drew more of their deals than any other sector.",
         "source": "Tech & Venture Radar analysis; figures among rounds covered by Tech & Venture Radar"
       }
     },

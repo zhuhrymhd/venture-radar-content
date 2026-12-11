@@ -38,6 +38,7 @@ Independent means different publishers that each did their own reporting. Two ar
 - **Company HQ and what it does**: from the company's own site or the announcement. City and country of headquarters, not of an office.
 - **Why it matters**: must be backed by one of the listed sources (`whyItMattersSource`). If no source supports it, it's opinion: move it into `context.analysis` or drop it.
 - **Headlines on fact slides** (all formats: statement slides, facts slides, "How it works", "Who is affected"): must be **directly supported** by the source behind that slide. A headline that interprets ("feel it first", "carry the risk", "is drawing more money") is analysis: move the point to the Analysis slide or attribute it ("…, the Commission says"). Only the Analysis slide and "Our read:" may interpret.
+- **Analysis vs our own data** (all formats, above all MARKET SIGNAL, INVESTOR WATCH and THE WEEK IN VC): every claim in an analysis ("Our read:") that refers to our data or a post's own figures must match the computed numbers (the build's printed facts, the slides). Opinion may interpret the numbers, never contradict them: "often joining rather than leading" when the investors mostly led, "rising" when the count fell, "mostly early stage" when most rounds were Series B. Check each such claim against the numbers before the build; rewrite or drop it if it doesn't match.
 
 ### Deals (DEAL WATCH)
 

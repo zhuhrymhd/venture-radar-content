@@ -15,7 +15,7 @@
 
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { buildInvestorWatch, watchPostId } from "../src/formats/investor-watch/build";
+import { buildInvestorWatch, computeWatch, watchAnalysisFacts, watchPostId } from "../src/formats/investor-watch/build";
 import { noteId, parseFocus, parsePeriod, watchNoteSchema, WatchDataError } from "../src/formats/investor-watch/schema";
 import { addDays } from "../src/lib/dates";
 import { readFundLog } from "../src/lib/fundLog";
@@ -84,6 +84,13 @@ try {
   const report = formatVariantReport(variantCandidates(investorActivity(rows, aliases).map((a) => a.name), aliases), rel(paths.aliases));
   if (report) console.log(report);
 
+  // Facts for the analysis note: print them before the build, so a note that contradicts them can be fixed.
+  try {
+    const facts = watchAnalysisFacts(computeWatch({ rows, funds, period, focus, postDate, aliases }));
+    console.log(`✓ Facts for the analysis (every claim about our data must match these):\n${facts.map((f) => `  · ${f}`).join("\n")}`);
+  } catch {
+    /* computeWatch's own error is reported by the build below */
+  }
   const built = buildInvestorWatch({ period, focus, rows, funds, aliases, note, sample, postDate });
   await writeAndMaybeRender(built, {
     render: command === "post",

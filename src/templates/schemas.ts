@@ -5,7 +5,7 @@
  */
 
 import { z } from "zod";
-import { DURATION_UNITS, STAT_KINDS, statProblems } from "../lib/stats";
+import { DURATION_UNITS, statProblems, TILE_STAT_KINDS } from "../lib/stats";
 
 const text = z.string().trim().min(1);
 const currency = z.string().regex(/^[A-Z]{3}$/, "Use a 3-letter ISO currency code, e.g. EUR");
@@ -152,9 +152,11 @@ export const lightFundListSchema = z.strictObject({
 export const statTileSchema = z
   .strictObject({
     value: z.number(),
-    kind: z.enum(STAT_KINDS),
+    kind: z.enum(TILE_STAT_KINDS),
     currency: currency.optional(),
     unit: z.enum(DURATION_UNITS).optional(),
+    /** kind "versus" only: the count compared against ("9 vs 3"). */
+    versus: z.number().optional(),
     label: text.max(60),
     tag: text.max(48),
   })

@@ -4,7 +4,8 @@
  *
  *   DarkHero      label "Investor watch", "Most active investors in [[November 2026]]"
  *   LightRanking  top investors by rounds backed (led and participated shown separately)
- *   LightText     "Where they invested": primary-sector and region mix of their rounds
+ *   LightText     "Where the top N invested": primary-sector and region mix of the rounds
+ *                 the ranked investors backed (always "the top N investors", never "they")
  *   LightFundList "New funds" (only when the fund log has funds announced in the period)
  *   LightText     "Analysis" (only with a note analysis)
  *   Outro
@@ -153,6 +154,50 @@ export const computeWatch = (o: {
   };
 };
 
+/** "the top 4 investors" / "the top investor": who the mix slide and caption talk about. */
+export const topPhrase = (n: number) => (n === 1 ? "the top investor" : `the top ${n} investors`);
+
+const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
+
+/**
+ * Computed summary facts printed by the build for whoever writes the analysis note.
+ * Every claim in the analysis that refers to our data must match these.
+ */
+export const watchAnalysisFacts = (s: WatchStats): string[] => {
+  const led = s.ranked.reduce((n, a) => n + a.led, 0);
+  const part = s.ranked.reduce((n, a) => n + a.participated, 0);
+  const top = s.sectors[0];
+  const reg = s.regions[0];
+  const R = s.rankedRounds.length;
+  return [
+    `Rounds in the period: ${s.rows.length}; ${s.withoutInvestors} named no investors.`,
+    `Ranked: ${topPhrase(s.ranked.length)} (2+ rounds each): ${s.ranked.map((a) => `${a.name} ${a.rounds.length} (led ${a.led}, participated ${a.participated})`).join("; ")}.`,
+    `Ranked investors together: led ${led}, participated ${part} → they mostly ${led > part ? "LED" : led < part ? "PARTICIPATED (joined)" : "led and joined equally"} (${pct(led, led + part)}% led).`,
+    `Distinct rounds backed by the ranked investors: ${R} of ${s.rows.length} (${pct(R, s.rows.length)}%).`,
+    `Top primary sector of those rounds: ${top.label} ${top.n} of ${R} (${pct(top.n, R)}%)${s.sectors[1] ? `; next ${s.sectors[1].label} ${s.sectors[1].n}` : ""}.`,
+    `Top region of those rounds: ${reg.label} ${reg.n} of ${R} (${pct(reg.n, R)}%)${s.regions[1] ? `; next ${s.regions[1].label} ${s.regions[1].n}` : ""}.`,
+    `Investors with 2+ rounds not shown: ${s.notShown.length}. New funds in the period: ${s.funds.length}.`,
+  ];
+};
+
+/** Analysis claims about leading vs joining must match the computed led vs participated totals. */
+export const LED_WORDING = {
+  mostlyJoined: /\b(rather than lead(ing)?|instead of lead(ing)?|(mostly|mainly|largely|often) (join(ing|ed)?|participat\w*|follow\w*)|rarely led|seldom led|not leading|followers?\b)/i,
+  mostlyLed: /\b(rather than join(ing)?|instead of join(ing)?|(mostly|mainly|largely|often) (lead(ing)?|led)|took the lead|leading most)\b/i,
+} as const;
+
+export const checkLedWording = (s: WatchStats, texts: Record<string, string | undefined>) => {
+  const led = s.ranked.reduce((n, a) => n + a.led, 0);
+  const part = s.ranked.reduce((n, a) => n + a.participated, 0);
+  for (const [where, t] of Object.entries(texts)) {
+    if (!t) continue;
+    const j = t.match(LED_WORDING.mostlyJoined);
+    const l = t.match(LED_WORDING.mostlyLed);
+    if (j && !(part > led)) throw new WatchDataError(`${where} says "${j[0]}", but the ranked investors led ${led} and participated in ${part} rounds: they didn't mostly join. Match the analysis to the computed numbers.`);
+    if (l && !(led > part)) throw new WatchDataError(`${where} says "${l[0]}", but the ranked investors led ${led} and participated in ${part} rounds: they didn't mostly lead. Match the analysis to the computed numbers.`);
+  }
+};
+
 const roundsText = (n: number) => `${n} ${n === 1 ? "round" : "rounds"}`;
 const ledText = (a: InvestorActivity) => (a.led ? `${a.led} led` : "none led");
 const mixText = (items: { label: string; n: number }[]) => {
@@ -190,6 +235,8 @@ export const buildInvestorWatch = (input: BuildWatchInput): BuiltStory & { stats
   const highlight = `Among ${s.rows.length} rounds we covered`;
   const source = coverageSourceLine(period.from, period.to);
   const top = s.sectors[0];
+  const who = topPhrase(s.ranked.length);
+  checkLedWording(s, { "analysis.headline": input.note?.analysis?.headline, "analysis.body": input.note?.analysis?.body });
 
   const slides: Slide[] = [
     { template: "DarkHero", props: { label: LABEL, headline, highlight } },
@@ -210,12 +257,12 @@ export const buildInvestorWatch = (input: BuildWatchInput): BuiltStory & { stats
     {
       template: "LightText",
       props: {
-        label: "Where they invested",
+        label: s.ranked.length === 1 ? "Where the top investor invested" : `Where the top ${s.ranked.length} invested`,
         kind: "context",
         headline:
           s.sectors.length > 1 && top.n === s.sectors[1].n
-            ? `[[${s.sectors.length} sectors]] across the ${s.rankedRounds.length} rounds they backed`
-            : `[[${top.label}]] drew ${top.n} of the ${s.rankedRounds.length} rounds they backed`,
+            ? `[[${s.sectors.length} sectors]] across the ${s.rankedRounds.length} rounds backed by ${who}`
+            : `[[${top.label}]] drew ${top.n} of the ${s.rankedRounds.length} rounds backed by ${who}`,
         body: `By primary sector: ${mixText(s.sectors)}. By region: ${mixText(s.regions)}.`,
         source,
       },
@@ -266,7 +313,7 @@ export const buildInvestorWatch = (input: BuildWatchInput): BuiltStory & { stats
       s.notShown.length
         ? `${s.notShown.length} more ${s.notShown.length === 1 ? "investor" : "investors"} backed ${sameCount ? roundsText(s.notShown[0].rounds.length) : "two or more rounds"}${sameCount && s.notShown.length > 1 ? " each" : ""}.`
         : null,
-      `Their rounds by primary sector: ${mixText(s.sectors)}; by region: ${mixText(s.regions)}.`,
+      `Rounds backed by ${who}, by primary sector: ${mixText(s.sectors)}; by region: ${mixText(s.regions)}.`,
       s.funds.length ? (short >= 2 ? `New funds: ${s.funds.length} (see slide).` : `New funds from ${listWithOthers([...new Set(s.funds.map((f) => f.firm))])} (see slide).`) : null,
       s.withoutInvestors && short < 1 ? `${s.withoutInvestors} ${s.withoutInvestors === 1 ? "round named" : "rounds named"} no investors.` : null,
     ]

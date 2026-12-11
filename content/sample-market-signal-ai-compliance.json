@@ -2,7 +2,7 @@
   "id": "sample-market-signal-ai-compliance",
   "date": "2026-12-01",
   "format": "market-signal",
-  "caption": "AI for compliance is drawing more rounds\n\nAmong rounds covered by Tech & Venture Radar, 6 of 21 announced 1 Sep – 30 Nov 2026 matched AI for compliance, totalling approx. USD 130M. Matching rounds in the previous 91 days (2 Jun – 31 Aug 2026): 3 (+100%). The largest were Sentinel Ledger ($35M, Series B), Vigil Audit (£21M, Series A) and Regula AI ($25M, Series A). Theme filter: sector AI; oneLiner keywords “compliance”, “compliant”, “regulatory” or “audit”. FX (total and ranking): Sample FX rates (fictional), 30 Nov 2026.\n\nOur read: Buyers facing new rules want tools that show their work: audit trails matter more than raw model quality.\n\nSources: Tech & Venture Radar funding log; Clausewise announcement; Sentinel Ledger announcement; Proofstack announcement; Regula AI announcement; Compliant Cloud announcement; Vigil Audit announcement; FX: Sample FX rates (fictional)\n\n#MarketSignal #VentureCapital #AI #EuropeanStartups #NorthAmericanStartups\n",
+  "caption": "AI for compliance is drawing more rounds\n\nAmong rounds covered by Tech & Venture Radar, 9 of 24 announced 1 Sep – 30 Nov 2026 matched AI for compliance, totalling approx. USD 153M. That compares with 3 in the previous 91 days (2 Jun – 31 Aug 2026). The largest were Sentinel Ledger ($35M, Series B), Vigil Audit (£21M, Series A) and Regula AI ($25M, Series A). Theme filter: sector AI; oneLiner keywords “compliance”, “compliant”, “regulatory” or “audit”. FX (total and ranking): Sample FX rates (fictional), 30 Nov 2026.\n\nOur read: Buyers facing new rules want tools that show their work: audit trails matter more than raw model quality.\n\nSources: Tech & Venture Radar funding log; Clausewise announcement; Sentinel Ledger announcement; Filewise announcement; Tracemark announcement; Proofstack announcement; Normata announcement; Regula AI announcement; Compliant Cloud announcement; Vigil Audit announcement; FX: Sample FX rates (fictional)\n\n#MarketSignal #VentureCapital #AI #EuropeanStartups #NorthAmericanStartups\n",
   "sources": [
     {
       "name": "Clausewise announcement",
@@ -15,9 +15,24 @@
       "date": "2026-09-24"
     },
     {
+      "name": "Filewise announcement",
+      "url": "https://example.com/filewise/seed",
+      "date": "2026-09-28"
+    },
+    {
+      "name": "Tracemark announcement",
+      "url": "https://example.com/tracemark/series-a",
+      "date": "2026-10-12"
+    },
+    {
       "name": "Proofstack announcement",
       "url": "https://example.com/proofstack/series-a",
       "date": "2026-10-15"
+    },
+    {
+      "name": "Normata announcement",
+      "url": "https://example.com/normata/seed",
+      "date": "2026-10-26"
     },
     {
       "name": "Regula AI announcement",
@@ -46,14 +61,14 @@
       "props": {
         "label": "Market signal",
         "headline": "AI for compliance is drawing [[more rounds]]",
-        "highlight": "1 Sep – 30 Nov 2026"
+        "highlight": "In rounds we track · 1 Sep – 30 Nov 2026"
       }
     },
     {
       "template": "DarkStatement",
       "props": {
         "headline": "More of the AI rounds we track target [[compliance work]]",
-        "body": "Among rounds covered by Tech & Venture Radar: 6 of 21 in 1 Sep – 30 Nov 2026, up from 3 in the previous 91 days."
+        "body": "Among rounds covered by Tech & Venture Radar: 9 of 24 in 1 Sep – 30 Nov 2026, up from 3 in the previous 91 days."
       }
     },
     {
@@ -63,26 +78,27 @@
         "headline": "The theme [[in numbers]]",
         "stats": [
           {
-            "value": 6,
+            "value": 9,
             "kind": "count",
             "label": "rounds matching the theme",
             "tag": "1 Sep – 30 Nov 2026 · T&VR funding log"
           },
           {
-            "value": 129890000,
+            "value": 152855000,
             "kind": "money",
             "currency": "USD",
             "label": "raised in these rounds (approx., in USD)",
             "tag": "1 Sep – 30 Nov 2026 · T&VR funding log"
           },
           {
-            "value": 100,
-            "kind": "percent",
-            "label": "more matching rounds than the period before",
+            "value": 9,
+            "kind": "versus",
+            "versus": 3,
+            "label": "matching rounds, this period vs the period before",
             "tag": "vs 2 Jun – 31 Aug 2026"
           },
           {
-            "value": 29,
+            "value": 38,
             "kind": "percent",
             "label": "of all rounds we covered in the period",
             "tag": "1 Sep – 30 Nov 2026 · T&VR funding log"
@@ -165,7 +181,7 @@
       "template": "Outro",
       "props": {
         "tagline": "Investment themes from the rounds we track, for founders, tech and VC",
-        "sourcesSummary": "6 funding alerts in our log (see caption)"
+        "sourcesSummary": "9 funding alerts in our log (see caption)"
       }
     }
   ]
