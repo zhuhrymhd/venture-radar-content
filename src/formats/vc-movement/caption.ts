@@ -68,8 +68,10 @@ export const focusSentence = (d: FundData): string => {
     ? "companies at every stage"
     : `${listJoin(stages.map((s) => FUND_STAGES[s].phrase))} companies`;
   const what = sectors.length ? ` in ${listJoin(sectors.map((s) => sectorWord(SECTORS[s].label)))}` : " across sectors";
-  const where = regions.includes(GLOBAL_REGION)
-    ? " worldwide"
+  const where = !regions.length
+    ? ""
+    : regions.includes(GLOBAL_REGION)
+      ? " worldwide"
     : ` ${sectors.length ? "across" : "in"} ${listJoin(regions.map(regionPhrase))}`;
   const ticket = ticketSize ? `, with tickets of ${ticketText(ticketSize)}` : "";
   return `${subject} ${verb} ${who}${what}${where}${ticket}.`;

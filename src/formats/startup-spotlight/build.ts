@@ -7,7 +7,7 @@
  *   LightFacts    BigNumber = total raised to date (only if a source states it; otherwise
  *                 no big number and the rows start under the label); rows: Founded, HQ,
  *                 Founders (unless there is a Founders slide), Last round (if any),
- *                 Raised to date "Not disclosed" (no total), Markets, Notable customers
+ *                 Raised to date "Not disclosed" (no total), Markets, Customers
  *                 (if any), Team (employees, if no Founders slide); chips = sectors
  *   LightFacts    "Founders", only when a founder background is sourced: one row per
  *                 founder (role · name, background) + Team (employees, if stated)
@@ -87,7 +87,7 @@ export const factRows = (d: SpotlightData): Row[] => {
       : []),
     ...(d.funding?.totalRaised ? [] : [{ label: MONEY_LABEL, value: "Not disclosed" }]),
     { label: "Markets", value: d.markets.countries ? nameList(d.markets.countries) : d.markets.regions.map(regionLabel).join(", ") },
-    ...(d.traction?.customers ? [{ label: "Notable customers", value: nameList(d.traction.customers.names) }] : []),
+    ...(d.traction?.customers ? [{ label: "Customers", value: nameList(d.traction.customers.names) }] : []),
     ...(team ? [team] : []),
   ];
   if (rows.length > 7) {

@@ -193,6 +193,10 @@ test("fact rows: focus, ticket size if stated, close date or announced date", ()
   assert.ok(rows(generalist).includes("Region focus: Global"));
   assert.ok(!rows(generalist).some((r: string) => r.startsWith("Ticket size")));
   assert.throws(() => validate("final", (d) => (d.focus.regions = ["global", "europe"])), /"global" stands alone/);
+  // No stated geography: "Not stated" on the slide, no region in the caption or the hashtags (never inferred from the HQ).
+  const unstated = build("final", (d) => (d.focus.regions = []));
+  assert.ok(rows(unstated).includes("Region focus: Not stated"));
+  assert.doesNotMatch(unstated.caption.text, /\bacross (Europe|North America)|#EuropeanStartups/);
   assert.throws(() => validate("final", (d) => (d.focus.ticketSize.min = 9_000_000)), /larger than ticketSize\.max/);
 });
 

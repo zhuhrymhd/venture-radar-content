@@ -69,7 +69,8 @@ export const fundDataSchema = z
       /** Canonical sectors (src/config/sectors.ts), most defining first. Empty = sector-agnostic. */
       sectors: z.array(z.enum(SECTOR_IDS)).max(3).refine(unique, "Duplicate sector"),
       /** Region focus; "global" only alone. */
-      regions: z.array(z.enum(FUND_REGION_IDS)).min(1).max(3).refine(unique, "Duplicate region"),
+      /** Empty = the firm doesn't state a geography ("Not stated"); never guess one from the firm's HQ. */
+      regions: z.array(z.enum(FUND_REGION_IDS)).max(3).refine(unique, "Duplicate region"),
       /** Only if a source states it. */
       ticketSize: z.strictObject({ min: z.number().positive(), max: z.number().positive(), currency, source: sourceIndex }).optional(),
     }),

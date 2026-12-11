@@ -46,7 +46,7 @@ export const factRows = (d: FundData): { label: string; value: string }[] => [
   { label: "Fund", value: d.fund.name },
   { label: "Stage focus", value: d.focus.stages.map((s) => FUND_STAGES[s].label).join(", ") },
   { label: "Sector focus", value: d.focus.sectors.length ? d.focus.sectors.map((s) => SECTORS[s].label).join(", ") : "Sector-agnostic" },
-  { label: "Region focus", value: d.focus.regions.map(regionLabel).join(", ") },
+  { label: "Region focus", value: d.focus.regions.length ? d.focus.regions.map(regionLabel).join(", ") : "Not stated" },
   ...(d.focus.ticketSize ? [{ label: "Ticket size", value: ticketText(d.focus.ticketSize) }] : []),
   d.closeDate
     ? { label: "Close date", value: formatDate(d.closeDate.date) }
