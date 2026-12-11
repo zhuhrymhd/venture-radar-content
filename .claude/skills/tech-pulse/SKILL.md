@@ -76,6 +76,7 @@ Fix any error the build reports (it names the field). Then read `out/<post-id>/c
 - [ ] Every number is a key stat with its **original** source; figure, unit, currency and `asOf` match it.
 - [ ] Dates are the development's dates, not article dates.
 - [ ] Facts (statement, key numbers, who is affected) and analysis ("Analysis" slide, "Our read:") are separate; claims are attributed.
+- [ ] **Headlines on fact slides** (the statement slide, "Who is affected") are directly supported by the cited source: no interpretation ("carry the risk", "feel it first", "is getting cheaper") the source doesn't state. If a headline interprets, move the point to the Analysis slide or attribute it ("…, the Commission says").
 - [ ] No banned or hype words; caption main text 50–100 words (both enforced by the build) and reads naturally.
 - [ ] Sources line lists every source.
 

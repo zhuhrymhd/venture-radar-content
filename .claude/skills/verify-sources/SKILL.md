@@ -37,6 +37,7 @@ Independent means different publishers that each did their own reporting. Two ar
 - **Announcement date**: the date the round was announced (press release date), **not** the article date and not the date you read it. If only the article date is known and it's a tier-2 source reporting "today announced", the article date is the announcement date; say so in the notes.
 - **Company HQ and what it does**: from the company's own site or the announcement. City and country of headquarters, not of an office.
 - **Why it matters**: must be backed by one of the listed sources (`whyItMattersSource`). If no source supports it, it's opinion: move it into `context.analysis` or drop it.
+- **Headlines on fact slides** (all formats: statement slides, facts slides, "How it works", "Who is affected"): must be **directly supported** by the source behind that slide. A headline that interprets ("feel it first", "carry the risk", "is drawing more money") is analysis: move the point to the Analysis slide or attribute it ("…, the Commission says"). Only the Analysis slide and "Our read:" may interpret.
 
 ### Deals (DEAL WATCH)
 
