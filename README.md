@@ -1,5 +1,7 @@
 # venture-radar-content
 
+> **New here? Running the channel? Start with [docs/HOW_TO_USE.md](docs/HOW_TO_USE.md)**: a plain-English, step-by-step guide (setup, daily routine, what to type, review, posting).
+
 Motion content pipeline for **Tech & Venture Radar**, an Instagram channel with global startup, VC and tech investment news, run by Roads2Rome.
 
 Built with [Remotion](https://www.remotion.dev) + React + TypeScript.
