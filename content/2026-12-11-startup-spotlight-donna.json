@@ -1,0 +1,128 @@
+{
+  "id": "2026-12-11-startup-spotlight-donna",
+  "date": "2026-12-11",
+  "format": "startup-spotlight",
+  "caption": "Meet Donna, the AI that calls reps before visits\n\nDonna raised $12M in a Series A round led by Newion on 8 Dec 2026. Founded in 2023 by CEO Nicolas Christiaen, COO Jonas Deprez and CTO Xander Berkein, Donna is based in Ghent, Belgium. The total raised to date has not been disclosed.\n\nSales software has focused only on desk-based sellers, Donna's CEO said. Donna's voice assistant briefs reps before visits and logs them after. It sells to large companies for their field sales teams, the company says. Customers named by the company include ABB, Atlas Copco, Ottobock and others. It serves customers in Europe and North America.\n\nOur read: Most sales AI serves desk teams. Field reps are less contested, if big customers renew.\n\nSources: Donna announcement; Business Matters; Donna company page\n\n#StartupSpotlight #Startups #AI #SaaS #SeriesA #EuropeanStartups #NorthAmericanStartups #B2BSoftware\n",
+  "sources": [
+    {
+      "name": "Donna announcement",
+      "url": "https://www.askdonna.com/blog/donna-raises-12-million-in-series-a-funding-to-bring-ai-to-field-sales-teams-worldwide",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "Business Matters",
+      "url": "https://bmmagazine.co.uk/get-funded/donna-series-a-field-sales-ai/",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "Donna company page",
+      "url": "https://www.askdonna.com/company",
+      "date": "2026-12-11"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Startup spotlight",
+        "headline": "Meet Donna, the AI that [[calls reps before visits]]",
+        "highlight": "Series A, December 2026"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Sales software has focused on [[desk-based sellers]]",
+        "body": "Sales software has focused only on desk-based sellers, Donna's CEO said."
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "How it works",
+        "kind": "context",
+        "headline": "Donna's voice assistant briefs reps before visits and logs them after.",
+        "body": "It sells to large companies for their field sales teams, the company says.",
+        "source": "Donna company page, 11 Dec 2026; Business Matters, 8 Dec 2026"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Startup spotlight",
+        "chips": [
+          "AI",
+          "SaaS"
+        ],
+        "facts": [
+          {
+            "label": "Founded",
+            "value": "2023"
+          },
+          {
+            "label": "HQ",
+            "value": "Ghent, Belgium"
+          },
+          {
+            "label": "Last round",
+            "value": "Series A · $12M · Dec 2026"
+          },
+          {
+            "label": "Raised to date",
+            "value": "Not disclosed"
+          },
+          {
+            "label": "Markets",
+            "value": "Europe, North America"
+          },
+          {
+            "label": "Customers",
+            "value": "ABB, Atlas Copco, Ottobock + 2 more"
+          }
+        ],
+        "source": "Donna announcement; Business Matters, 8 Dec 2026"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Founders",
+        "facts": [
+          {
+            "label": "CEO",
+            "value": "Nicolas Christiaen, founder of Cashforce"
+          },
+          {
+            "label": "COO",
+            "value": "Jonas Deprez, founder of Daltix, sold to Colruyt Group"
+          },
+          {
+            "label": "CTO",
+            "value": "Xander Berkein, former senior engineering leader at Deliverect"
+          },
+          {
+            "label": "Team",
+            "value": "40 employees, per the company"
+          }
+        ],
+        "source": "Donna announcement, 8 Dec 2026; Donna company page, 11 Dec 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Field sales is a part of sales [[AI has barely reached]]",
+        "body": "Most sales AI serves desk teams. Field reps are less contested, if big customers renew.",
+        "source": "Tech & Venture Radar analysis; Donna announcement"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Startups worth knowing for founders, tech and VC"
+      }
+    }
+  ]
+}

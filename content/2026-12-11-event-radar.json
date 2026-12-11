@@ -1,0 +1,91 @@
+{
+  "id": "2026-12-11-event-radar",
+  "date": "2026-12-11",
+  "format": "event-radar",
+  "caption": "4 events to watch in the next six weeks\n\nTech and enterprise events in Europe, North America and the Middle East over the next six weeks, checked on each organizer's website.\n\n• CES 2027: 6–9 Jan 2027, Las Vegas\n• NRF 2027: Retail's Big Show: 10–12 Jan 2027, New York\n• World Future Energy Summit: 12–14 Jan 2027, Abu Dhabi\n• Bett UK: 20–22 Jan 2027, London\n\nOfficial links: link in bio.\n\n#TechEvents #StartupEvents #TechLeadership #NorthAmericanStartups #MENAStartups #EuropeanStartups\n",
+  "sources": [
+    {
+      "name": "CES website (CTA)",
+      "url": "https://www.ces.tech/plan-your-visit/dates-and-hours/",
+      "date": "2026-12-11"
+    },
+    {
+      "name": "CES website (CTA), home",
+      "url": "https://www.ces.tech/",
+      "date": "2026-12-11"
+    },
+    {
+      "name": "NRF Big Show website",
+      "url": "https://nrfbigshow.nrf.com/",
+      "date": "2026-12-11"
+    },
+    {
+      "name": "World Future Energy Summit website (RX)",
+      "url": "https://www.worldfutureenergysummit.com/",
+      "date": "2026-12-11"
+    },
+    {
+      "name": "Bett UK website",
+      "url": "https://uk.bettshow.com/",
+      "date": "2026-12-11"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Event radar",
+        "headline": "[[4 events]] to watch in the next six weeks",
+        "highlight": "6–22 Jan 2027"
+      }
+    },
+    {
+      "template": "LightEventList",
+      "props": {
+        "label": "Event radar",
+        "events": [
+          {
+            "name": "CES 2027",
+            "startDate": "2027-01-06",
+            "endDate": "2027-01-09",
+            "city": "Las Vegas",
+            "country": "United States",
+            "audience": "Tech executives"
+          },
+          {
+            "name": "NRF 2027: Retail's Big Show",
+            "startDate": "2027-01-10",
+            "endDate": "2027-01-12",
+            "city": "New York",
+            "country": "United States",
+            "audience": "Mixed audience"
+          },
+          {
+            "name": "World Future Energy Summit",
+            "startDate": "2027-01-12",
+            "endDate": "2027-01-14",
+            "city": "Abu Dhabi",
+            "country": "UAE",
+            "audience": "Mixed audience"
+          },
+          {
+            "name": "Bett UK",
+            "startDate": "2027-01-20",
+            "endDate": "2027-01-22",
+            "city": "London",
+            "country": "United Kingdom",
+            "audience": "Mixed audience"
+          }
+        ],
+        "source": "Organizer websites, checked 11 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Startup and VC events for founders, tech and investors",
+        "sourcesSummary": "organizer websites (official links in bio)"
+      }
+    }
+  ]
+}

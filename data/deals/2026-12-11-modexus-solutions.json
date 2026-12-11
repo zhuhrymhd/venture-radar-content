@@ -1,0 +1,63 @@
+{
+  "dealType": "acquisition",
+  "parties": {
+    "acquirer": {
+      "name": "Samsung Electronics",
+      "hq": {
+        "city": "Suwon",
+        "country": "South Korea"
+      },
+      "website": "https://www.samsung.com"
+    },
+    "target": {
+      "name": "Modexus Solutions",
+      "hq": {
+        "city": "Racine",
+        "country": "United States"
+      },
+      "oneLiner": "makes thermal management systems, including data center cooling and commercial HVAC"
+    }
+  },
+  "value": {
+    "amount": 14500000000,
+    "currency": "USD",
+    "figure": "dealValue"
+  },
+  "status": "announced",
+  "announcedDate": "2026-12-08",
+  "expectedClose": {
+    "text": "mid-calendar year 2027",
+    "source": 0
+  },
+  "tags": {
+    "sector": ["hardware"],
+    "region": ["north-america", "other"]
+  },
+  "context": {
+    "rationale": {
+      "text": "Samsung Electronics CEO TM Roh said HVAC is an important strategic priority for the company.",
+      "source": 0
+    },
+    "whyItMatters": "Samsung will pay cash, and Modexus will become a standalone Samsung subsidiary that keeps its management and Wisconsin headquarters.",
+    "whyItMattersSource": 0
+  },
+  "copy": {
+    "headline": "{{acquirer}} to acquire {{target}} for [[{{value}}]]",
+    "statement": "Samsung's CEO calls HVAC an [[important strategic priority]]",
+    "highlight": "All-cash deal"
+  },
+  "sources": [
+    {
+      "name": "Modexus and Samsung joint press release (SEC 8-K)",
+      "url": "https://www.sec.gov/Archives/edgar/data/0000067347/000110465926135799/tm2631533d1_ex99-1.htm",
+      "date": "2026-12-08",
+      "type": "official"
+    },
+    {
+      "name": "Samsung Electronics website (company address)",
+      "url": "https://www.samsung.com/sec/aboutsamsung/home/",
+      "date": "2026-12-11",
+      "type": "official"
+    }
+  ]
+}

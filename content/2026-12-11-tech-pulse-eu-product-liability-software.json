@@ -1,0 +1,92 @@
+{
+  "id": "2026-12-11-tech-pulse-eu-product-liability-software",
+  "date": "2026-12-11",
+  "format": "tech-pulse",
+  "caption": "EU liability law now treats software as a product\n\nOn 9 Dec 2026, the EU's revised Product Liability Directive replaced the 1985 rules for new products and treats software as a product. Status: in force since 9 Dec 2026. Key figures: 10 years of liability after a product goes on the market; 25 years for slow-emerging injuries; 3 years to bring a claim.\n\nMakers of apps, operating systems and AI systems are covered. For non-EU makers, the importer or authorised representative can be held liable, the Commission says.\n\nOur read: For investors, add liability cover to software due diligence. For founders, price liability insurance into EU launches.\n\nSources: Directive (EU) 2024/2853; European Commission\n\n#TechPulse #SaaS #AI #TechRegulation #B2BSoftware\n",
+  "sources": [
+    {
+      "name": "Directive (EU) 2024/2853",
+      "url": "https://eur-lex.europa.eu/eli/dir/2024/2853/oj/eng",
+      "date": "2024-11-18"
+    },
+    {
+      "name": "European Commission",
+      "url": "https://single-market-economy.ec.europa.eu/single-market/goods/free-movement-sectors/liability-defective-products_en",
+      "date": "2026-12-11"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Tech pulse",
+        "headline": "EU liability law now treats [[software as a product]]",
+        "highlight": "EU rule in force"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Makers must compensate damage caused by [[defective software]]",
+        "body": "The EU's revised Product Liability Directive replaced the 1985 rules for new products and treats software as a product."
+      }
+    },
+    {
+      "template": "LightStatGrid",
+      "props": {
+        "label": "Key numbers",
+        "headline": "How long [[claims stay open]]",
+        "stats": [
+          {
+            "value": 10,
+            "kind": "duration",
+            "unit": "years",
+            "label": "of liability after a product goes on the market",
+            "tag": "9 Dec 2026 · Directive (EU) 2024/2853"
+          },
+          {
+            "value": 25,
+            "kind": "duration",
+            "unit": "years",
+            "label": "for slow-emerging injuries",
+            "tag": "9 Dec 2026 · Directive (EU) 2024/2853"
+          },
+          {
+            "value": 3,
+            "kind": "duration",
+            "unit": "years",
+            "label": "to bring a claim",
+            "tag": "9 Dec 2026 · Directive (EU) 2024/2853"
+          }
+        ],
+        "source": "Directive (EU) 2024/2853, 18 Nov 2024"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Who is affected",
+        "kind": "context",
+        "headline": "Makers of apps, operating systems and AI systems are covered",
+        "body": "For non-EU makers, the importer or authorised representative can be held liable, the Commission says.",
+        "source": "European Commission, 11 Dec 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Defect risk becomes a [[due-diligence item]] for software",
+        "body": "For investors, add liability cover to software due diligence. For founders, price liability insurance into EU launches.",
+        "source": "Tech & Venture Radar analysis; Directive (EU) 2024/2853"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Technology shifts that move markets, for founders, tech and VC"
+      }
+    }
+  ]
+}

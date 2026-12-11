@@ -1,0 +1,74 @@
+{
+  "firm": {
+    "name": "Mudita Venture Partners",
+    "hq": {
+      "city": "Detroit",
+      "country": "United States"
+    },
+    "type": "vc",
+    "website": "https://muditavp.com/"
+  },
+  "fund": {
+    "name": "Fund II",
+    "size": {
+      "amount": 120000000,
+      "currency": "USD"
+    }
+  },
+  "sizeType": "final-close",
+  "announcedDate": "2026-12-03",
+  "focus": {
+    "stages": ["seed", "early-stage"],
+    "sectors": ["ai", "saas"],
+    "regions": [],
+    "ticketSize": {
+      "min": 1000000,
+      "max": 2500000,
+      "currency": "USD",
+      "source": 0
+    }
+  },
+  "people": [
+    {
+      "name": "Josh Linkner",
+      "role": "Co-founder and Managing Partner",
+      "source": 0
+    },
+    {
+      "name": "Ethan Linkner",
+      "role": "Managing Partner",
+      "source": 0
+    },
+    {
+      "name": "Josh Tolman",
+      "role": "Managing Partner",
+      "source": 0
+    },
+    {
+      "name": "Sandy Schwartz",
+      "role": "Managing Partner",
+      "source": 0
+    }
+  ],
+  "context": {
+    "strategy": {
+      "text": "Josh Linkner said the larger fund lets Mudita lead more rounds and write larger initial checks.",
+      "source": 0
+    },
+    "whyItMatters": "Fund II is three times the size of Mudita's debut fund, according to the firm.",
+    "whyItMattersSource": 0
+  },
+  "copy": {
+    "headline": "{{firm}} closes {{fund}} at [[{{size}}]]",
+    "statement": "Three times the size of its [[debut fund]]",
+    "highlight": "Seed and Series A"
+  },
+  "sources": [
+    {
+      "name": "Mudita Venture Partners press release (ACCESS Newswire)",
+      "url": "https://www.financialcontent.com/article/accwirecq-2026-12-3-mudita-venture-partners-closes-120-million-fund-ii-tripling-its-debut-fund-to-back-ai-first-startups",
+      "date": "2026-12-03",
+      "type": "official"
+    }
+  ]
+}

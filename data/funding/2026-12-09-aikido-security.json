@@ -14,9 +14,7 @@
     "stage": "series-c",
     "status": "confirmed",
     "announcedDate": "2026-12-03",
-    "leadInvestors": [
-      "PSG Equity"
-    ],
+    "leadInvestors": ["PSG Equity"],
     "otherInvestors": [
       "ADIA",
       "Headline",
@@ -25,14 +23,12 @@
     ]
   },
   "tags": {
-    "sector": [
-      "cybersecurity"
-    ],
+    "sector": ["cybersecurity"],
     "region": "europe"
   },
   "context": {
-    "whyItMatters": "Its customers include Revolut, Deel and Toyota, according to Help Net Security.",
-    "whyItMattersSource": 1
+    "whyItMatters": "Aikido counts Revolut, Deel and Toyota among its customers, according to SecurityWeek.",
+    "whyItMattersSource": 2
   },
   "copy": {
     "headline": "{{company}} raises [[{{amount}}]] to automate security fixes"

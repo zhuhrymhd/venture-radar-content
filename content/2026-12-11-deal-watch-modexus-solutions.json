@@ -1,0 +1,80 @@
+{
+  "id": "2026-12-11-deal-watch-modexus-solutions",
+  "date": "2026-12-11",
+  "format": "deal-watch",
+  "caption": "Samsung Electronics to acquire Modexus Solutions for $14.5B\n\nSamsung Electronics has agreed to acquire Modexus Solutions for $14.5B. The deal is expected to close in mid-calendar year 2027. Based in Racine, United States, Modexus Solutions makes thermal management systems, including data center cooling and commercial HVAC. Samsung Electronics is based in Suwon, South Korea. Samsung Electronics CEO TM Roh said HVAC is an important strategic priority for the company.\n\nWhy it matters: Samsung will pay cash, and Modexus will become a standalone Samsung subsidiary that keeps its management and Wisconsin headquarters.\n\nSources: Modexus and Samsung joint press release (SEC 8-K); Samsung Electronics website (company address)\n\n#MergersAndAcquisitions #Hardware #TechNews #TechIndustry #BusinessNews\n",
+  "sources": [
+    {
+      "name": "Modexus and Samsung joint press release (SEC 8-K)",
+      "url": "https://www.sec.gov/Archives/edgar/data/0000067347/000110465926135799/tm2631533d1_ex99-1.htm",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "Samsung Electronics website (company address)",
+      "url": "https://www.samsung.com/sec/aboutsamsung/home/",
+      "date": "2026-12-11"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Deal watch",
+        "headline": "Samsung Electronics to acquire Modexus Solutions for [[$14.5B]]",
+        "highlight": "Acquisition · Announced"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Samsung's CEO calls HVAC an [[important strategic priority]]",
+        "highlight": "All-cash deal",
+        "body": "Samsung Electronics CEO TM Roh said HVAC is an important strategic priority for the company."
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Deal watch",
+        "chips": [
+          "Hardware",
+          "North America"
+        ],
+        "money": {
+          "amount": 14500000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Deal value",
+        "facts": [
+          {
+            "label": "Acquirer",
+            "value": "Samsung Electronics"
+          },
+          {
+            "label": "Target",
+            "value": "Modexus Solutions"
+          },
+          {
+            "label": "Status",
+            "value": "Announced"
+          },
+          {
+            "label": "Announced",
+            "value": "8 Dec 2026"
+          },
+          {
+            "label": "Expected close",
+            "value": "mid-calendar year 2027"
+          }
+        ],
+        "source": "Modexus and Samsung joint press release (SEC 8-K), 8 Dec 2026; Samsung Electronics website (company address), 11 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Tech deals, IPOs and exits for founders, tech and VC"
+      }
+    }
+  ]
+}

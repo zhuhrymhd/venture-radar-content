@@ -1,0 +1,117 @@
+{
+  "company": {
+    "name": "Donna",
+    "website": "https://www.askdonna.com/",
+    "hq": {
+      "city": "Ghent",
+      "country": "Belgium"
+    },
+    "foundedYear": 2023,
+    "founders": [
+      {
+        "name": "Nicolas Christiaen",
+        "role": "CEO",
+        "background": {
+          "text": "founder of Cashforce",
+          "source": 2
+        }
+      },
+      {
+        "name": "Jonas Deprez",
+        "role": "COO",
+        "background": {
+          "text": "founder of Daltix, sold to Colruyt Group",
+          "source": 2
+        }
+      },
+      {
+        "name": "Xander Berkein",
+        "role": "CTO",
+        "background": {
+          "text": "former senior engineering leader at Deliverect",
+          "source": 2
+        }
+      }
+    ],
+    "profileSource": 0,
+    "employees": {
+      "count": 40,
+      "source": 0
+    }
+  },
+  "hook": {
+    "type": "funding",
+    "date": "2026-12-08",
+    "highlight": "Series A, December 2026",
+    "source": 0
+  },
+  "problem": {
+    "text": "Sales software has focused only on desk-based sellers, Donna's CEO said.",
+    "source": 1
+  },
+  "solution": {
+    "text": "Donna's voice assistant briefs reps before visits and logs them after.",
+    "source": 1
+  },
+  "businessModel": {
+    "text": "It sells to large companies for their field sales teams, the company says.",
+    "source": 2
+  },
+  "traction": {
+    "customers": {
+      "names": ["ABB", "Atlas Copco", "Ottobock", "Puratos", "Döhler"],
+      "source": 0
+    }
+  },
+  "funding": {
+    "lastRound": {
+      "stage": "series-a",
+      "amount": {
+        "amount": 12000000,
+        "currency": "USD"
+      },
+      "date": "2026-12-08",
+      "leadInvestors": ["Newion"],
+      "source": 0,
+      "fundingAlert": "2026-12-09-funding-alert-donna"
+    }
+  },
+  "markets": {
+    "regions": ["europe", "north-america"],
+    "sectors": ["ai", "saas"],
+    "source": 1
+  },
+  "context": {
+    "whyWatch": {
+      "headline": "Field sales is a part of sales [[AI has barely reached]]",
+      "body": "Most sales AI serves desk teams. Field reps are less contested, if big customers renew."
+    }
+  },
+  "disclosure": {
+    "relationship": false
+  },
+  "copy": {
+    "headline": "Meet {{company}}, the AI that [[calls reps before visits]]",
+    "statement": "Sales software has focused on [[desk-based sellers]]"
+  },
+  "sources": [
+    {
+      "name": "Donna announcement",
+      "url": "https://www.askdonna.com/blog/donna-raises-12-million-in-series-a-funding-to-bring-ai-to-field-sales-teams-worldwide",
+      "date": "2026-12-08",
+      "type": "company"
+    },
+    {
+      "name": "Business Matters",
+      "url": "https://bmmagazine.co.uk/get-funded/donna-series-a-field-sales-ai/",
+      "date": "2026-12-08",
+      "type": "media"
+    },
+    {
+      "name": "Donna company page",
+      "url": "https://www.askdonna.com/company",
+      "date": "2026-12-11",
+      "type": "company"
+    }
+  ]
+}

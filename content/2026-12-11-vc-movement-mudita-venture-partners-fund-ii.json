@@ -1,0 +1,82 @@
+{
+  "id": "2026-12-11-vc-movement-mudita-venture-partners-fund-ii",
+  "date": "2026-12-11",
+  "format": "vc-movement",
+  "caption": "Mudita Venture Partners closes Fund II at $120M\n\nMudita Venture Partners has closed its $120M Fund II. Mudita Venture Partners is a venture capital firm based in Detroit, United States. The fund backs seed and early-stage companies in AI and SaaS, with tickets of $1M–$2.5M. The fund is managed by Josh Linkner (Co-founder and Managing Partner), Ethan Linkner (Managing Partner), Josh Tolman (Managing Partner) and Sandy Schwartz (Managing Partner). Josh Linkner said the larger fund lets Mudita lead more rounds and write larger initial checks.\n\nWhy it matters: Fund II is three times the size of Mudita's debut fund, according to the firm.\n\nSource: Mudita Venture Partners press release (ACCESS Newswire)\n\n#VentureCapital #NewFund #AI #SaaS #B2BSoftware\n",
+  "sources": [
+    {
+      "name": "Mudita Venture Partners press release (ACCESS Newswire)",
+      "url": "https://www.financialcontent.com/article/accwirecq-2026-12-3-mudita-venture-partners-closes-120-million-fund-ii-tripling-its-debut-fund-to-back-ai-first-startups",
+      "date": "2026-12-03"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "VC movement",
+        "headline": "Mudita Venture Partners closes Fund II at [[$120M]]",
+        "highlight": "Final close"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Three times the size of its [[debut fund]]",
+        "highlight": "Seed and Series A",
+        "body": "Josh Linkner said the larger fund lets Mudita lead more rounds and write larger initial checks."
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "VC movement",
+        "chips": [
+          "VC firm"
+        ],
+        "money": {
+          "amount": 120000000,
+          "currency": "USD"
+        },
+        "moneyLabel": "Final close",
+        "facts": [
+          {
+            "label": "Firm",
+            "value": "Mudita Venture Partners"
+          },
+          {
+            "label": "Fund",
+            "value": "Fund II"
+          },
+          {
+            "label": "Stage focus",
+            "value": "Seed, Early stage"
+          },
+          {
+            "label": "Sector focus",
+            "value": "AI, SaaS"
+          },
+          {
+            "label": "Region focus",
+            "value": "Not stated"
+          },
+          {
+            "label": "Ticket size",
+            "value": "$1M–$2.5M"
+          },
+          {
+            "label": "Announced",
+            "value": "3 Dec 2026"
+          }
+        ],
+        "source": "Mudita Venture Partners press release (ACCESS Newswire), 3 Dec 2026"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "New funds and capital moves for founders, tech and VC"
+      }
+    }
+  ]
+}

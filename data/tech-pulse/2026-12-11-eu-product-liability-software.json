@@ -1,0 +1,76 @@
+{
+  "topic": {
+    "slug": "eu-product-liability-software",
+    "title": "EU Product Liability Directive covers software and AI",
+    "sectors": ["saas", "ai"],
+    "regions": ["europe"]
+  },
+  "development": {
+    "type": "regulation",
+    "actor": "European Union",
+    "date": "2026-12-09",
+    "text": "The EU's revised Product Liability Directive replaced the 1985 rules for new products and treats software as a product.",
+    "source": 0,
+    "status": "in-force",
+    "effectiveDate": {
+      "date": "2026-12-09",
+      "source": 0
+    }
+  },
+  "keyStats": [
+    {
+      "value": 10,
+      "kind": "duration",
+      "unit": "years",
+      "label": "of liability after a product goes on the market",
+      "source": 0,
+      "asOf": "2026-12-09"
+    },
+    {
+      "value": 25,
+      "kind": "duration",
+      "unit": "years",
+      "label": "for slow-emerging injuries",
+      "source": 0,
+      "asOf": "2026-12-09"
+    },
+    {
+      "value": 3,
+      "kind": "duration",
+      "unit": "years",
+      "label": "to bring a claim",
+      "source": 0,
+      "asOf": "2026-12-09"
+    }
+  ],
+  "whoIsAffected": {
+    "headline": "Makers of apps, operating systems and AI systems are covered",
+    "body": "For non-EU makers, the importer or authorised representative can be held liable, the Commission says.",
+    "source": 1
+  },
+  "implications": {
+    "headline": "Defect risk becomes a [[due-diligence item]] for software",
+    "forInvestors": "add liability cover to software due diligence.",
+    "forFounders": "price liability insurance into EU launches."
+  },
+  "copy": {
+    "headline": "EU liability law now treats [[software as a product]]",
+    "statement": "Makers must compensate damage caused by [[defective software]]",
+    "highlight": "EU rule in force",
+    "statsHeadline": "How long [[claims stay open]]"
+  },
+  "sources": [
+    {
+      "name": "Directive (EU) 2024/2853",
+      "url": "https://eur-lex.europa.eu/eli/dir/2024/2853/oj/eng",
+      "date": "2024-11-18",
+      "type": "official"
+    },
+    {
+      "name": "European Commission",
+      "url": "https://single-market-economy.ec.europa.eu/single-market/goods/free-movement-sectors/liability-defective-products_en",
+      "date": "2026-12-11",
+      "type": "official"
+    }
+  ]
+}
