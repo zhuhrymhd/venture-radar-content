@@ -1,6 +1,6 @@
 /**
- * VC MOVEMENT tests (node:test via tsx): caption wording per size type ("raised"
- * never used for a target), BigNumber label per size type, undisclosed size,
+ * VC MOVEMENT tests (node:test via tsx): caption and headline wording per size
+ * type ("raised" never used for a target), BigNumber label per size type, undisclosed size,
  * duplicate rule with and without isUpdate, people / LPs only when sourced,
  * fund log, log:published routing, THE WEEK IN VC funds slide.
  * Temp files and sample fixtures only; never touches data/fund-log.csv.
@@ -39,6 +39,14 @@ const validate = (k: Kind, mutate: (d: Data) => void = () => {}) => {
 const build = (k: Kind, mutate?: (d: Data) => void) => buildFund(validate(k, mutate));
 const facts = (b: ReturnType<typeof buildFund>) => b.post.slides.find((s) => s.template === "LightFacts")!.props as Data;
 const hero = (b: ReturnType<typeof buildFund>) => b.post.slides[0].props as Data;
+/** A headline that matches each size type (the copy must describe the figure the way the size type does). */
+const HEADLINE: Record<string, string> = {
+  target: "{{firm}} is raising {{fund}}, targeting [[{{size}}]]",
+  "first-close": "{{firm}} holds a [[{{size}}]] first close",
+  "final-close": "{{firm}} closes {{fund}} at [[{{size}}]]",
+  "hard-cap": "{{firm}} sets a [[{{size}}]] hard cap for {{fund}}",
+  commitment: "{{firm}} commits [[{{size}}]] to {{fund}}",
+};
 const rows = (b: ReturnType<typeof buildFund>) => facts(b).facts.map((r: Data) => `${r.label}: ${r.value}`);
 
 test("samples build: slides, label, size-type highlight, post ids", () => {
@@ -48,7 +56,7 @@ test("samples build: slides, label, size-type highlight, post ids", () => {
   assert.equal(hero(f).highlight, "Final close");
   assert.equal(hero(build("first")).highlight, "First close");
   assert.equal(hero(build("cvc")).highlight, "New CVC fund");
-  assert.equal(hero(build("final", (d) => (d.sizeType = "target") && delete d.closeDate)).highlight, "Target size");
+  assert.equal(hero(build("final", (d) => (d.sizeType = "target") && delete d.closeDate && (d.copy.headline = HEADLINE.target))).highlight, "Target size");
   // A corporate VC's close is a close, not a new fund.
   assert.equal(heroHighlightFor({ sizeType: "final-close", firm: { type: "cvc" } as Data }), "Final close");
   assert.equal(f.postId, "sample-vc-movement-alder-peak-ventures-fund-iii");
@@ -59,31 +67,41 @@ test("samples build: slides, label, size-type highlight, post ids", () => {
 test("caption wording matches the size type; never 'raised' for a target or hard cap", () => {
   assert.match(build("final").caption.text, /Alder Peak Ventures has closed its €300M Fund III\./);
   assert.match(build("first").caption.text, /Qamar Capital has held a first close of €120M for Fund I\./);
-  assert.match(build("cvc").caption.text, /Corvane Energy has launched Corvane Energy Ventures, a corporate venture fund targeting \$200M\./);
+  assert.match(build("cvc").caption.text, /Corvane Energy has committed \$200M to Corvane Energy Ventures\./);
+  const cvcTarget = build("cvc", (d) => {
+    d.sizeType = "target";
+    d.copy.headline = "{{firm}} launches a fund targeting [[{{size}}]]";
+  });
+  assert.match(cvcTarget.caption.text, /Corvane Energy has launched Corvane Energy Ventures, a corporate venture fund targeting \$200M\./);
   const vcTarget = build("final", (d) => {
     d.sizeType = "target";
     delete d.closeDate;
-    d.copy.headline = "{{firm}} is raising [[{{size}}]] for {{fund}}";
+    d.copy.headline = "{{firm}} is raising {{fund}}, targeting [[{{size}}]]";
+    d.copy.statement = "Backing first rounds in [[applied AI]] and climate";
   });
   assert.match(vcTarget.caption.text, /Alder Peak Ventures is raising Fund III, a fund targeting €300M\./);
   const hardCap = build("final", (d) => {
     d.sizeType = "hard-cap";
     delete d.closeDate;
+    d.copy.headline = "{{firm}} sets a [[{{size}}]] hard cap for {{fund}}";
+    d.copy.statement = "Backing first rounds in [[applied AI]] and climate";
   });
   assert.match(hardCap.caption.text, /is raising Fund III, a fund with a hard cap of €300M\./);
   const commitment = build("final", (d) => {
     d.sizeType = "commitment";
     delete d.closeDate;
+    d.copy.headline = "{{firm}} commits [[{{size}}]] to {{fund}}";
+    d.copy.statement = "Backing first rounds in [[applied AI]] and climate";
   });
   assert.match(commitment.caption.text, /Alder Peak Ventures has committed €300M to Fund III\./);
-  for (const b of [vcTarget, hardCap, build("cvc")]) {
+  for (const b of [vcTarget, hardCap, cvcTarget]) {
     assert.ok(!/\braised?\b|\braises\b/i.test(b.caption.text), `"raised" in: ${b.caption.text}`);
     const first = b.caption.mainText.split(/(?<=\.)\s/)[0];
     assert.ok(!/\bclosed?\b/i.test(first), `a target is not a close: ${first}`);
   }
   // Closes and targets use past / future tense for the focus sentence.
   assert.match(build("final").caption.text, /The fund backs seed and early-stage companies in AI and climate tech across Europe, with tickets of €1M–€8M\./);
-  assert.match(build("cvc").caption.text, /The fund will back early-stage and growth-stage companies/);
+  assert.match(build("cvc").caption.text, /The capital will back early-stage and growth-stage companies/);
   // Reported funds say "reportedly".
   const reported = validate("final", (d) => {
     d.reported = true;
@@ -92,6 +110,31 @@ test("caption wording matches the size type; never 'raised' for a target or hard
   assert.match(sizeSentence(reported), /has reportedly closed its €300M Fund III/);
   assert.throws(() => validate("final", (d) => (d.reported = true)), /reportedly/);
   assert.throws(() => validate("final", (d) => (d.sources = [d.sources[1]])), /official/);
+});
+
+test("headline and statement wording match the size type", () => {
+  const withType = (t: string, headline: string, statement?: string) =>
+    validate("cvc", (d) => {
+      d.sizeType = t;
+      d.copy.headline = headline;
+      if (statement !== undefined) d.copy.statement = statement;
+    });
+  // The original Corvane headline: a target that reads like a fund already raised.
+  assert.throws(() => withType("target", "{{firm}} launches a [[{{size}}]] venture fund"), /sizeType is "target": a headline that shows \{\{size\}\} must say "targeting"/);
+  assert.doesNotThrow(() => withType("target", "{{firm}} launches a fund targeting [[{{size}}]]"));
+  // "raised" / "closes" only for closes, in the headline and the statement.
+  assert.throws(() => withType("target", "{{firm}} raises [[{{size}}]] targeting a fund"), /"raises" is only for a first or final close/);
+  assert.throws(() => withType("hard-cap", "{{firm}} closes [[{{size}}]] hard cap"), /"closes" is only for a first or final close/);
+  assert.throws(() => withType("commitment", "{{firm}} commits [[{{size}}]]", "Capital already [[raised]] for pilots"), /"raised" is only for a first or final close[\s\S]*at copy\.statement/);
+  assert.doesNotThrow(() => withType("final-close", "{{firm}} closes {{fund}} at [[{{size}}]]"));
+  assert.doesNotThrow(() => withType("first-close", "{{firm}} raises [[{{size}}]] in a first close"));
+  assert.throws(() => withType("first-close", "{{firm}} raises [[{{size}}]] for {{fund}}"), /must say "first close"/);
+  // "commits" only for a commitment; a commitment must say so.
+  assert.throws(() => withType("target", "{{firm}} commits to a fund targeting [[{{size}}]]"), /"commits" is only for a commitment/);
+  assert.throws(() => withType("commitment", "{{firm}} backs a [[{{size}}]] venture fund"), /must say "commits"/);
+  assert.throws(() => withType("hard-cap", "{{firm}} launches a [[{{size}}]] fund"), /must say "hard cap"/);
+  // Without {{size}} only the verb rules apply.
+  assert.doesNotThrow(() => withType("target", "{{firm}} is raising [[{{fund}}]]"));
 });
 
 test("BigNumber label per size type", () => {
@@ -105,6 +148,7 @@ test("BigNumber label per size type", () => {
   for (const t of SIZE_TYPE_IDS) {
     const b = build("final", (d) => {
       d.sizeType = t;
+      d.copy.headline = HEADLINE[t];
       delete d.previousFund; // keeps every wording under 100 words
       if (t !== "final-close" && t !== "first-close") delete d.closeDate;
     });

@@ -9,7 +9,7 @@
     "name": "Corvane Energy Ventures",
     "size": { "amount": 200000000, "currency": "USD" }
   },
-  "sizeType": "target",
+  "sizeType": "commitment",
   "announcedDate": "2026-12-08",
   "focus": {
     "stages": ["early-stage", "growth"],
@@ -26,7 +26,7 @@
     "whyItMattersSource": 0
   },
   "copy": {
-    "headline": "{{firm}} launches a [[{{size}}]] venture fund",
+    "headline": "{{firm}} commits [[{{size}}]] to a venture fund",
     "statement": "Startups get a [[test site]] as well as capital",
     "highlight": "Pilots at Corvane sites"
   },

@@ -10,7 +10,7 @@
  */
 
 import { z } from "zod";
-import { CLOSE_SIZE_TYPES, FIRM_TYPE_IDS, FUND_STAGE_IDS, GLOBAL_REGION, SIZE_TYPE_IDS, SIZE_TYPES } from "../../config/funds";
+import { CLOSE_SIZE_TYPES, FIRM_TYPE_IDS, FUND_STAGE_IDS, GLOBAL_REGION, SIZE_TYPE_IDS, SIZE_TYPES, SIZE_WORDING } from "../../config/funds";
 import { REGION_IDS } from "../../config/funding";
 import { SECTOR_IDS } from "../../config/sectors";
 import {
@@ -130,6 +130,7 @@ export const fundDataSchema = z
 
     // Copy.
     checkStoryCopy(issue, d);
+    checkSizeWording(issue, d);
     if (d.copy.statement && !d.context.strategy) {
       issue(["context", "strategy"], "The statement slide shows the firm's stated strategy: add context.strategy (with its source).");
     }
@@ -158,6 +159,34 @@ export const fundDataSchema = z
       otherwise: 'set "reported": true',
     });
   });
+
+/**
+ * The copy must describe the figure the way the size type does (the caption
+ * already does): a target never reads as money raised or closed.
+ */
+function checkSizeWording(issue: ReturnType<typeof issueFor>, d: Pick<FundData, "sizeType" | "copy">) {
+  const t = d.sizeType;
+  const sizeLabel = SIZE_TYPES[t].label.toLowerCase();
+  const isClose = CLOSE_SIZE_TYPES.includes(t);
+  const fields: [string, string | undefined][] = [
+    ["headline", d.copy.headline],
+    ["statement", d.copy.statement],
+    ["highlight", d.copy.highlight],
+  ];
+  for (const [field, s] of fields) {
+    if (!s) continue;
+    const close = !isClose && s.match(SIZE_WORDING.closeVerbs);
+    if (close) {
+      issue(["copy", field], `sizeType is "${t}": "${close[0]}" is only for a first or final close. A ${sizeLabel} is not money raised.`);
+    }
+    const commit = t !== "commitment" && s.match(SIZE_WORDING.commitVerbs);
+    if (commit) issue(["copy", field], `sizeType is "${t}": "${commit[0]}" is only for a commitment.`);
+  }
+  const req = SIZE_WORDING.required[t];
+  if (/\{\{\s*size\s*\}\}/.test(d.copy.headline) && !req.re.test(d.copy.headline)) {
+    issue(["copy", "headline"], `sizeType is "${t}": a headline that shows {{size}} must say ${req.says}.`);
+  }
+}
 
 export type FundData = z.infer<typeof fundDataSchema>;
 export type FundDataInput = z.input<typeof fundDataSchema>;

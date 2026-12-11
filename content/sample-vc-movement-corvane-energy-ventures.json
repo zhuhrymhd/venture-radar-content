@@ -2,7 +2,7 @@
   "id": "sample-vc-movement-corvane-energy-ventures",
   "date": "2026-12-08",
   "format": "vc-movement",
-  "caption": "Corvane Energy launches a $200M venture fund\n\nCorvane Energy has launched Corvane Energy Ventures, a corporate venture fund targeting $200M. Corvane Energy is based in Houston, United States. The fund will back early-stage and growth-stage companies in energy and climate tech across North America and Europe, with tickets of $2M–$15M. Corvane Energy said the fund will invest in grid software, storage and industrial heat startups it can pilot at its own sites.\n\nWhy it matters: It is Corvane Energy's first dedicated venture fund, according to its announcement.\n\nSources: Corvane Energy press release; Energy Tech Wire\n\n#VentureCapital #NewFund #CorporateVC #EnergyTransition #ClimateTech #NorthAmericanStartups #EuropeanStartups #CleanEnergy\n",
+  "caption": "Corvane Energy commits $200M to a venture fund\n\nCorvane Energy has committed $200M to Corvane Energy Ventures. Corvane Energy is based in Houston, United States. The capital will back early-stage and growth-stage companies in energy and climate tech across North America and Europe, with tickets of $2M–$15M. Corvane Energy said the fund will invest in grid software, storage and industrial heat startups it can pilot at its own sites.\n\nWhy it matters: It is Corvane Energy's first dedicated venture fund, according to its announcement.\n\nSources: Corvane Energy press release; Energy Tech Wire\n\n#VentureCapital #NewFund #CorporateVC #EnergyTransition #ClimateTech #NorthAmericanStartups #EuropeanStartups #CleanEnergy\n",
   "sources": [
     {
       "name": "Corvane Energy press release",
@@ -20,7 +20,7 @@
       "template": "DarkHero",
       "props": {
         "label": "VC movement",
-        "headline": "Corvane Energy launches a [[$200M]] venture fund",
+        "headline": "Corvane Energy commits [[$200M]] to a venture fund",
         "highlight": "New CVC fund"
       }
     },
@@ -43,7 +43,7 @@
           "amount": 200000000,
           "currency": "USD"
         },
-        "moneyLabel": "Target",
+        "moneyLabel": "Commitment",
         "facts": [
           {
             "label": "Firm",

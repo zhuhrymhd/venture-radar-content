@@ -36,6 +36,26 @@ export const SIZE_TYPES = {
 export type SizeType = keyof typeof SIZE_TYPES;
 export const SIZE_TYPE_IDS = Object.keys(SIZE_TYPES) as [SizeType, ...SizeType[]];
 
+/**
+ * Headline / statement wording per size type, checked on the raw copy (before
+ * placeholders are filled, so firm and fund names never trigger it).
+ *   - close verbs ("raised", "closes", "secured") only for a first or final close;
+ *   - commit verbs ("commits", "committed") only for a commitment;
+ *   - a headline that shows {{size}} must name what the figure is (`required`),
+ *     so "launches a $200M fund" can't pass for a target.
+ */
+export const SIZE_WORDING = {
+  closeVerbs: /\b(raised|raises|closes|closed|secures|secured)\b/i,
+  commitVerbs: /\b(commit|commits|committed|committing)\b/i,
+  required: {
+    target: { re: /\btarget(s|ed|ing)?\b/i, says: '"targeting" (e.g. "{{firm}} launches a fund targeting [[{{size}}]]")' },
+    "first-close": { re: /\bfirst close\b/i, says: '"first close" (e.g. "{{firm}} holds a [[{{size}}]] first close")' },
+    "final-close": { re: /\b(closes|closed|raises|raised|final close)\b/i, says: '"closes" or "raised" (e.g. "{{firm}} closes {{fund}} at [[{{size}}]]")' },
+    "hard-cap": { re: /\bhard cap\b/i, says: '"hard cap" (e.g. "{{firm}} sets a [[{{size}}]] hard cap for {{fund}}")' },
+    commitment: { re: /\b(commits|committed|commitment)\b/i, says: '"commits" (e.g. "{{firm}} commits [[{{size}}]] to {{fund}}")' },
+  },
+} as const satisfies { required: Record<SizeType, { re: RegExp; says: string }> } & Record<string, unknown>;
+
 /** Size types that describe a close (closeDate is allowed only for these). */
 export const CLOSE_SIZE_TYPES: readonly SizeType[] = ["first-close", "final-close"];
 

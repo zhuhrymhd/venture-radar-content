@@ -131,7 +131,7 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 
 **Motion.** Fade + 20px rise, ease-out, lines and rows staggered by 4 frames. Highlight blocks wipe in left to right, then show their text. Entrances finish within about 1.2–1.4s, then hold. All timing lives in `src/lib/motion.ts`.
 
-**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` fails as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags, log status; week in vc: <3 rounds, missing FX, mixed-currency ranking, computed figures; event radar: 6-week window, officialUrl, duplicates, pagination, caption; deal watch: undisclosed value, figure-type labels, status wording, cross-border regions, 180-day duplicate rule, reportedly rule, deal log; vc movement: caption wording per size type ("raised" never for a target), BigNumber label per size type, undisclosed size, duplicate rule with and without isUpdate, people / LPs only when sourced, fund log, log:published routing, Week in VC funds slide only with fund rows).
+**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` fails as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags, log status; week in vc: <3 rounds, missing FX, mixed-currency ranking, computed figures; event radar: 6-week window, officialUrl, duplicates, pagination, caption; deal watch: undisclosed value, figure-type labels, status wording, cross-border regions, 180-day duplicate rule, reportedly rule, deal log; vc movement: caption and headline / statement wording per size type ("raised" never for a target), BigNumber label per size type, undisclosed size, duplicate rule with and without isUpdate, people / LPs only when sourced, fund log, log:published routing, Week in VC funds slide only with fund rows).
 
 ### Templates (`src/templates/`)
 
@@ -310,7 +310,7 @@ New VC funds, fund closes, new corporate VC arms and major institutional or sove
 3. `npm run fund:post -- data/funds/<file>.json`: build + render + caption. Only after a successful render, a row goes into `data/fund-log.csv` with `status: rendered` (re-rendering replaces the row and keeps a `published` status).
 4. After the post is live, `npm run log:published -- <post-id>` (it picks the fund log from the post id).
 
-Samples (`data/funds/sample-<slug>.json`, `"sample": true`, fictional) log to `out/fund-log.sample.csv`: `sample-alder-peak-ventures-fund-iii` (final close, close date, ticket size, partner, previous fund, statement), `sample-qamar-capital-fund-i` (first close, LPs, analysis), `sample-corvane-energy-ventures` (corporate VC, target size, statement).
+Samples (`data/funds/sample-<slug>.json`, `"sample": true`, fictional) log to `out/fund-log.sample.csv`: `sample-alder-peak-ventures-fund-iii` (final close, close date, ticket size, partner, previous fund, statement), `sample-qamar-capital-fund-i` (first close, LPs, analysis), `sample-corvane-energy-ventures` (corporate VC commitment, statement).
 
 **Data fields** (zod, `schema.ts`; unknown fields are rejected; vocabulary in `src/config/funds.ts`)
 
@@ -332,7 +332,7 @@ Samples (`data/funds/sample-<slug>.json`, `"sample": true`, fictional) log to `o
 | `context.strategy { text, source }` | optional: the firm's stated strategy or a quote, attributed ("Jane Doe said …") |
 | `context.whyItMatters` + `whyItMattersSource` | 1–2 factual sentences + the index of the source backing them (required) |
 | `context.analysis { headline, body }` | optional opinion → "Analysis" slide + "Our read:" |
-| `copy.headline` | one `[[accent]]`; placeholders `{{firm}}`, `{{fund}}`, `{{size}}` (not when undisclosed); no typed figures |
+| `copy.headline` | one `[[accent]]`; placeholders `{{firm}}`, `{{fund}}`, `{{size}}` (not when undisclosed); no typed figures. **Wording matches the size type** (checked on headline, statement and highlight, `SIZE_WORDING` in `src/config/funds.ts`): "raised" / "raises" / "closes" / "secured" only for a first or final close; "commits" only for a commitment; a headline showing `{{size}}` must say "targeting" (target), "first close", "closes" / "raised" (final close), "hard cap" or "commits" (commitment), so "launches a $200M fund" fails for a target |
 | `copy.statement` + `copy.highlight` | optional, together, and only with `context.strategy` (statement slide body) |
 | `sources[] { name, url, date, type }` | as funding alerts |
 | `isUpdate` + `updateReason` | a follow-up on a logged fund, e.g. first close → final close |

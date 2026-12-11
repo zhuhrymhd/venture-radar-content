@@ -1,4 +1,4 @@
 date,announced_date,firm,firm_type,fund,size,currency,size_type,regions,sectors,source_name,source_url,post_id,status,published_date
 2026-12-03,2026-12-03,Alder Peak Ventures,vc,Fund III,300000000,EUR,final-close,europe,ai; climate,Alder Peak Ventures announcement,https://example.com/alder-peak/fund-iii,sample-vc-movement-alder-peak-ventures-fund-iii,rendered,
 2026-12-04,2026-12-04,Qamar Capital,vc,Fund I,120000000,EUR,first-close,middle-east; europe,fintech; saas,Qamar Capital announcement,https://example.com/qamar-capital/fund-i-first-close,sample-vc-movement-qamar-capital-fund-i,rendered,
-2026-12-08,2026-12-08,Corvane Energy,cvc,Corvane Energy Ventures,200000000,USD,target,north-america; europe,energy; climate,Corvane Energy press release,https://example.com/corvane-energy/ventures,sample-vc-movement-corvane-energy-ventures,rendered,
+2026-12-08,2026-12-08,Corvane Energy,cvc,Corvane Energy Ventures,200000000,USD,commitment,north-america; europe,energy; climate,Corvane Energy press release,https://example.com/corvane-energy/ventures,sample-vc-movement-corvane-energy-ventures,rendered,

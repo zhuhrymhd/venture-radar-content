@@ -44,7 +44,7 @@ Up to **3 per day**, ranked by: fund size, firm significance (well-known manager
 ### 5. Verify
 
 Apply **verify-sources** (section "Funds") to each selected announcement. The key checks are the **size type** and **target vs closed**:
-- "targeting €300M", "aims to raise" → `target`, never a close. "First close of €120M" → `first-close` (the €120M, not the target). "Final close", "closed at", "oversubscribed final close" → `final-close`. "Hard cap of €400M" → `hard-cap`. A sovereign or corporate "commits $1B" → `commitment`.
+- "targeting €300M", "aims to raise" → `target`, never a close. "First close of €120M" → `first-close` (the €120M, not the target). "Final close", "closed at", "oversubscribed final close" → `final-close`. "Hard cap of €400M" → `hard-cap`. A sovereign or corporate "commits $1B" → `commitment`; a corporate putting its own balance-sheet money into a new venture arm is usually a `commitment`, not a `target` (a target means outside LPs are still being raised from).
 - The size is the figure for **that** size type. Not stated → `"size": "undisclosed"`. Never convert currencies.
 - People (partners / GPs) and LPs only if a source names them; previous fund only with a source. Leave them out rather than guessing.
 
@@ -52,10 +52,10 @@ Anything that fails is skipped, with the reason recorded (rumour, unverified, si
 
 ### 6. Write the data file
 
-`data/funds/<YYYY-MM-DD>-<slug>.json`: the date is **today** (the post date); the slug is the **firm name + fund name**, slugified (`alder-peak-ventures-fund-iii`; the fund name alone when it already starts with the firm name: `corvane-energy-ventures`). Use `data/funds/sample-alder-peak-ventures-fund-iii.json` (final close), `sample-qamar-capital-fund-i.json` (first close, LPs, analysis) and `sample-corvane-energy-ventures.json` (corporate VC, target) as shape references, but never copy `"sample": true` into a real file.
+`data/funds/<YYYY-MM-DD>-<slug>.json`: the date is **today** (the post date); the slug is the **firm name + fund name**, slugified (`alder-peak-ventures-fund-iii`; the fund name alone when it already starts with the firm name: `corvane-energy-ventures`). Use `data/funds/sample-alder-peak-ventures-fund-iii.json` (final close), `sample-qamar-capital-fund-i.json` (first close, LPs, analysis) and `sample-corvane-energy-ventures.json` (corporate VC, commitment) as shape references, but never copy `"sample": true` into a real file.
 
 Copy rules (all in AGENTS.md):
-- `copy.headline`: factual, one `[[accent]]`, names and figures via `{{firm}}`, `{{fund}}`, `{{size}}` only, no hype words. The verb matches the size type: "closes" for a final close, "holds a first close", "is raising" / "launches" for a target. **Never "raises" or "raised" for a target or hard cap.** Reported funds say "reportedly". No `{{size}}` when undisclosed.
+- `copy.headline`: factual, one `[[accent]]`, names and figures via `{{firm}}`, `{{fund}}`, `{{size}}` only, no hype words. The wording matches the size type, and the build enforces it on the headline, statement and highlight: "raised" / "raises" / "closes" / "secured" only for a first or final close; "commits" only for a commitment; and a headline that shows `{{size}}` must say what the figure is: "targeting" (target: "{{firm}} launches a fund targeting [[{{size}}]]"), "first close", "closes" / "raised" (final close), "hard cap", "commits" (commitment). "Launches a [[{{size}}]] fund" fails for a target. Reported funds say "reportedly". No `{{size}}` when undisclosed.
 - `firm.type`: `vc`, `cvc` (the corporate parent is the firm), `growth`, `pe`, `sovereign`, `family-office`, `accelerator`.
 - `focus`: stages from the fund's own description; sectors from `src/config/sectors.ts`, most defining first (empty = sector-agnostic); regions, or `["global"]`. `ticketSize` only if stated, with its source.
 - `announcedDate`: when this size type was first announced. `closeDate { date, source }` only for a first or final close, and only if a source states the date.
