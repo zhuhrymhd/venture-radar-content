@@ -15,6 +15,7 @@ import { NetworkBackground, networkBackgroundDefaults, type NetworkBackgroundPro
 import { DarkShowcase } from "./components/showcase/DarkShowcase";
 import { FitHeadlineOverflow, HeadlineFitTest } from "./components/showcase/HeadlineFitTest";
 import { LightRankingShowcase, LightShowcase } from "./components/showcase/LightShowcase";
+import { StatGridOverflow } from "./components/showcase/StatGridOverflow";
 import {
   ContactSheet,
   contactSheetMetadata,
@@ -137,6 +138,14 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="Test-HeadlineOverflow"
           component={FitHeadlineOverflow}
+          durationInFrames={1}
+          fps={canvas.carousel.fps}
+          width={canvas.carousel.width}
+          height={canvas.carousel.height}
+        />
+        <Composition
+          id="Test-StatGridOverflow"
+          component={StatGridOverflow}
           durationInFrames={1}
           fps={canvas.carousel.fps}
           width={canvas.carousel.width}

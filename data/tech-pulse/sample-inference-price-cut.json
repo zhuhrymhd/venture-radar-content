@@ -1,0 +1,81 @@
+{
+  "sample": true,
+  "topic": {
+    "slug": "inference-price-cut",
+    "title": "AI inference price cut (fictional)",
+    "sectors": ["ai", "saas"],
+    "regions": ["global"]
+  },
+  "development": {
+    "type": "cost-shift",
+    "actor": "Meridian Cloud",
+    "date": "2026-12-01",
+    "text": "Meridian Cloud cut the list price of its large-model inference by {{stat1}} in all regions.",
+    "source": 0
+  },
+  "keyStats": [
+    {
+      "value": 62,
+      "kind": "percent",
+      "label": "cut in Meridian's inference list price",
+      "source": 0,
+      "asOf": "2026-12-01"
+    },
+    {
+      "value": 10,
+      "kind": "multiple",
+      "label": "lower cost per AI task than in early 2025",
+      "source": 1,
+      "asOf": "2026-11"
+    },
+    {
+      "value": 9,
+      "kind": "duration",
+      "unit": "months",
+      "label": "median payback on new AI features",
+      "source": 1,
+      "asOf": "2026-11"
+    },
+    {
+      "value": 3400,
+      "kind": "count",
+      "label": "companies building on Meridian models",
+      "source": 0,
+      "asOf": "2026-12-01"
+    }
+  ],
+  "whoIsAffected": {
+    "headline": "Resellers of model access feel it first",
+    "body": "Usage-priced products face price pressure, while apps using AI internally see margins widen, the index finds.",
+    "source": 1
+  },
+  "implications": {
+    "headline": "Cheaper inference moves value [[up to the application]]",
+    "forInvestors": "favour apps with their own data over thin model wrappers.",
+    "forFounders": "re-test features that were too costly to run."
+  },
+  "copy": {
+    "headline": "Meridian cuts AI inference prices by [[{{stat1}}]]",
+    "statement": "Running AI models is getting [[much cheaper]]"
+  },
+  "sources": [
+    {
+      "name": "Meridian Cloud pricing update",
+      "url": "https://example.com/meridian-cloud/pricing-update",
+      "date": "2026-12-01",
+      "type": "company"
+    },
+    {
+      "name": "Kestrel Labs Inference Cost Index",
+      "url": "https://example.com/kestrel-labs/inference-cost-index",
+      "date": "2026-11-20",
+      "type": "report"
+    },
+    {
+      "name": "Cloud Economics Review",
+      "url": "https://example.com/cloud-economics-review/meridian-price-cut",
+      "date": "2026-12-02",
+      "type": "media"
+    }
+  ]
+}

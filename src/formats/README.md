@@ -31,6 +31,13 @@ Editorial formats. A format turns one structured data file into a carousel post 
   - `log.ts`: spotlight log row, funding-alert link check
   - CLI: `scripts/spotlight.mts` (`npm run spotlight:build` / `spotlight:post`)
 
-Shared pieces live outside the formats, in `src/lib/`: `text.ts`, `wording.ts` (region / country / sector wording), `caption.ts` (caption assembly + word range, default 50–100), `hashtags.ts` (curated picker), `dataFile.ts` (field helpers, source schema, file names, slugs, shared rules, `validateStoryFile`), `story.ts` (post id, copy guards, chips, Analysis slide, post assembly), `sourceLine.ts`, `csvLog.ts` (CSV post log, duplicate window), `fundingLog.ts` / `dealLog.ts` / `fundLog.ts` / `spotlightLog.ts` (logs + duplicate checks), `copyGuard.ts` (banned words, extra word lists), `placeholders.ts`; vocabularies in `src/config/`.
+- **tech-pulse/** (TECH PULSE): `data/tech-pulse/*.json` → `content/<post-id>.json` + `caption.txt`.
+  - `schema.ts`: data schema, structured key stats (primary sources only), free-text numbers rejected, regulation status and its wording (`validateTechPulseData`)
+  - `build.ts`: 6 slides incl. the LightStatGrid "Key numbers" slide, default hero highlight, stat tags (`buildTechPulse`)
+  - `caption.ts`: caption (50–100 words; status line, key figures from keyStats), hashtags
+  - `log.ts`: tech pulse log row
+  - CLI: `scripts/pulse.mts` (`npm run pulse:build` / `pulse:post`)
+
+Shared pieces live outside the formats, in `src/lib/`: `text.ts`, `wording.ts` (region / country / sector wording), `caption.ts` (caption assembly + word range, default 50–100), `hashtags.ts` (curated picker), `dataFile.ts` (field helpers, source schema, file names, slugs, shared rules, `validateStoryFile`), `story.ts` (post id, copy guards, chips, Analysis slide, post assembly), `sourceLine.ts`, `csvLog.ts` (CSV post log, duplicate window), `fundingLog.ts` / `dealLog.ts` / `fundLog.ts` / `spotlightLog.ts` / `techPulseLog.ts` (logs + duplicate checks), `copyGuard.ts` (banned words, extra word lists), `placeholders.ts` (incl. the free-number guard), `stats.ts` (structured stats + `formatStat`); vocabularies in `src/config/`.
 
 Note: "format" here means editorial format. Canvas sizes (carousel, reel) live in `tokens.canvas`.

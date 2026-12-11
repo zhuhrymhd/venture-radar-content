@@ -1,0 +1,95 @@
+{
+  "id": "sample-tech-pulse-northbridge-ai-audit-rule",
+  "date": "2026-11-24",
+  "format": "tech-pulse",
+  "caption": "Northbridge adopts mandatory AI audits for hiring and lending\n\nOn 24 Nov 2026, the Northbridge Digital Authority adopted a rule requiring independent audits of AI used in hiring and lending. Status: adopted, applies from 1 May 2028. Key figures: 41% of large firms use AI in hiring or lending; €1.2B yearly AI audit market expected by 2030; 3,400 companies in scope.\n\nVendors of hiring and lending AI carry the cost. AI tools for banks and recruiters need an audit before each major update, the authority says.\n\nOur read: For investors, audit and monitoring vendors gain a budget line. For founders, price audit costs into bank and recruiter contracts now.\n\nSources: Northbridge Digital Authority; Halden Research AI Compliance Outlook; Digital Policy Weekly\n\n#TechPulse #AI #SaaS #TechRegulation #B2BSoftware\n",
+  "sources": [
+    {
+      "name": "Northbridge Digital Authority",
+      "url": "https://example.com/northbridge-digital-authority/ai-audit-rule",
+      "date": "2026-11-24"
+    },
+    {
+      "name": "Halden Research AI Compliance Outlook",
+      "url": "https://example.com/halden-research/ai-compliance-outlook-2026",
+      "date": "2026-10-15"
+    },
+    {
+      "name": "Digital Policy Weekly",
+      "url": "https://example.com/digital-policy-weekly/northbridge-ai-audits",
+      "date": "2026-11-25"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Tech pulse",
+        "headline": "Northbridge adopts [[mandatory AI audits]] for hiring and lending",
+        "highlight": "New AI rule"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "AI used in hiring and lending must be [[independently audited]]",
+        "body": "The Northbridge Digital Authority adopted a rule requiring independent audits of AI used in hiring and lending."
+      }
+    },
+    {
+      "template": "LightStatGrid",
+      "props": {
+        "label": "Key numbers",
+        "headline": "The rule [[in numbers]]",
+        "stats": [
+          {
+            "value": 41,
+            "kind": "percent",
+            "label": "of large firms use AI in hiring or lending",
+            "tag": "2026 · Halden Research AI Compliance Outlook"
+          },
+          {
+            "value": 1200000000,
+            "kind": "money",
+            "currency": "EUR",
+            "label": "yearly AI audit market expected by 2030",
+            "tag": "Oct 2026 · Halden Research AI Compliance Outlook"
+          },
+          {
+            "value": 3400,
+            "kind": "count",
+            "label": "companies in scope",
+            "tag": "24 Nov 2026 · Northbridge Digital Authority"
+          }
+        ],
+        "source": "Halden Research AI Compliance Outlook, 15 Oct 2026; Northbridge Digital Authority, 24 Nov 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Who is affected",
+        "kind": "context",
+        "headline": "Vendors of hiring and lending AI carry the cost",
+        "body": "AI tools for banks and recruiters need an audit before each major update, the authority says.",
+        "source": "Northbridge Digital Authority, 24 Nov 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Audits become a [[cost of selling AI]] in regulated markets",
+        "body": "For investors, audit and monitoring vendors gain a budget line. For founders, price audit costs into bank and recruiter contracts now.",
+        "source": "Tech & Venture Radar analysis; Northbridge Digital Authority"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Technology shifts that move markets, for founders, tech and VC"
+      }
+    }
+  ]
+}

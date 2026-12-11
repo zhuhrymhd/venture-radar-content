@@ -1,0 +1,81 @@
+{
+  "sample": true,
+  "topic": {
+    "slug": "northbridge-ai-audit-rule",
+    "title": "Northbridge AI audit rule (fictional)",
+    "sectors": ["ai", "saas"],
+    "regions": ["europe"]
+  },
+  "development": {
+    "type": "regulation",
+    "actor": "Northbridge Digital Authority",
+    "date": "2026-11-24",
+    "text": "The Northbridge Digital Authority adopted a rule requiring independent audits of AI used in hiring and lending.",
+    "source": 0,
+    "status": "adopted",
+    "effectiveDate": {
+      "date": "2028-05-01",
+      "source": 0
+    }
+  },
+  "keyStats": [
+    {
+      "value": 41,
+      "kind": "percent",
+      "label": "of large firms use AI in hiring or lending",
+      "source": 1,
+      "asOf": "2026"
+    },
+    {
+      "value": 1200000000,
+      "kind": "money",
+      "currency": "EUR",
+      "label": "yearly AI audit market expected by 2030",
+      "source": 1,
+      "asOf": "2026-10"
+    },
+    {
+      "value": 3400,
+      "kind": "count",
+      "label": "companies in scope",
+      "source": 0,
+      "asOf": "2026-11-24"
+    }
+  ],
+  "whoIsAffected": {
+    "headline": "Vendors of hiring and lending AI carry the cost",
+    "body": "AI tools for banks and recruiters need an audit before each major update, the authority says.",
+    "source": 0
+  },
+  "implications": {
+    "headline": "Audits become a [[cost of selling AI]] in regulated markets",
+    "forInvestors": "audit and monitoring vendors gain a budget line.",
+    "forFounders": "price audit costs into bank and recruiter contracts now."
+  },
+  "copy": {
+    "headline": "Northbridge adopts [[mandatory AI audits]] for hiring and lending",
+    "statement": "AI used in hiring and lending must be [[independently audited]]",
+    "highlight": "New AI rule",
+    "statsHeadline": "The rule [[in numbers]]"
+  },
+  "sources": [
+    {
+      "name": "Northbridge Digital Authority",
+      "url": "https://example.com/northbridge-digital-authority/ai-audit-rule",
+      "date": "2026-11-24",
+      "type": "official"
+    },
+    {
+      "name": "Halden Research AI Compliance Outlook",
+      "url": "https://example.com/halden-research/ai-compliance-outlook-2026",
+      "date": "2026-10-15",
+      "type": "report"
+    },
+    {
+      "name": "Digital Policy Weekly",
+      "url": "https://example.com/digital-policy-weekly/northbridge-ai-audits",
+      "date": "2026-11-25",
+      "type": "media"
+    }
+  ]
+}

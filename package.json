@@ -20,6 +20,8 @@
     "fund:post": "tsx scripts/fund.mts post",
     "spotlight:build": "tsx scripts/spotlight.mts build",
     "spotlight:post": "tsx scripts/spotlight.mts post",
+    "pulse:build": "tsx scripts/pulse.mts build",
+    "pulse:post": "tsx scripts/pulse.mts post",
     "log:published": "tsx scripts/log.mts published",
     "week:build": "tsx scripts/week.mts build",
     "week:post": "tsx scripts/week.mts post",

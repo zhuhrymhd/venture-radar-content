@@ -9,6 +9,7 @@ export { BigNumber, type BigNumberProps } from "./BigNumber";
 export { FactRows, type FactRow, type FactRowsProps } from "./FactRows";
 export { FigureRows, RankList, type FigureRow, type RankItem, type RankListProps } from "./RankList";
 export { FundList, type FundItem, type FundListProps } from "./FundList";
+export { StatGrid, type StatGridProps, type StatItem } from "./StatGrid";
 export { Chip, ChipRow, type ChipProps } from "./Chip";
 export { SafeArea, useContentWidth, useSafeZone } from "./SafeArea";
 export { themes, type BaseProps, type Theme, type ThemeRoles } from "./theme";

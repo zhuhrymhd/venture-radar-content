@@ -7,6 +7,8 @@
 //    The composition throws if any assertion fails. Writes a report PNG.
 // 2. Test-HeadlineOverflow: a <Headline> with impossible text must FAIL to
 //    render, with an error that names the text.
+// 3. Test-StatGridOverflow: a StatGrid tile label that passes the schema but
+//    can't fit its tile must FAIL to render, naming the text.
 
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -53,6 +55,24 @@ try {
   } else {
     failures++;
     console.error("✗ Test-HeadlineOverflow failed with an unexpected error:\n", msg);
+  }
+}
+
+// 3 -------------------------------------------------------------------------
+const IMPOSSIBLE_STAT_LABEL = "WWWWWWWWWW WWWWWWWWWW WWWWWWWWWW WWWWWWWWWW WWWWWWWWWW";
+try {
+  const composition = await selectComposition({ serveUrl, id: "Test-StatGridOverflow" });
+  await renderStill({ serveUrl, composition, output: join(OUT, ".statgrid-overflow-should-not-exist.png"), overwrite: true });
+  failures++;
+  console.error("✗ Test-StatGridOverflow: render succeeded, but the impossible label should throw.");
+} catch (e) {
+  const msg = String(e.message);
+  if (msg.includes("StatGrid label text does not fit") && msg.includes(IMPOSSIBLE_STAT_LABEL)) {
+    const line = msg.split("\n").find((l) => l.includes("does not fit")) ?? msg;
+    console.log(`✓ Test-StatGridOverflow: render failed as expected:\n  ${line.trim().slice(0, 220)}…`);
+  } else {
+    failures++;
+    console.error("✗ Test-StatGridOverflow failed with an unexpected error:\n", msg);
   }
 }
 

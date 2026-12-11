@@ -5,6 +5,7 @@
  */
 
 import { z } from "zod";
+import { DURATION_UNITS, STAT_KINDS, statProblems } from "../lib/stats";
 
 const text = z.string().trim().min(1);
 const currency = z.string().regex(/^[A-Z]{3}$/, "Use a 3-letter ISO currency code, e.g. EUR");
@@ -115,6 +116,32 @@ export const lightFundListSchema = z.strictObject({
   source: text,
 });
 
+/**
+ * One stat tile: the number is structured (value + kind, plus currency / unit) and
+ * formatted by lib/stats.ts, never typed. `label` reads after the number ("of EU firms
+ * used AI"); `tag` is the small "as of / source" line ("2025 · Eurostat").
+ */
+export const statTileSchema = z
+  .strictObject({
+    value: z.number(),
+    kind: z.enum(STAT_KINDS),
+    currency: currency.optional(),
+    unit: z.enum(DURATION_UNITS).optional(),
+    label: text.max(60),
+    tag: text.max(48),
+  })
+  .superRefine((s, ctx) => {
+    for (const message of statProblems(s)) ctx.addIssue({ code: "custom", message, path: ["value"] });
+  });
+
+/** Key numbers on white (TECH PULSE; MARKET SIGNAL): label, optional headline, 2–4 stat tiles, source. */
+export const lightStatGridSchema = z.strictObject({
+  label: text,
+  headline: text.optional(),
+  stats: z.array(statTileSchema).min(2, "A stat grid needs 2–4 stats.").max(4, "A stat grid needs 2–4 stats."),
+  source: text,
+});
+
 const NO_SALES = /roads\s*2\s*rome|venture\s*fit/i;
 
 /** Last slide. Handle and tagline come from src/config/channel.ts; sources from the post. */
@@ -140,3 +167,5 @@ export type LightTextProps = z.infer<typeof lightTextSchema>;
 export type OutroProps = z.infer<typeof outroSchema>;
 export type LightEventListProps = z.infer<typeof lightEventListSchema>;
 export type LightFundListProps = z.infer<typeof lightFundListSchema>;
+export type StatTileProps = z.infer<typeof statTileSchema>;
+export type LightStatGridProps = z.infer<typeof lightStatGridSchema>;

@@ -8,6 +8,10 @@ import { spacing, typeScale } from "../brand/tokens";
 export const sizes = {
   /** BigNumber figure: up to 2× the headline max, never below headline min. */
   bigNumber: { max: typeScale.headline.max * 2, min: typeScale.headline.min },
+  /** StatGrid tile figure: up to 1.3× the headline max; all tiles share the largest size that fits. */
+  statNumber: { max: Math.round(typeScale.headline.max * 1.3), min: Math.round(typeScale.headline.min * 0.7) },
+  /** StatGrid tile label (2 lines max). */
+  statLabel: Math.round(typeScale.body.min * 0.9),
   /** Small text: source lines, descriptors, swipe hint. */
   caption: typeScale.label.size,
   /** Logo placeholder wordmark + subline. */

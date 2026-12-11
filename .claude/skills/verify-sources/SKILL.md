@@ -1,6 +1,6 @@
 ---
 name: verify-sources
-description: Verify a news item (funding round, event, deal, fund announcement, startup profile) against its sources before it goes into a Tech & Venture Radar data file. Use whenever research results become a post, for example inside the funding-alert skill, or when asked to check, fact-check or verify a round, figure or claim. Decides confirmed / reported / skip and records the evidence.
+description: Verify a news item (funding round, event, deal, fund announcement, startup profile, technology development and its stats) against its sources before it goes into a Tech & Venture Radar data file. Use whenever research results become a post, for example inside the funding-alert skill, or when asked to check, fact-check or verify a round, figure or claim. Decides confirmed / reported / skip and records the evidence.
 ---
 
 # Verify sources
@@ -94,6 +94,20 @@ A profile repeats many small facts, and the usual mistakes are **founder names a
 - **Competitors**: only names a source gives as competitors. Never add your own list.
 - **Disclosure**: ask (or check the project notes) whether Roads2Rome, VentureFit Lens or the channel has any relationship with the company (client, advisor, investor, partner). Any relationship → `relationship: true` with a plain disclosure text. **Paid placements are not allowed: skip.**
 
+### Developments and stats (TECH PULSE)
+
+The usual mistakes are the **status of a rule**, the **date of the development** and **stats taken from coverage instead of the original report**.
+
+- **Source types** in tech pulse files: `official` (a regulator, government, legislature, standards body or other official body), `company` (a company's own announcement or pricing page), `report` (the **original** research report) and `media`. At least 2 sources, at least one of them primary (official, company or report).
+- **Status** (regulation, policy, standards), from the official text or the body's own page, never from a headline:
+  - `proposed`: a proposal, draft, consultation or bill not yet passed. A provisional political agreement is still `proposed`.
+  - `adopted`: formally adopted, passed, signed into law or published (e.g. in the EU Official Journal), but its obligations don't apply yet (or no date is set).
+  - `in-force`: the obligations apply now. EU acts often "enter into force" weeks after publication but "apply" months or years later: the status follows when obligations **apply**. Record `effectiveDate` (with its source) only if a source states it.
+- **Date**: the date of the development itself (proposal tabled, rule adopted, price cut announced), not the article date.
+- **Stats**: every figure from the **original** source: the report itself, the regulator, the company. An article quoting a report is a lead to find the report, not a source for the number. Can't reach the original → drop the stat. Check the figure, unit, currency and the period it describes (`asOf`). Never convert currencies or compute figures (no "17 months until it applies").
+- **Who is affected / implications**: who is affected is fact (sourced, claims attributed); what it means for investors and founders is analysis and goes in `implications`.
+- **Not a development**: a product launch or feature update with no market implication → skip.
+
 ### Events (EVENT RADAR)
 
 - **Only the organizer's own site** (or its official registration page) confirms an event: name, start/end dates, city and country, registration link, organizer. A listing site, aggregator, media round-up or social post alone is **not enough → skip**.
@@ -154,6 +168,19 @@ For a fund:
 - Announced: <date>; close date: <date or not stated> (<source>)
 - People / LPs / previous fund: <names or not stated> (<source>)
 - Sources: tier 1: <…>; tier 2: <…>
+- Conflicts / open points: <none or details>
+```
+
+For a tech pulse:
+
+```
+<Topic>: CONFIRMED | SKIPPED (<reason>)
+- What changed / who / when: <…> (<source>; article date if different)
+- Status (rules): <exact wording from the official source> → <proposed | adopted | in-force>; applies from: <date or not stated> (<source>)
+- Key stats: <value, unit/currency, asOf> → <original source> (each; coverage that pointed to it, if any)
+- Who is affected: <…> (<source>)
+- Commercial / investment effect: <one sentence, analysis>
+- Sources: primary: <…>; media: <…>
 - Conflicts / open points: <none or details>
 ```
 

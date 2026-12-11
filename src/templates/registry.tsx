@@ -12,6 +12,7 @@ import { LightEventList } from "./LightEventList";
 import { LightFacts } from "./LightFacts";
 import { LightFundList } from "./LightFundList";
 import { LightRanking } from "./LightRanking";
+import { LightStatGrid } from "./LightStatGrid";
 import { LightText } from "./LightText";
 import { Outro } from "./Outro";
 import {
@@ -21,6 +22,7 @@ import {
   lightFactsSchema,
   lightFundListSchema,
   lightRankingSchema,
+  lightStatGridSchema,
   lightTextSchema,
   outroSchema,
 } from "./schemas";
@@ -39,6 +41,7 @@ export const templates = {
   LightText: { schema: lightTextSchema, kind: "data", component: LightText },
   LightEventList: { schema: lightEventListSchema, kind: "data", component: LightEventList },
   LightFundList: { schema: lightFundListSchema, kind: "data", component: LightFundList },
+  LightStatGrid: { schema: lightStatGridSchema, kind: "data", component: LightStatGrid },
   Outro: { schema: outroSchema, kind: "outro", component: Outro },
 } satisfies Record<string, Entry>;
 

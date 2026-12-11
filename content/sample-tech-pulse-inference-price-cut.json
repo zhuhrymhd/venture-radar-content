@@ -1,0 +1,100 @@
+{
+  "id": "sample-tech-pulse-inference-price-cut",
+  "date": "2026-12-01",
+  "format": "tech-pulse",
+  "caption": "Meridian cuts AI inference prices by 62%\n\nOn 1 Dec 2026, Meridian Cloud cut the list price of its large-model inference by 62% in all regions. Key figures: 10× lower cost per AI task than in early 2025; 9 months median payback on new AI features; 3,400 companies building on Meridian models.\n\nResellers of model access feel it first. Usage-priced products face price pressure, while apps using AI internally see margins widen, the index finds.\n\nOur read: For investors, favour apps with their own data over thin model wrappers. For founders, re-test features that were too costly to run.\n\nSources: Meridian Cloud pricing update; Kestrel Labs Inference Cost Index; Cloud Economics Review\n\n#TechPulse #AI #SaaS #B2BSoftware #TechNews\n",
+  "sources": [
+    {
+      "name": "Meridian Cloud pricing update",
+      "url": "https://example.com/meridian-cloud/pricing-update",
+      "date": "2026-12-01"
+    },
+    {
+      "name": "Kestrel Labs Inference Cost Index",
+      "url": "https://example.com/kestrel-labs/inference-cost-index",
+      "date": "2026-11-20"
+    },
+    {
+      "name": "Cloud Economics Review",
+      "url": "https://example.com/cloud-economics-review/meridian-price-cut",
+      "date": "2026-12-02"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Tech pulse",
+        "headline": "Meridian cuts AI inference prices by [[62%]]",
+        "highlight": "Cost shift"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Running AI models is getting [[much cheaper]]",
+        "body": "Meridian Cloud cut the list price of its large-model inference by 62% in all regions."
+      }
+    },
+    {
+      "template": "LightStatGrid",
+      "props": {
+        "label": "Key numbers",
+        "stats": [
+          {
+            "value": 62,
+            "kind": "percent",
+            "label": "cut in Meridian's inference list price",
+            "tag": "1 Dec 2026 · Meridian Cloud pricing update"
+          },
+          {
+            "value": 10,
+            "kind": "multiple",
+            "label": "lower cost per AI task than in early 2025",
+            "tag": "Nov 2026 · Kestrel Labs Inference Cost Index"
+          },
+          {
+            "value": 9,
+            "kind": "duration",
+            "unit": "months",
+            "label": "median payback on new AI features",
+            "tag": "Nov 2026 · Kestrel Labs Inference Cost Index"
+          },
+          {
+            "value": 3400,
+            "kind": "count",
+            "label": "companies building on Meridian models",
+            "tag": "1 Dec 2026 · Meridian Cloud pricing update"
+          }
+        ],
+        "source": "Meridian Cloud pricing update, 1 Dec 2026; Kestrel Labs Inference Cost Index, 20 Nov 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Who is affected",
+        "kind": "context",
+        "headline": "Resellers of model access feel it first",
+        "body": "Usage-priced products face price pressure, while apps using AI internally see margins widen, the index finds.",
+        "source": "Kestrel Labs Inference Cost Index, 20 Nov 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Cheaper inference moves value [[up to the application]]",
+        "body": "For investors, favour apps with their own data over thin model wrappers. For founders, re-test features that were too costly to run.",
+        "source": "Tech & Venture Radar analysis; Meridian Cloud pricing update"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Technology shifts that move markets, for founders, tech and VC"
+      }
+    }
+  ]
+}
