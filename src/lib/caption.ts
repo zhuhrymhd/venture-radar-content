@@ -1,10 +1,12 @@
 /**
  * Shared Instagram caption assembly for single-story formats (funding alert,
- * deal watch):
+ * deal watch, vc movement, startup spotlight):
  *
  *   <headline, no [[ ]] markup>
  *
- *   <main text: paragraphs, 50–100 words>
+ *   <main text: paragraphs, 50–100 words; spotlights 50–120>
+ *
+ *   Disclosure: <text>      (only when given; not counted)
  *
  *   Source(s): <names>      (Instagram captions can't link; URLs stay in the data file)
  *
@@ -16,10 +18,12 @@ import { ensurePeriod, wordCount } from "./text";
 
 export const CAPTION_WORDS = { min: 50, max: 100 } as const;
 
+export type WordRange = { readonly min: number; readonly max: number };
+
 export class CaptionLengthError extends Error {
-  constructor(words: number, mainText: string, fix: { short: string; long: string }) {
+  constructor(words: number, mainText: string, fix: { short: string; long: string }, range: WordRange = CAPTION_WORDS) {
     super(
-      `Caption main text has ${words} words; it must be ${CAPTION_WORDS.min}–${CAPTION_WORDS.max}. ${words < CAPTION_WORDS.min ? fix.short : fix.long}\n--- main text ---\n${mainText}`,
+      `Caption main text has ${words} words; it must be ${range.min}–${range.max}. ${words < range.min ? fix.short : fix.long}\n--- main text ---\n${mainText}`,
     );
     this.name = "CaptionLengthError";
   }
@@ -34,14 +38,20 @@ export const assembleCaption = (o: {
   sourceNames: readonly string[];
   hashtags: string[];
   fix: { short: string; long: string };
+  /** Main-text word range (default 50–100). */
+  words?: WordRange;
+  /** "Disclosure: …" line after the main text (not counted). */
+  disclosure?: string;
 }): Caption => {
+  const range = o.words ?? CAPTION_WORDS;
   const mainText = o.paragraphs.filter((p): p is string => Boolean(p)).join("\n\n");
   const words = wordCount(mainText);
-  if (words < CAPTION_WORDS.min || words > CAPTION_WORDS.max) throw new CaptionLengthError(words, mainText, o.fix);
+  if (words < range.min || words > range.max) throw new CaptionLengthError(words, mainText, o.fix, range);
   const names = [...new Set(o.sourceNames)];
   const text = [
     stripAccent(o.headline),
     mainText,
+    ...(o.disclosure ? [`Disclosure: ${ensurePeriod(o.disclosure)}`] : []),
     `${names.length > 1 ? "Sources" : "Source"}: ${names.join("; ")}`,
     o.hashtags.join(" "),
   ].join("\n\n");

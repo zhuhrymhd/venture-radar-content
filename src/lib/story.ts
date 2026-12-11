@@ -1,6 +1,6 @@
 /**
  * Build helpers shared by the single-story formats (funding alert, deal watch,
- * vc movement): post ids, copy guards, chips, name lists, the Analysis slide and
+ * vc movement, startup spotlight): post ids, copy guards, chips, name lists, the Analysis slide and
  * the final post. Pure (no file access).
  */
 
@@ -62,7 +62,7 @@ export const nameList = (names: readonly string[], max = 3) =>
   names.length > max ? `${names.slice(0, max).join(", ")} + ${names.length - max} more` : names.join(", ");
 
 /** "Analysis" slide (opinion), sourced to our analysis and the first source. */
-export const analysisSlide = (analysis: { headline: string; body: string }, sources: readonly TypedSource[]): Slide => ({
+export const analysisSlide = (analysis: { headline: string; body: string }, sources: readonly Pick<TypedSource, "name">[]): Slide => ({
   template: "LightText",
   props: {
     label: "Analysis",
@@ -79,7 +79,8 @@ export const storyPost = (o: {
   postDate: string;
   formatId: string;
   caption: Caption;
-  sources: readonly TypedSource[];
+  /** Any typed source (official / media, or the spotlight's company / official / media). */
+  sources: readonly Pick<TypedSource, "name" | "url" | "date">[];
   slides: Slide[];
 }): BuiltStory => ({
   postId: o.postId,

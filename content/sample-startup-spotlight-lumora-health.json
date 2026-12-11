@@ -1,0 +1,104 @@
+{
+  "id": "sample-startup-spotlight-lumora-health",
+  "date": "2026-12-02",
+  "format": "startup-spotlight",
+  "caption": "Meet Lumora Health, the software putting urgent scans first\n\nLumora Health raised €28M in a Series A round led by Brightwater Ventures on 2 Dec 2026. Founded in 2022 by CEO Eva Janssen (a former radiologist) and CTO Tomas Brandt, Lumora Health is based in Utrecht, the Netherlands. It has raised €36M to date.\n\nUrgent findings can wait days for a radiologist as scan backlogs grow, Health Systems Review reports. Lumora's software flags urgent X-rays to read first, the company says. Hospitals pay a yearly licence per site, the company says. It serves customers in the Netherlands, Germany and Belgium.\n\nOur read: Hospitals now pay for software that saves radiologist time, so revenue in this category is getting more predictable.\n\nSources: Lumora Health press release; Brightwater Ventures announcement; Health Systems Review\n\n#StartupSpotlight #Startups #HealthTech #AI #SeriesA #EuropeanStartups\n",
+  "sources": [
+    {
+      "name": "Lumora Health press release",
+      "url": "https://example.com/lumora-health/series-a",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "Brightwater Ventures announcement",
+      "url": "https://example.com/brightwater/lumora",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "Health Systems Review",
+      "url": "https://example.com/health-systems-review/scan-backlogs",
+      "date": "2026-11-20"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Startup spotlight",
+        "headline": "Meet Lumora Health, the software [[putting urgent scans first]]",
+        "highlight": "Series A, December 2026"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Urgent scans can wait [[days]] for a radiologist",
+        "body": "Urgent findings can wait days for a radiologist as scan backlogs grow, Health Systems Review reports."
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "How it works",
+        "kind": "context",
+        "headline": "Lumora's software flags urgent X-rays to read first, the company says.",
+        "body": "Hospitals pay a yearly licence per site, the company says.",
+        "source": "Lumora Health press release, 2 Dec 2026"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Startup spotlight",
+        "chips": [
+          "Healthtech",
+          "AI"
+        ],
+        "money": {
+          "amount": 36000000,
+          "currency": "EUR"
+        },
+        "moneyLabel": "Raised to date",
+        "facts": [
+          {
+            "label": "Founded",
+            "value": "2022"
+          },
+          {
+            "label": "HQ",
+            "value": "Utrecht, Netherlands"
+          },
+          {
+            "label": "Founders",
+            "value": "Eva Janssen (CEO), Tomas Brandt (CTO)"
+          },
+          {
+            "label": "Last round",
+            "value": "Series A · €28M · Dec 2026"
+          },
+          {
+            "label": "Markets",
+            "value": "Netherlands, Germany, Belgium"
+          }
+        ],
+        "source": "Lumora Health press release, 2 Dec 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Radiology triage is moving from pilot to [[budget line]]",
+        "body": "Hospitals now pay for software that saves radiologist time, so revenue in this category is getting more predictable.",
+        "source": "Tech & Venture Radar analysis; Lumora Health press release"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Startups worth knowing for founders, tech and VC"
+      }
+    }
+  ]
+}

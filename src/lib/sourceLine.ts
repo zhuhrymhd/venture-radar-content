@@ -1,9 +1,12 @@
 import { formatDate } from "./dates";
 import type { TypedSource } from "./dataFile";
 
-/** Data-slide source line: official sources first; names sharing a date are grouped: "A; B, 9 Dec 2026". */
-export const sourceLine = (sources: readonly TypedSource[]) => {
-  const sorted = [...sources].sort((a, b) => (a.type === b.type ? 0 : a.type === "official" ? -1 : 1));
+type LineSource = { name: string; date: string; type: string };
+const mediaLast = (a: LineSource, b: LineSource) => (a.type === "media" ? 1 : 0) - (b.type === "media" ? 1 : 0);
+
+/** Data-slide source line: official (and company) sources first, media last; names sharing a date are grouped: "A; B, 9 Dec 2026". */
+export const sourceLine = (sources: readonly LineSource[]) => {
+  const sorted = [...sources].sort(mediaLast);
   const groups: { date: string; names: string[] }[] = [];
   for (const s of sorted) {
     const g = groups.find((x) => x.date === s.date);

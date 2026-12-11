@@ -1,4 +1,4 @@
-/** Shared helpers for the format CLIs (funding, deal, fund, week, events). */
+/** Shared helpers for the format CLIs (funding, deal, fund, spotlight, week, events). */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -59,6 +59,8 @@ export const KNOWN_ERRORS = [
   "DuplicateError",
   "DealDuplicateError",
   "FundDuplicateError",
+  "SpotlightDuplicateError",
+  "FundingAlertLinkError",
 ];
 
 export const failFromError = (e: unknown): never => {

@@ -31,7 +31,8 @@ export const darkHeroSchema = z.strictObject({
 /** McKinsey slide-2 style statement. No logo. */
 export const darkStatementSchema = z.strictObject({
   headline: text,
-  highlight: text,
+  /** Phrase on the highlight block. Optional (STARTUP SPOTLIGHT may show the problem without one). */
+  highlight: text.optional(),
   body: text,
 });
 
@@ -49,9 +50,13 @@ export const lightFactsSchema = z
     body: text.optional(),
     source: text,
   })
-  .refine((p) => Boolean(p.money) !== Boolean(p.figureText), {
-    message: 'Set exactly one of "money" (a structured amount) or "figureText" ("Undisclosed").',
+  .refine((p) => !(p.money && p.figureText), {
+    message: 'Set at most one of "money" (a structured amount) or "figureText" ("Undisclosed").',
     path: ["money"],
+  })
+  .refine((p) => Boolean(p.money || p.figureText) || !p.moneyLabel, {
+    message: '"moneyLabel" labels the big number: set "money" or "figureText", or leave the label out (a slide without a big number).',
+    path: ["moneyLabel"],
   });
 
 /** Ranking on white. Use {{total}} / {{count}} in the headline for computed values. */
@@ -119,6 +124,12 @@ export const outroSchema = z.strictObject({
     .optional(),
   /** Short summary instead of listing every source name (e.g. "Organizer websites"). Full list stays in the post JSON. */
   sourcesSummary: text.max(120).optional(),
+  /**
+   * Disclosure line above the sources (STARTUP SPOTLIGHT, when Roads2Rome, VentureFit
+   * Lens or the channel has a relationship with the company). The only place those
+   * names may appear on the Outro.
+   */
+  disclosure: text.max(140).optional(),
 });
 
 export type DarkHeroProps = z.infer<typeof darkHeroSchema>;

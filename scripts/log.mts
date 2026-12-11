@@ -1,12 +1,13 @@
 /**
- * Post log maintenance (funding, deal and fund logs).
+ * Post log maintenance (funding, deal, fund and spotlight logs).
  *
  *   npm run log:published -- <post-id> [--date=YYYY-MM-DD] [--log=<path>]
  *
- * Marks a funding alert, deal or fund post as published after it has been
- * posted on Instagram (status rendered → published, published_date = --date or
- * today). The post id picks the log: "-deal-watch-" → deal log, "-vc-movement-"
- * → fund log, otherwise the funding log; ids starting with "sample-" use the
+ * Marks a funding alert, deal, fund or spotlight post as published after it has
+ * been posted on Instagram (status rendered → published, published_date = --date
+ * or today). The post id picks the log: "-deal-watch-" → deal log,
+ * "-vc-movement-" → fund log, "-startup-spotlight-" → spotlight log, otherwise
+ * the funding log; ids starting with "sample-" use the
  * matching sample log.
  */
 
@@ -14,6 +15,7 @@ import { join, relative, resolve } from "node:path";
 import { DEAL_LOG, markDealPublished, SAMPLE_DEAL_LOG } from "../src/lib/dealLog";
 import { FUND_LOG, markFundPublished, SAMPLE_FUND_LOG } from "../src/lib/fundLog";
 import { FUNDING_LOG, markPublished, SAMPLE_FUNDING_LOG } from "../src/lib/fundingLog";
+import { markSpotlightPublished, SAMPLE_SPOTLIGHT_LOG, SPOTLIGHT_LOG } from "../src/lib/spotlightLog";
 
 const ROOT = join(import.meta.dirname, "..");
 const [command, postId, ...rest] = process.argv.slice(2);
@@ -33,6 +35,7 @@ if (command !== "published" || !postId) {
 const LOGS = [
   { format: "deal-watch", log: DEAL_LOG, sample: SAMPLE_DEAL_LOG, mark: markDealPublished },
   { format: "vc-movement", log: FUND_LOG, sample: SAMPLE_FUND_LOG, mark: markFundPublished },
+  { format: "startup-spotlight", log: SPOTLIGHT_LOG, sample: SAMPLE_SPOTLIGHT_LOG, mark: markSpotlightPublished },
 ];
 const funding = { format: "funding-alert", log: FUNDING_LOG, sample: SAMPLE_FUNDING_LOG, mark: markPublished };
 

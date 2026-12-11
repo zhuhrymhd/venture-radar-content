@@ -56,7 +56,8 @@ test("undisclosed value: no number on the facts slide or in the caption", () => 
   const base = { label: "Deal watch", facts: [{ label: "A", value: "B" }, { label: "C", value: "D" }], source: "S" };
   assert.ok(lightFactsSchema.safeParse({ ...base, figureText: "Undisclosed" }).success);
   assert.ok(!lightFactsSchema.safeParse({ ...base, figureText: "$5M" }).success);
-  assert.ok(!lightFactsSchema.safeParse({ ...base }).success);
+  // No big number at all is allowed since STARTUP SPOTLIGHT (deal posts always set one, checked above), but a label alone is not.
+  assert.ok(!lightFactsSchema.safeParse({ ...base, moneyLabel: "Deal value" }).success);
   assert.ok(!lightFactsSchema.safeParse({ ...base, figureText: "Undisclosed", money: { amount: 1, currency: "USD" } }).success);
   // {{value}} can't be used when nothing was disclosed.
   assert.throws(() => validate("undisclosed", (d) => (d.copy.headline = "{{acquirer}} buys {{target}} for [[{{value}}]]")), /undisclosed/);

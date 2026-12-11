@@ -75,8 +75,8 @@ export const FUND_STAGES = {
 export type FundStage = keyof typeof FUND_STAGES;
 export const FUND_STAGE_IDS = Object.keys(FUND_STAGES) as [FundStage, ...FundStage[]];
 
-/** Fund region focus: the channel regions plus "global". */
-export const GLOBAL_REGION = "global" as const;
+/** Fund region focus: the channel regions plus "global" (defined with the regions). */
+export { GLOBAL_REGION } from "./funding";
 
 /** Outro tagline for fund posts. */
 export const FUND_OUTRO_TAGLINE = "New funds and capital moves for founders, tech and VC";

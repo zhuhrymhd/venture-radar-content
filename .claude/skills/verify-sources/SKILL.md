@@ -1,6 +1,6 @@
 ---
 name: verify-sources
-description: Verify a news item (funding round, event, deal, fund announcement) against its sources before it goes into a Tech & Venture Radar data file. Use whenever research results become a post, for example inside the funding-alert skill, or when asked to check, fact-check or verify a round, figure or claim. Decides confirmed / reported / skip and records the evidence.
+description: Verify a news item (funding round, event, deal, fund announcement, startup profile) against its sources before it goes into a Tech & Venture Radar data file. Use whenever research results become a post, for example inside the funding-alert skill, or when asked to check, fact-check or verify a round, figure or claim. Decides confirmed / reported / skip and records the evidence.
 ---
 
 # Verify sources
@@ -80,6 +80,20 @@ The key checks are the **size type** and **target vs closed**. Most fund mistake
 - **People, LPs, previous fund**: only names and figures a source states, each with its source index. Never list LPs from memory or from earlier funds.
 - **Strategy**: the firm's own stated strategy or a quote, attributed ("Jane Doe said …"), with its source. Your own reading goes in `context.analysis`.
 
+### Startup profiles (STARTUP SPOTLIGHT)
+
+A profile repeats many small facts, and the usual mistakes are **founder names and roles**, the **founding year** and the **total raised**. Check each against a source and record which one.
+
+- **Source types** in spotlight files: `company` (the company's own site, blog, press release, founders' posts), `official` (another party's own announcement: an investor, customer, partner, award organiser, company registry) and `media`. At least one source must not be the company's.
+- **Founders**: names and roles exactly as the company's team page, a registry or a reputable profile states them. Co-founders who left are not listed as founders unless a source still calls them that. A founder's background only if a source states it.
+- **Founding year**: from the company's own site or a registry (e.g. Companies House, KvK, Handelsregister). Media often confuse the founding year with the launch or incorporation year: if sources differ, prefer the registry and note the conflict.
+- **Total raised**: only a figure a source states as the total ("has raised €36M to date"). **Never add rounds together yourself.** No stated total → leave `totalRaised` out (the slide shows "Not disclosed").
+- **Last round**: as for funding alerts (amount and currency as stated, stage, lead, announcement date). If we posted a FUNDING ALERT on it, link its post id (`fundingAlert`): the build checks the round against the funding log.
+- **Hook**: a real event within the last 30 days, with its own source (round, launch, expansion, notable customer, partnership, award). No recent, sourced hook → skip.
+- **Company claims**: the problem, how the product works, the business model, traction and customer lists often come only from the company's marketing. Use an independent source where one exists; otherwise the text must attribute it ("the company says", "according to <Company>"). Unverifiable metrics ("10x faster", "used by thousands") → leave out.
+- **Competitors**: only names a source gives as competitors. Never add your own list.
+- **Disclosure**: ask (or check the project notes) whether Roads2Rome, VentureFit Lens or the channel has any relationship with the company (client, advisor, investor, partner). Any relationship → `relationship: true` with a plain disclosure text. **Paid placements are not allowed: skip.**
+
 ### Events (EVENT RADAR)
 
 - **Only the organizer's own site** (or its official registration page) confirms an event: name, start/end dates, city and country, registration link, organizer. A listing site, aggregator, media round-up or social post alone is **not enough → skip**.
@@ -143,4 +157,18 @@ For a fund:
 - Conflicts / open points: <none or details>
 ```
 
+For a startup spotlight:
 
+```
+<Company>: CONFIRMED | SKIPPED (<reason>)
+- Hook: <type, what happened, date> (<source>)
+- Founded: <year> (<source>; conflicts if any)
+- Founders / roles: <names (roles)> (<source>)
+- HQ: <city, country> (<source>)
+- Total raised: <as stated, or not stated> (<source>); last round: <stage, amount, date, lead> (<source>; funding alert <post id> if linked)
+- Problem / solution / business model: <independent or company-only → attributed> (<source>)
+- Traction / customers / competitors: <as stated or none> (<source>)
+- Disclosure: <none, or the relationship>
+- Sources: company: <…>; independent: <…>
+- Conflicts / open points: <none or details>
+```

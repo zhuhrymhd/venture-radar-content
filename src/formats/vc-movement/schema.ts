@@ -11,7 +11,7 @@
 
 import { z } from "zod";
 import { CLOSE_SIZE_TYPES, FIRM_TYPE_IDS, FUND_STAGE_IDS, GLOBAL_REGION, SIZE_TYPE_IDS, SIZE_TYPES, SIZE_WORDING } from "../../config/funds";
-import { REGION_IDS } from "../../config/funding";
+import { REGION_OR_GLOBAL_IDS, type RegionOrGlobal } from "../../config/funding";
 import { SECTOR_IDS } from "../../config/sectors";
 import {
   checkReportedRule,
@@ -36,8 +36,8 @@ const money = z.strictObject({ amount: z.number().positive(), currency });
 
 const unique = <T>(a: T[]) => new Set(a).size === a.length;
 
-export const FUND_REGION_IDS = [...REGION_IDS, GLOBAL_REGION] as const;
-export type FundRegion = (typeof FUND_REGION_IDS)[number];
+export const FUND_REGION_IDS = REGION_OR_GLOBAL_IDS;
+export type FundRegion = RegionOrGlobal;
 
 export const fundDataSchema = z
   .strictObject({

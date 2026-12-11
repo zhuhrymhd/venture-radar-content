@@ -1,0 +1,95 @@
+{
+  "sample": true,
+  "company": {
+    "name": "Sabkha Labs",
+    "website": "https://example.com/sabkha-labs",
+    "hq": {
+      "city": "Abu Dhabi",
+      "country": "United Arab Emirates"
+    },
+    "foundedYear": 2023,
+    "founders": [
+      {
+        "name": "Mariam Al Nuaimi",
+        "role": "CEO"
+      },
+      {
+        "name": "Karim Haddad",
+        "role": "CTO"
+      }
+    ],
+    "profileSource": 0
+  },
+  "hook": {
+    "type": "customer",
+    "date": "2026-12-05",
+    "text": "Al Waha Utilities said it will deploy Sabkha Labs' leak detection across its Abu Dhabi network.",
+    "highlight": "First utility-wide rollout",
+    "source": 1
+  },
+  "problem": {
+    "text": "Gulf networks lose much of their costly desalinated water to leaks, Gulf Infrastructure Weekly reports.",
+    "source": 2
+  },
+  "solution": {
+    "text": "Sabkha Labs' acoustic sensors find pipe leaks early, the company says.",
+    "source": 0
+  },
+  "businessModel": {
+    "text": "Utilities pay per kilometre of pipe monitored, the company says.",
+    "source": 0
+  },
+  "funding": {
+    "lastRound": {
+      "stage": "seed",
+      "amount": {
+        "amount": 3000000,
+        "currency": "USD"
+      },
+      "date": "2026-04-14",
+      "leadInvestors": ["Dhow Ventures"],
+      "source": 0
+    }
+  },
+  "markets": {
+    "regions": ["middle-east"],
+    "countries": ["United Arab Emirates", "Oman"],
+    "sectors": ["climate", "hardware"],
+    "source": 0
+  },
+  "context": {
+    "whyWatch": {
+      "headline": "Water loss is becoming a [[procurement priority]] in the Gulf",
+      "body": "A network-wide rollout tests the product at scale, and utility contracts tend to run for years."
+    }
+  },
+  "disclosure": {
+    "relationship": true,
+    "text": "Roads2Rome advised Sabkha Labs on its 2026 seed round."
+  },
+  "copy": {
+    "headline": "Meet {{company}}, finding [[leaks before they surface]]",
+    "statement": "Desalinated water is costly, and [[leaks waste it]]",
+    "highlight": "Every leak is lost money"
+  },
+  "sources": [
+    {
+      "name": "Sabkha Labs website",
+      "url": "https://example.com/sabkha-labs/about",
+      "date": "2026-12-05",
+      "type": "company"
+    },
+    {
+      "name": "Al Waha Utilities announcement",
+      "url": "https://example.com/al-waha/sabkha",
+      "date": "2026-12-05",
+      "type": "official"
+    },
+    {
+      "name": "Gulf Infrastructure Weekly",
+      "url": "https://example.com/giw/water-loss",
+      "date": "2026-11-28",
+      "type": "media"
+    }
+  ]
+}

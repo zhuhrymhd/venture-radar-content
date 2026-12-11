@@ -91,7 +91,10 @@ export const checkSourceRefs = (issue: Issue, refs: [(string | number)[], number
   }
 };
 
-/** Headline with exactly one accent; statement ↔ highlight; analysis markup; isUpdate ↔ updateReason. */
+/**
+ * Headline with exactly one accent; statement ↔ highlight (unless
+ * `highlightOptional`); analysis markup; isUpdate ↔ updateReason.
+ */
 export const checkStoryCopy = (
   issue: Issue,
   d: {
@@ -100,6 +103,7 @@ export const checkStoryCopy = (
     isUpdate?: boolean;
     updateReason?: string;
   },
+  opts: { highlightOptional?: boolean } = {},
 ) => {
   const n = accentCount(d.copy.headline);
   if (n !== 1) issue(["copy", "headline"], n < 0 ? "Unbalanced [[ ]] in headline." : `Headline needs exactly one [[accent]] phrase, found ${n}.`);
@@ -107,7 +111,7 @@ export const checkStoryCopy = (
   if (d.context.analysis && accentCount(d.context.analysis.headline) < 0) {
     issue(["context", "analysis", "headline"], "Unbalanced [[ ]] in analysis headline.");
   }
-  if (d.copy.statement && !d.copy.highlight) issue(["copy", "highlight"], "copy.statement needs copy.highlight (the phrase on the highlight block).");
+  if (d.copy.statement && !d.copy.highlight && !opts.highlightOptional) issue(["copy", "highlight"], "copy.statement needs copy.highlight (the phrase on the highlight block).");
   if (d.copy.highlight && !d.copy.statement) issue(["copy", "highlight"], "copy.highlight is only used with copy.statement. Add a statement or remove it.");
   if (d.isUpdate && !d.updateReason) issue(["updateReason"], 'isUpdate: true needs an "updateReason".');
   if (d.updateReason && !d.isUpdate) issue(["isUpdate"], "updateReason is set but isUpdate is not true.");

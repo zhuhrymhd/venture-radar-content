@@ -60,11 +60,13 @@ data/funding/<file>.json ─ funding-alert ─┐
 data/funding-log.csv + data/fund-log.csv + data/fx/ ─ week-in-vc ─┤
 data/deals/<file>.json ─ deal-watch ──────┤
 data/funds/<file>.json ─ vc-movement ─────┼→ content/<post-id>.json + caption → render → out/<post-id>/
+data/spotlights/<file>.json ─ startup-spotlight ─┤
 data/events/<file>.json ─ event-radar ────┘            ↓ templates (src/templates) ← components (src/components)
                                                                                    ← background loop (public/backgrounds)
 funding-alert renders add a row to data/funding-log.csv, which feeds week-in-vc.
 deal-watch renders add a row to data/deal-log.csv (separate log).
 vc-movement renders add a row to data/fund-log.csv, which feeds week-in-vc's "New funds this week" slide.
+startup-spotlight renders add a row to data/spotlight-log.csv (12-month repeat rule); a spotlight can link the funding alert it builds on (checked against data/funding-log.csv).
 ```
 
 | Step | Folder | Status |
@@ -79,9 +81,11 @@ vc-movement renders add a row to data/fund-log.csv, which feeds week-in-vc's "Ne
 | 8 | `src/formats/deal-watch/`: acquisitions, mergers, IPOs, SPAC listings, secondary sales → carousel + caption, deal log + 180-day duplicate check, skill `deal-watch` (`npm run deal:build` / `deal:post`); shared single-story modules in `src/lib/` | ✅ done |
 | 9 | `src/formats/vc-movement/`: new VC funds, fund closes, new CVC arms, institutional / sovereign tech commitments → carousel + caption, fund log + 180-day duplicate check, skill `vc-movement` (`npm run fund:build` / `fund:post`); `LightFundList` template + "New funds this week" slide in THE WEEK IN VC | ✅ done |
 
-**Phase 1 (steps 1–9, extended with DEAL WATCH and VC MOVEMENT) is done.** Phase 2 = reels and static posts (not in scope yet).
+| 10 | `src/formats/startup-spotlight/`: profile of one technology company with a recent, sourced hook → carousel + caption (50–120 words), company claims attributed, superlatives guard, disclosure line, spotlight log + 12-month repeat rule, skill `startup-spotlight` (`npm run spotlight:build` / `spotlight:post`); LightFacts without a BigNumber, Outro disclosure | ✅ done |
 
-**Shared modules** (`src/lib/`, used by funding alert, deal watch and vc movement; new formats reuse them instead of copying): `text.ts` (word/sentence count, `listJoin`, `listWithOthers`), `caption.ts` (50–100-word caption assembly, facts / "Why it matters:" / "Our read:" paragraphs, sources line), `hashtags.ts` (curated picker), `dataFile.ts` (zod field helpers incl. `hq`, `oneLiner`, `sourced`; official/media source schema; file-name and sample rules; slugs; shared copy, source-index and "reportedly" rules; `validateStoryFile`), `story.ts` (post id, copy placeholders + typed-figure and copy guards, chips, name lists, Analysis slide, post assembly), `sourceLine.ts` (data-slide source line, primary source), `csvLog.ts` (CSV post log: read, upsert, `markPublished`, shared duplicate window), `copyGuard.ts`, `placeholders.ts`.
+**Phase 1 (steps 1–10, extended with DEAL WATCH, VC MOVEMENT and STARTUP SPOTLIGHT) is done.** Phase 2 = reels and static posts (not in scope yet).
+
+**Shared modules** (`src/lib/`, used by funding alert, deal watch, vc movement and startup spotlight; new formats reuse them instead of copying): `text.ts` (word/sentence count, `listJoin`, `listWithOthers`), `wording.ts` (region, country and sector wording in running text), `caption.ts` (caption assembly with a word range (default 50–100), facts / "Why it matters:" / "Our read:" paragraphs, optional disclosure line, sources line), `hashtags.ts` (curated picker), `dataFile.ts` (zod field helpers incl. `hq`, `oneLiner`, `sourced`; official/media source schema; file-name and sample rules; slugs; shared copy, source-index and "reportedly" rules; `validateStoryFile`), `story.ts` (post id, copy placeholders + typed-figure and copy guards, chips, name lists, Analysis slide, post assembly), `sourceLine.ts` (data-slide source line, primary source), `csvLog.ts` (CSV post log: read, upsert, `markPublished`, shared duplicate window), `fundingLog.ts` / `dealLog.ts` / `fundLog.ts` / `spotlightLog.ts` (logs + duplicate rules), `copyGuard.ts` (hype words; formats can pass extra word lists, e.g. the spotlight superlatives), `placeholders.ts`.
 
 ### Background loop (dark slides)
 
@@ -131,7 +135,7 @@ All components are typed, read colours/fonts/sizes only from `tokens.ts` (via `t
 
 **Motion.** Fade + 20px rise, ease-out, lines and rows staggered by 4 frames. Highlight blocks wipe in left to right, then show their text. Entrances finish within about 1.2–1.4s, then hold. All timing lives in `src/lib/motion.ts`.
 
-**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` fails as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags, log status; week in vc: <3 rounds, missing FX, mixed-currency ranking, computed figures; event radar: 6-week window, officialUrl, duplicates, pagination, caption; deal watch: undisclosed value, figure-type labels, status wording, cross-border regions, 180-day duplicate rule, reportedly rule, deal log; vc movement: caption and headline / statement wording per size type ("raised" never for a target), BigNumber label per size type, undisclosed size, duplicate rule with and without isUpdate, people / LPs only when sourced, fund log, log:published routing, Week in VC funds slide only with fund rows).
+**Showcases** (Studio → Components): `Components-Dark-4x5`, `Components-Light-4x5`, `Components-Light-Ranking-4x5`. **Tests:** `npm test` renders `Test-HeadlineFit` (auto-fit, accent, money, totals/fx, ranking, placeholders, carousel validation), checks that `Test-HeadlineOverflow` fails as expected, then runs `tests/*.test.mts` (funding alert: caption, copy guard, duplicates, reportedly rule, conditional slides, hashtags, log status; week in vc: <3 rounds, missing FX, mixed-currency ranking, computed figures; event radar: 6-week window, officialUrl, duplicates, pagination, caption; deal watch: undisclosed value, figure-type labels, status wording, cross-border regions, 180-day duplicate rule, reportedly rule, deal log; vc movement: caption and headline / statement wording per size type ("raised" never for a target), BigNumber label per size type, undisclosed size, duplicate rule with and without isUpdate, people / LPs only when sourced, fund log, log:published routing, Week in VC funds slide only with fund rows; startup spotlight: missing / stale hook fails, unattributed superlatives fail, company-only claims attributed, independent source required, disclosure line when relationship = true (paid placements fail), LightFacts without a BigNumber, 12-month duplicate rule, caption 50–120 words, funding-alert link, spotlight log).
 
 ### Templates (`src/templates/`)
 
@@ -140,11 +144,11 @@ Each template is a full 1080×1350 slide built only from components. Props are z
 | Template | Background | Contents (props) |
 |---|---|---|
 | `DarkHero` | video | Slide 1 only. Logo, `label`, `headline` (`[[accent]]`), optional `highlight`, SwipeHint. Nothing else. |
-| `DarkStatement` | video | `headline` + `highlight` (phrase on a block, subhead size) + short `body` (max 3 lines). No logo. |
-| `LightFacts` | white | `label`, optional `chips` (≤3), `money` (BigNumber) **or** `figureText: "Undisclosed"` (deals with no disclosed value; the only allowed text) + `moneyLabel`, `facts` (2–7 rows; fund posts use up to 7, other formats up to 5), optional `body`, `source`. Label + chips sit at the top; the BigNumber + rows (+ body) block is centred vertically in the space above the source line, which stays pinned at the bottom (a full slide lays out as before). |
+| `DarkStatement` | video | `headline` + optional `highlight` (phrase on a block, subhead size; the news formats always set one) + short `body` (max 3 lines). No logo. |
+| `LightFacts` | white | `label`, optional `chips` (≤3), optional big number: `money` (BigNumber) **or** `figureText: "Undisclosed"` (deals with no disclosed value; the only allowed text) + `moneyLabel`; with neither (a spotlight with no stated total raised) the slide has no big number and `moneyLabel` is rejected, `facts` (2–7 rows; fund posts use up to 7, other formats up to 5), optional `body`, `source`. Label + chips sit at the top; the BigNumber + rows (+ body) block is centred vertically in the space above the source line, which stays pinned at the bottom (a full slide lays out as before). |
 | `LightRanking` | white | `label`, `headline` (use `{{total}}` / `{{count}}`), `items` (1–5, sorted in code), optional `fx`, `source`. The FX source is appended to the source line. |
 | `LightText` | white | `label`, `kind` (`"context"` or `"analysis"`), `headline`, `body` (block centred vertically), `source` (pinned at the bottom). `kind: "analysis"` requires a label starting with "Analysis". |
-| `Outro` | video | Last slide only. Logo, tagline (default from `src/config/channel.ts`), "Follow @handle" (only when `channel.handle` is set in `channel.ts`; it is `null` until the account exists, and the line is hidden), and the post's source names. Optional `tagline` override; optional `sourcesSummary` (≤ 120 chars) replaces the list of source names when it would be too long (full list stays in the post JSON). Roads2Rome / VentureFit Lens mentions are rejected. |
+| `Outro` | video | Last slide only. Logo, tagline (default from `src/config/channel.ts`), "Follow @handle" (only when `channel.handle` is set in `channel.ts`; it is `null` until the account exists, and the line is hidden), and the post's source names. Optional `tagline` override; optional `sourcesSummary` (≤ 120 chars) replaces the list of source names when it would be too long (full list stays in the post JSON); optional `disclosure` (≤ 140 chars) adds a "Disclosure: …" line above the sources (STARTUP SPOTLIGHT relationships). Roads2Rome / VentureFit Lens mentions are rejected in the tagline; they may appear only in a disclosure. |
 | `LightEventList` | white | `label`, `events` (1–4: name, startDate, endDate, city, country, audience chip text), `source`. |
 | `LightFundList` | white | `label`, `headline`, `funds` (1–5: firm, fund, sizeType label, optional `money`), `source`. Rows keep the given order (never ranked) and there is no total. |
 
@@ -194,7 +198,7 @@ About 1 minute for a 5-slide post. **Studio** (→ Carousel): `Slide` (one slide
 2. `npm run funding:build -- data/funding/<file>.json`: validates the data, runs the duplicate check, writes `content/<post-id>.json` (post id `<date>-funding-alert-<slug>`) and `out/<post-id>/caption.txt`. No render. Review the caption here.
 3. `npm run funding:post -- data/funding/<file>.json`: build + render + caption. Output in `out/<post-id>/`: `slide-NN.mp4`, `cover.png`, `contact-sheet.png`, `caption.txt`.
 4. Only after a successful render, a row goes into `data/funding-log.csv` with `status: rendered` (commit it with the data file and content JSON). Re-rendering the same post replaces its row (a `published` status and date are kept).
-5. After the post is live on Instagram, a human (or an agent asked to) runs `npm run log:published -- <post-id>` (works for deal and fund posts too: it picks the deal or fund log from the post id) (`--date=YYYY-MM-DD`, default today) to set `status: published` and `published_date`.
+5. After the post is live on Instagram, a human (or an agent asked to) runs `npm run log:published -- <post-id>` (works for deal, fund and spotlight posts too: it picks the matching log from the post id) (`--date=YYYY-MM-DD`, default today) to set `status: published` and `published_date`.
 
 Samples (`data/funding/sample-<slug>.json` with `"sample": true`) use fictional data and log to `out/funding-log.sample.csv`, never the real log.
 
@@ -345,6 +349,48 @@ Samples (`data/funds/sample-<slug>.json`, `"sample": true`, fictional) log to `o
 
 **Duplicate rule:** same firm + same fund (ignoring case and punctuation) + same size type, announced within **180 days** of a logged row → fail, unless `"isUpdate": true` with an `"updateReason"`. A size-type change (first close → final close) is a valid update: it is not blocked, and the build lists the earlier post so the data file can say so.
 
+### STARTUP SPOTLIGHT format (`src/formats/startup-spotlight/`)
+
+A profile of one interesting technology company. It answers: what problem does it solve, what technology or business model, who founded it, where it is based, has it raised capital, which markets it serves, and why the investment community should pay attention. **It must never become advertising for the company**: company claims are attributed, superlatives are rejected, relationships are disclosed and **paid placements are not allowed at all**. Each spotlight is its own post. Same patterns as the other single-story formats: agents fill in one data file; the format builds the carousel JSON and the caption.
+
+**Workflow**
+1. Write `data/spotlights/<YYYY-MM-DD>-<company-slug>.json` (date = post date; slug = company name).
+2. `npm run spotlight:build -- data/spotlights/<file>.json`: validates (incl. the hook's age, attribution and disclosure), runs the 12-month duplicate check, checks a linked funding alert against `data/funding-log.csv`, writes `content/<post-id>.json` (post id `<date>-startup-spotlight-<slug>`) and `out/<post-id>/caption.txt`. No render.
+3. `npm run spotlight:post -- data/spotlights/<file>.json`: build + render + caption. Only after a successful render, a row goes into `data/spotlight-log.csv` with `status: rendered` (re-rendering replaces the row and keeps a `published` status).
+4. After the post is live, `npm run log:published -- <post-id>`.
+
+Samples (`data/spotlights/sample-<slug>.json`, `"sample": true`, fictional) log to `out/spotlight-log.sample.csv` and check funding-alert links against `data/samples/week-in-vc/funding-log.csv`: `sample-lumora-health` (funding hook, total raised, linked sample funding alert), `sample-sabkha-labs` (customer hook, no known total, disclosure).
+
+**Data fields** (zod, `schema.ts`; unknown fields are rejected; vocabulary in `src/config/spotlight.ts`)
+
+| Field | Rules |
+|---|---|
+| `company { name, website, hq, foundedYear, founders[], profileSource, employees? }` | `founders[] { name, role (≤ 30 chars), background? { text, source } }` (1–4; background = short lowercase phrase, "a former radiologist"); `profileSource` = the source index for founding year, HQ and founders' names and roles; `employees { count, source }` optional |
+| `hook { type, date, text?, highlight, source }` | **required: no hook, no spotlight.** `type`: `funding`, `launch`, `expansion`, `customer`, `partnership`, `award`; `date` within **30 days** before the post date; `text` = one factual sentence (not for `funding`: that sentence is built from `funding.lastRound`, whose date must equal `hook.date`); `highlight` = the hook in a few words for slide 1 (≤ 32 chars, no typed amounts) |
+| `problem`, `solution`, `businessModel` | `{ text, source }`, short (problem ≤ 160, solution ≤ 75 (a full sentence: it is the How it works headline), business model ≤ 140 chars). **A claim whose source is the company's own must be attributed in the text** ("the company says", "according to <Company>") |
+| `traction { customers?, facts[] }` | optional: `customers { names (1–6), source }` (named only by the company → "Customers named by the company include …"); `facts[]` (≤ 3, metrics / partnerships, `{ text, source }`, attributed if company-only) |
+| `funding { totalRaised?, lastRound? }` | optional (leave out when nothing is disclosed); `totalRaised { amount, currency, source }` only if a source states the total (never add rounds up; it must include the last round); `lastRound { stage, amount (money or "undisclosed"), date, leadInvestors, source, fundingAlert? }`; `fundingAlert` = post id of our funding alert on the round: the build fails if it isn't in the funding log or disagrees on company, stage, amount, currency or date |
+| `markets { regions, countries?, sectors, source }` | regions 1–3 (or `global` alone); countries (≤ 5) shown instead of regions when given; sectors 1–3 from `src/config/sectors.ts` |
+| `context.whyWatch { headline, body }` | **required, opinion**: why investors should pay attention → "Analysis" slide + "Our read:" |
+| `context.competitors { names, source }` | optional, only names a source gives as competitors ("<Source> names A and B as competitors.") |
+| `disclosure { relationship, text? }` | **required.** `relationship: true` when Roads2Rome, VentureFit Lens or the channel has any relationship with the company: `text` (≤ 140 chars, names who) appears on the Outro and in the caption. `false` → no text. A text describing a paid / sponsored placement fails: **paid placements are not allowed** |
+| `copy.headline` | one `[[accent]]` ("Meet {{company}}, …"); placeholders `{{company}}`, `{{totalRaised}}` (only with a stated total); no typed figures |
+| `copy.statement` (+ optional `copy.highlight`) | the problem in one line (DarkStatement headline; ≤ 90 chars) |
+| `sources[] { name, url, date, type }` | `type`: `company` (its own site, blog, release, founders' posts), `official` (another party's own announcement: investor, customer, partner, award organiser, registry), `media`. **At least one source that isn't the company's** |
+| `isUpdate` + `updateReason` | to spotlight the same company again within 12 months |
+
+Roads2Rome, VentureFit Lens and the channel may appear **only** in `disclosure.text`.
+
+**Copy guard add-on.** Besides the hype words, spotlights reject **unattributed superlatives** (`SUPERLATIVES` in `src/config/copy.ts`): "leading" (incl. market-/industry-leading), "best", "first" as a claim ("the first", "first-ever", "world's first", "first company to"), "only" as a claim ("the only", "only platform"), "unique", "fastest-growing" ("world-class" is already banned). Allowed only inside an attributed quote. Plain ordinals ("its first customer") pass. Checked on every text field and the caption.
+
+**Slides built (max 7):** DarkHero (label "Startup spotlight", headline, highlight = `hook.highlight`) → DarkStatement (headline = `copy.statement`, optional highlight, body = problem) → LightText "How it works" (`kind: "context"`; headline = solution, body = business model; facts, not analysis) → LightFacts (BigNumber = total raised to date, labelled "Raised to date", **only if a source states it; otherwise no big number**; rows Founded, HQ, Founder(s) with roles, Last round "Series A · €28M · Dec 2026" (if any), "Raised to date: Not disclosed" (no stated total), Markets, Notable customers (if any); chips = sectors) → LightText "Analysis" (whyWatch) → Outro (tagline "Startups worth knowing for founders, tech and VC", disclosure line when `relationship: true`).
+
+**Caption** (`caption.ts`; **50–120 words**, profiles get slightly more room): ¶1 facts: the hook (for funding hooks the round sentence "X raised €28M in a Series A round led by Y on 2 Dec 2026."), "Founded in <year> by <role> <name> (<background>) and …, X is based in <city>, <country>.", employees (attributed if company-only), funding ("It has raised €36M to date." / "It raised $3M in a seed round in April 2026; its total funding has not been disclosed." / "It has not disclosed any outside funding."); ¶2 problem, solution, business model, traction facts, customers, "It serves customers in …", competitors; ¶3 "Our read: <whyWatch>". Then "Disclosure: …" (when there is one, not counted), the sources line and 5–8 curated hashtags: `#StartupSpotlight`, `#Startups` → sectors → the last round's stage tag (`#SeriesA` …) → region startup tags → fill (`#TechNews`, `#Founders`, `#VentureCapital`, `#Innovation`).
+
+**Spotlight log** (`src/lib/spotlightLog.ts`): `data/spotlight-log.csv`, separate from the other logs. Columns `date, company, hook_type, regions, sectors, source_name, source_url, post_id, status, published_date` (`date` = post date; source = the hook's source; `status` = the post's `rendered` | `published`).
+
+**Duplicate rule:** the same company (ignoring case and punctuation) posted within **12 months (365 days)** of a logged spotlight → fail, unless `"isUpdate": true` with an `"updateReason"`.
+
 ### EVENT RADAR format (`src/formats/event-radar/`)
 
 Upcoming tech, startup and VC events in the next 6 weeks.
@@ -386,7 +432,8 @@ Claude Code discovers skills here. Other agents can read the same `SKILL.md` fil
 | `event-radar` | "Make the event radar for the next 6 weeks": find events (Europe / North America / Middle East) → verify name, dates, city and registration link **on the organizer's own site** (never only a listing site) → skip unverified → write data file → `events:build` + self-review → `events:post` → report produced and skipped (with reasons) plus the official links for the bio. |
 | `deal-watch` | "Make today's deal watch": scope (last 48h, tech M&A, IPOs and exits, Europe / North America / Middle East first) → search → dedupe against `data/deal-log.csv` and `data/deals/` (status changes are updates) → select up to 3 (deal size, strategic significance, notable parties) → verify (deal value, figure type and status first) → write data files → `deal:build` + self-review → `deal:post` → report produced and skipped items. Never publishes or schedules. |
 | `vc-movement` | "Make today's VC movement": scope (last 48h, fund launches and closes, new CVC arms, sovereign / institutional tech commitments; Europe / North America / Middle East first) → search → dedupe against `data/fund-log.csv` and `data/funds/` (a new size type is an update) → select up to 3 (fund size, firm significance, new focus areas) → verify (size type and target vs closed first) → write data files → `fund:build` + self-review → `fund:post` → report produced and skipped items with reasons. Never publishes or schedules. |
-| `verify-sources` | Shared by all formats (incl. deal, fund, event and FX rules). Source tiers (1 official, 2 reputable media, 3 not enough), confirmed vs reported vs skip, field-by-field checks (amount and currency never converted, announcement date not article date, only confirmed investors), conflicts, verification notes. |
+| `startup-spotlight` | "Make a startup spotlight": pick companies with a real hook from the last 30 days (often a recent funding alert), preferring a new category, strong confirmed traction or notable founders / investors → avoid repeats (`data/spotlight-log.csv`, 12 months) → research → verify (founder names and roles, founding year and total raised first) → attribute company claims → check disclosure (paid placements: skip) → write the data file → `spotlight:build` + self-review → `spotlight:post` → report produced and skipped candidates with reasons. Never publishes or schedules. |
+| `verify-sources` | Shared by all formats (incl. deal, fund, startup profile, event and FX rules). Source tiers (1 official, 2 reputable media, 3 not enough), confirmed vs reported vs skip, field-by-field checks (amount and currency never converted, announcement date not article date, only confirmed investors), conflicts, verification notes. |
 
 `CLAUDE.md` at the repo root imports this file, so Claude Code always loads it.
 
@@ -414,7 +461,9 @@ npm run deal:build -- data/deals/<file>.json       # deal watch: validate + buil
 npm run deal:post -- data/deals/<file>.json        # deal watch: build + render + deal log
 npm run fund:build -- data/funds/<file>.json       # vc movement: validate + build content JSON + caption (no render)
 npm run fund:post -- data/funds/<file>.json        # vc movement: build + render + fund log
-npm run log:published -- <post-id>                 # mark a funding alert, deal or fund post as published (after posting on Instagram)
+npm run spotlight:build -- data/spotlights/<file>.json  # startup spotlight: validate + build content JSON + caption (no render)
+npm run spotlight:post -- data/spotlights/<file>.json   # startup spotlight: build + render + spotlight log
+npm run log:published -- <post-id>                 # mark a funding alert, deal, fund or spotlight post as published (after posting on Instagram)
 npm run week:build -- <monday>                     # week in vc: build from the funding + fund logs (no render); --sample for the fixture
 npm run week:post -- <monday>                      # week in vc: build + render
 npm run events:build -- data/events/<file>.json    # event radar: validate + build (no render)

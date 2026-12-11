@@ -1,6 +1,7 @@
 /**
- * Last slide: dark background, logo, channel line, follow handle, source names.
- * Editorial only: no sales message for Roads2Rome or VentureFit Lens.
+ * Last slide: dark background, logo, channel line, follow handle, optional
+ * disclosure line, source names. Editorial only: no sales message for Roads2Rome
+ * or VentureFit Lens (they appear only in a disclosure).
  */
 
 import React from "react";
@@ -32,6 +33,12 @@ export const Outro: React.FC<{ props: OutroProps; ctx: SlideContext }> = ({ prop
           </>
         ) : null}
         <div style={{ flex: 1.2 }} />
+        {props.disclosure ? (
+          <>
+            <SourceLine prefix="Disclosure: " text={props.disclosure} delay={16} static={ctx.isStatic} />
+            <div style={{ height: spacing.sm }} />
+          </>
+        ) : null}
         <SourceLine prefix="Sources: " text={names} delay={18} static={ctx.isStatic} />
       </SafeArea>
     </AbsoluteFill>

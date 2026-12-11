@@ -22,7 +22,8 @@ import { formatDate } from "../../lib/dates";
 import { pickHashtags } from "../../lib/hashtags";
 import { formatMoney } from "../../lib/money";
 import { ensurePeriod, listJoin, listWithOthers } from "../../lib/text";
-import type { FundData, FundRegion } from "./schema";
+import { regionLabel, regionPhrase, sectorWord } from "../../lib/wording";
+import type { FundData } from "./schema";
 
 /** "Alder Peak Ventures Fund III"; the fund name alone when it already contains the firm name. */
 export const fundTitle = (d: Pick<FundData, "firm" | "fund">) =>
@@ -55,12 +56,8 @@ export const sizeSentence = (d: FundData): string => {
   }
 };
 
-/** "AI and climate tech": canonical labels, lowercased unless they are acronyms or brand-cased (SaaS). */
-const sectorWord = (label: string) => (/^\p{Lu}\p{Ll}*(\s|$|-)/u.test(label) ? label[0].toLowerCase() + label.slice(1) : label);
 
-export const regionLabel = (r: FundRegion) => (r === GLOBAL_REGION ? "Global" : (REGIONS[r].label ?? "Other regions"));
-/** In running text: "the Middle East". */
-const regionPhrase = (r: FundRegion) => (r === "middle-east" ? "the Middle East" : r === "other" ? "other regions" : regionLabel(r));
+export { regionLabel };
 
 /** "The fund will back seed and early-stage companies in AI and climate tech across Europe, with tickets of €1M–€5M." */
 export const focusSentence = (d: FundData): string => {

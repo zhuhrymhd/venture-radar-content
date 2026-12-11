@@ -29,3 +29,20 @@ export const BANNED_WORDS: { word: string; pattern: RegExp }[] = [
   { word: "visionary", pattern: /\bvisionar(y|ies)\b/i },
   { word: "trailblazing", pattern: /\btrail[\s-]?blaz(ing|er|ers)\b/i },
 ];
+
+/**
+ * STARTUP SPOTLIGHT add-on: unattributed superlatives. A profile must not read
+ * like the company's own marketing, so these are allowed only inside an
+ * attributed quote, like the hype words above. "first" and "only" are flagged
+ * as claims ("the first", "first-ever", "world's first", "the only", "only
+ * platform"), not as plain ordinals ("its first customer", "only 12 people").
+ * "world-class" is already in BANNED_WORDS.
+ */
+export const SUPERLATIVES: { word: string; pattern: RegExp }[] = [
+  { word: "leading", pattern: /\b(?:market|industry|world|category)?[\s-]?leading\b/i },
+  { word: "best", pattern: /\bbest\b/i },
+  { word: "first", pattern: /\b(?:the|world['’]s|europe['’]s|america['’]s|region['’]s|industry['’]s|country['’]s)\s+first\b|\bfirst[\s-]ever\b|\bfirst\s+(?:company|startup|platform|provider|player|to)\b/i },
+  { word: "only", pattern: /\b(?:the|world['’]s|europe['’]s)\s+only\b|\bonly\s+(?:company|startup|platform|provider|player|solution|one)\b/i },
+  { word: "unique", pattern: /\bunique(ly)?\b/i },
+  { word: "fastest-growing", pattern: /\bfastest[\s-]growing\b/i },
+];

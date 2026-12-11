@@ -1,0 +1,105 @@
+{
+  "id": "sample-startup-spotlight-sabkha-labs",
+  "date": "2026-12-05",
+  "format": "startup-spotlight",
+  "caption": "Meet Sabkha Labs, finding leaks before they surface\n\nAl Waha Utilities said it will deploy Sabkha Labs' leak detection across its Abu Dhabi network. Founded in 2023 by CEO Mariam Al Nuaimi and CTO Karim Haddad, Sabkha Labs is based in Abu Dhabi, the United Arab Emirates. It raised $3M in a seed round in April 2026; its total funding has not been disclosed.\n\nGulf networks lose much of their costly desalinated water to leaks, Gulf Infrastructure Weekly reports. Sabkha Labs' acoustic sensors find pipe leaks early, the company says. Utilities pay per kilometre of pipe monitored, the company says. It serves customers in the United Arab Emirates and Oman.\n\nOur read: A network-wide rollout tests the product at scale, and utility contracts tend to run for years.\n\nDisclosure: Roads2Rome advised Sabkha Labs on its 2026 seed round.\n\nSources: Sabkha Labs website; Al Waha Utilities announcement; Gulf Infrastructure Weekly\n\n#StartupSpotlight #Startups #ClimateTech #Hardware #SeedFunding #MENAStartups #Sustainability #MiddleEast\n",
+  "sources": [
+    {
+      "name": "Sabkha Labs website",
+      "url": "https://example.com/sabkha-labs/about",
+      "date": "2026-12-05"
+    },
+    {
+      "name": "Al Waha Utilities announcement",
+      "url": "https://example.com/al-waha/sabkha",
+      "date": "2026-12-05"
+    },
+    {
+      "name": "Gulf Infrastructure Weekly",
+      "url": "https://example.com/giw/water-loss",
+      "date": "2026-11-28"
+    }
+  ],
+  "slides": [
+    {
+      "template": "DarkHero",
+      "props": {
+        "label": "Startup spotlight",
+        "headline": "Meet Sabkha Labs, finding [[leaks before they surface]]",
+        "highlight": "First utility-wide rollout"
+      }
+    },
+    {
+      "template": "DarkStatement",
+      "props": {
+        "headline": "Desalinated water is costly, and [[leaks waste it]]",
+        "highlight": "Every leak is lost money",
+        "body": "Gulf networks lose much of their costly desalinated water to leaks, Gulf Infrastructure Weekly reports."
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "How it works",
+        "kind": "context",
+        "headline": "Sabkha Labs' acoustic sensors find pipe leaks early, the company says.",
+        "body": "Utilities pay per kilometre of pipe monitored, the company says.",
+        "source": "Sabkha Labs website, 5 Dec 2026"
+      }
+    },
+    {
+      "template": "LightFacts",
+      "props": {
+        "label": "Startup spotlight",
+        "chips": [
+          "Climate tech",
+          "Hardware"
+        ],
+        "facts": [
+          {
+            "label": "Founded",
+            "value": "2023"
+          },
+          {
+            "label": "HQ",
+            "value": "Abu Dhabi, United Arab Emirates"
+          },
+          {
+            "label": "Founders",
+            "value": "Mariam Al Nuaimi (CEO), Karim Haddad (CTO)"
+          },
+          {
+            "label": "Last round",
+            "value": "Seed · $3M · Apr 2026"
+          },
+          {
+            "label": "Raised to date",
+            "value": "Not disclosed"
+          },
+          {
+            "label": "Markets",
+            "value": "United Arab Emirates, Oman"
+          }
+        ],
+        "source": "Sabkha Labs website, 5 Dec 2026"
+      }
+    },
+    {
+      "template": "LightText",
+      "props": {
+        "label": "Analysis",
+        "kind": "analysis",
+        "headline": "Water loss is becoming a [[procurement priority]] in the Gulf",
+        "body": "A network-wide rollout tests the product at scale, and utility contracts tend to run for years.",
+        "source": "Tech & Venture Radar analysis; Sabkha Labs website"
+      }
+    },
+    {
+      "template": "Outro",
+      "props": {
+        "tagline": "Startups worth knowing for founders, tech and VC",
+        "disclosure": "Roads2Rome advised Sabkha Labs on its 2026 seed round."
+      }
+    }
+  ]
+}

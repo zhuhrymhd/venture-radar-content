@@ -1,6 +1,6 @@
 /**
  * Generic post log (CSV): one row per rendered post, with status rendered →
- * published. Shared by the funding log and the deal log. Node only.
+ * published. Shared by the funding, deal, fund and spotlight logs. Node only.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -114,15 +114,17 @@ export const createCsvLog = <C extends string>(
 /**
  * Shared duplicate rule: rows (rendered or published) that `same` matches,
  * announced within `windowDays` of the candidate. A re-render of the same post
- * id doesn't count.
+ * id doesn't count. `dateOf` picks the row date to compare (default
+ * announced_date; the spotlight log compares post dates).
  */
-export const findLogDuplicates = <R extends { post_id: string; announced_date: string }>(
+export const findLogDuplicates = <R extends { post_id: string }>(
   rows: readonly R[],
   c: { postId: string; announcedDate: string },
   windowDays: number,
   same: (row: R) => boolean,
+  dateOf: (row: R) => string = (r) => (r as R & { announced_date: string }).announced_date,
 ): R[] =>
-  rows.filter((r) => r.post_id !== c.postId && same(r) && daysBetween(r.announced_date, c.announcedDate) <= windowDays);
+  rows.filter((r) => r.post_id !== c.postId && same(r) && daysBetween(dateOf(r), c.announcedDate) <= windowDays);
 
 /** Throws `error()` when there are matches, unless the candidate is an update with a reason. Returns the matches. */
 export const assertNotDuplicate = <R>(matches: R[], c: { isUpdate?: boolean; updateReason?: string }, error: () => Error): R[] => {

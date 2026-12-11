@@ -12,6 +12,8 @@
 
 import { BANNED_WORDS } from "../config/copy";
 
+export type GuardedWord = { word: string; pattern: RegExp };
+
 export type CopyViolation = {
   field: string;
   word: string;
@@ -61,13 +63,16 @@ const quoteSpans = (text: string): Span[] => {
 const excerptAt = (text: string, index: number, length: number) =>
   text.slice(Math.max(0, index - 25), index + length + 25).replace(/\s+/g, " ");
 
-/** Returns every banned-word violation across the given fields (undefined fields are skipped). */
-export const checkCopy = (fields: Record<string, string | undefined>): CopyViolation[] => {
+/**
+ * Returns every banned-word violation across the given fields (undefined fields
+ * are skipped). `words` defaults to BANNED_WORDS; STARTUP SPOTLIGHT adds SUPERLATIVES.
+ */
+export const checkCopy = (fields: Record<string, string | undefined>, words: readonly GuardedWord[] = BANNED_WORDS): CopyViolation[] => {
   const out: CopyViolation[] = [];
   for (const [field, text] of Object.entries(fields)) {
     if (!text) continue;
     const spans = quoteSpans(text);
-    for (const { word, pattern } of BANNED_WORDS) {
+    for (const { word, pattern } of words) {
       const global = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
       for (const m of text.matchAll(global)) {
         const at = m.index!;
@@ -87,7 +92,7 @@ export const checkCopy = (fields: Record<string, string | undefined>): CopyViola
 };
 
 /** Throws CopyGuardError listing every violation. */
-export const assertCleanCopy = (fields: Record<string, string | undefined>, where: string): void => {
-  const v = checkCopy(fields);
+export const assertCleanCopy = (fields: Record<string, string | undefined>, where: string, words?: readonly GuardedWord[]): void => {
+  const v = checkCopy(fields, words);
   if (v.length) throw new CopyGuardError(where, v);
 };

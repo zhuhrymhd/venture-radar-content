@@ -1,4 +1,4 @@
-/** Funding / deal details on white: label + chips at the top; big number (or "Undisclosed"), fact rows and optional body centred vertically; source pinned at the bottom. */
+/** Funding / deal / fund / company details on white: label + chips at the top; optional big number (or "Undisclosed"), fact rows and optional body centred vertically; source pinned at the bottom. */
 
 import React from "react";
 import { AbsoluteFill } from "remotion";
@@ -29,8 +29,12 @@ export const LightFacts: React.FC<{ props: LightFactsProps; ctx: SlideContext }>
         the safe area and SafeArea fails the render.
       */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", paddingBottom: spacing.md }}>
-        <BigNumber money={props.money} text={props.figureText} label={props.moneyLabel} countUp theme="light" delay={4} static={ctx.isStatic} />
-        <div style={{ height: spacing.lg }} />
+        {props.money || props.figureText ? (
+          <>
+            <BigNumber money={props.money} text={props.figureText} label={props.moneyLabel} countUp theme="light" delay={4} static={ctx.isStatic} />
+            <div style={{ height: spacing.lg }} />
+          </>
+        ) : null}
         <FactRows rows={props.facts} theme="light" delay={6} static={ctx.isStatic} />
         {props.body ? (
           <>

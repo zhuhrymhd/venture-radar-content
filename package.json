@@ -18,6 +18,8 @@
     "deal:post": "tsx scripts/deal.mts post",
     "fund:build": "tsx scripts/fund.mts build",
     "fund:post": "tsx scripts/fund.mts post",
+    "spotlight:build": "tsx scripts/spotlight.mts build",
+    "spotlight:post": "tsx scripts/spotlight.mts post",
     "log:published": "tsx scripts/log.mts published",
     "week:build": "tsx scripts/week.mts build",
     "week:post": "tsx scripts/week.mts post",

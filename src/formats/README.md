@@ -24,6 +24,13 @@ Editorial formats. A format turns one structured data file into a carousel post 
   - `log.ts`: fund log row (also read by week-in-vc for "New funds this week")
   - CLI: `scripts/fund.mts` (`npm run fund:build` / `fund:post`)
 
-Shared pieces live outside the formats, in `src/lib/`: `text.ts`, `caption.ts` (caption assembly + 50–100 word rule), `hashtags.ts` (curated picker), `dataFile.ts` (field helpers, source schema, file names, slugs, shared rules, `validateStoryFile`), `story.ts` (post id, copy guards, chips, Analysis slide, post assembly), `sourceLine.ts`, `csvLog.ts` (CSV post log, duplicate window), `fundingLog.ts` / `dealLog.ts` / `fundLog.ts` (logs + duplicate checks), `copyGuard.ts` (banned words), `placeholders.ts`; vocabularies in `src/config/`.
+- **startup-spotlight/** (STARTUP SPOTLIGHT): `data/spotlights/*.json` → `content/<post-id>.json` + `caption.txt`.
+  - `schema.ts`: data schema, hook (≤ 30 days), attribution of company-only claims, independent source, disclosure (`validateSpotlightData`)
+  - `build.ts`: slide sequence (max 7), fact rows, optional BigNumber, superlatives copy guard (`buildSpotlight`)
+  - `caption.ts`: profile caption (50–120 words), hashtags
+  - `log.ts`: spotlight log row, funding-alert link check
+  - CLI: `scripts/spotlight.mts` (`npm run spotlight:build` / `spotlight:post`)
+
+Shared pieces live outside the formats, in `src/lib/`: `text.ts`, `wording.ts` (region / country / sector wording), `caption.ts` (caption assembly + word range, default 50–100), `hashtags.ts` (curated picker), `dataFile.ts` (field helpers, source schema, file names, slugs, shared rules, `validateStoryFile`), `story.ts` (post id, copy guards, chips, Analysis slide, post assembly), `sourceLine.ts`, `csvLog.ts` (CSV post log, duplicate window), `fundingLog.ts` / `dealLog.ts` / `fundLog.ts` / `spotlightLog.ts` (logs + duplicate checks), `copyGuard.ts` (banned words, extra word lists), `placeholders.ts`; vocabularies in `src/config/`.
 
 Note: "format" here means editorial format. Canvas sizes (carousel, reel) live in `tokens.canvas`.

@@ -32,6 +32,11 @@ export const REGIONS = {
 export type Region = keyof typeof REGIONS;
 export const REGION_IDS = Object.keys(REGIONS) as [Region, ...Region[]];
 
+/** "global" (funds, spotlight markets): stands alone, never with other regions. No hashtags. */
+export const GLOBAL_REGION = "global" as const;
+export const REGION_OR_GLOBAL_IDS = [...REGION_IDS, GLOBAL_REGION] as const;
+export type RegionOrGlobal = (typeof REGION_OR_GLOBAL_IDS)[number];
+
 /** Hashtag selection for funding alerts. */
 export const FUNDING_HASHTAGS = {
   /** Always first. */
