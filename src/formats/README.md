@@ -26,7 +26,7 @@ Editorial formats. A format turns one structured data file into a carousel post 
 
 - **startup-spotlight/** (STARTUP SPOTLIGHT): `data/spotlights/*.json` → `content/<post-id>.json` + `caption.txt`.
   - `schema.ts`: data schema, hook (≤ 30 days), attribution of company-only claims, independent source, disclosure (`validateSpotlightData`)
-  - `build.ts`: slide sequence (max 7), fact rows, optional BigNumber, superlatives copy guard (`buildSpotlight`)
+  - `build.ts`: slide sequence (max 7), fact rows, optional BigNumber, Founders slide (only with sourced backgrounds), superlatives copy guard (`buildSpotlight`)
   - `caption.ts`: profile caption (50–120 words), hashtags
   - `log.ts`: spotlight log row, funding-alert link check
   - CLI: `scripts/spotlight.mts` (`npm run spotlight:build` / `spotlight:post`)

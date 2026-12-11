@@ -22,7 +22,11 @@
         "role": "CTO"
       }
     ],
-    "profileSource": 0
+    "profileSource": 0,
+    "employees": {
+      "count": 45,
+      "source": 0
+    }
   },
   "hook": {
     "type": "funding",

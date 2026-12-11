@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { SPOTLIGHT_CAPTION_WORDS } from "../src/config/spotlight";
-import { buildSpotlight } from "../src/formats/startup-spotlight/build";
+import { buildSpotlight, factRows } from "../src/formats/startup-spotlight/build";
 import { businessParagraph } from "../src/formats/startup-spotlight/caption";
 import { checkFundingAlertLink, spotlightLogRowFor } from "../src/formats/startup-spotlight/log";
 import { validateSpotlightData } from "../src/formats/startup-spotlight/schema";
@@ -46,10 +46,15 @@ const build = (k: Kind, mutate?: (d: Data) => void) => buildSpotlight(validate(k
 const slide = (b: ReturnType<typeof buildSpotlight>, template: string) => b.post.slides.find((s) => s.template === template)!.props as Data;
 const rows = (b: ReturnType<typeof buildSpotlight>) => slide(b, "LightFacts").facts.map((r: Data) => `${r.label}: ${r.value}`);
 
-test("samples build: 6 slides, label, hook highlight, How it works, Analysis", () => {
+test("samples build: label, hook highlight, How it works, Founders (only with backgrounds), Analysis, max 7 slides", () => {
   const b = build("total");
   assert.deepEqual(
     b.post.slides.map((s) => s.template),
+    ["DarkHero", "DarkStatement", "LightText", "LightFacts", "LightFacts", "LightText", "Outro"],
+  );
+  assert.equal((b.post.slides[4].props as Data).label, "Founders");
+  assert.deepEqual(
+    build("noTotal").post.slides.map((s) => s.template),
     ["DarkHero", "DarkStatement", "LightText", "LightFacts", "LightText", "Outro"],
   );
   assert.ok(b.post.slides.length <= 7);
@@ -60,7 +65,7 @@ test("samples build: 6 slides, label, hook highlight, How it works, Analysis", (
   const how = b.post.slides[2].props as Data;
   assert.equal(how.label, "How it works");
   assert.equal(how.kind, "context");
-  assert.equal((b.post.slides[4].props as Data).label, "Analysis");
+  assert.equal((b.post.slides[5].props as Data).label, "Analysis");
   assert.equal(b.postId, "sample-startup-spotlight-lumora-health");
 });
 
@@ -142,10 +147,10 @@ test("LightFacts with and without a BigNumber", () => {
   const withTotal = slide(build("total"), "LightFacts");
   assert.deepEqual(withTotal.money, { amount: 36000000, currency: "EUR" });
   assert.equal(withTotal.moneyLabel, "Raised to date");
+  // With a Founders slide the founders and team size move there.
   assert.deepEqual(rows(build("total")), [
     "Founded: 2022",
     "HQ: Utrecht, Netherlands",
-    "Founders: Eva Janssen (CEO), Tomas Brandt (CTO)",
     "Last round: Series A · €28M · Dec 2026",
     "Markets: Netherlands, Germany, Belgium",
   ]);
@@ -160,6 +165,7 @@ test("LightFacts with and without a BigNumber", () => {
     "Last round: Seed · $3M · Apr 2026",
     "Raised to date: Not disclosed",
     "Markets: United Arab Emirates, Oman",
+    "Team: 22 employees, per the company",
   ]);
   // No funding at all: no round row, "Not disclosed", and the caption says so.
   const none = build("noTotal", (d) => delete d.funding);
@@ -173,6 +179,30 @@ test("LightFacts with and without a BigNumber", () => {
   assert.ok(!lightFactsSchema.safeParse({ ...base, money: { amount: 1, currency: "EUR" }, figureText: "Undisclosed" }).success);
   // Total must include the last round.
   assert.throws(() => validate("total", (d) => (d.funding.totalRaised.amount = 20000000)), /must include it/);
+});
+
+test("Founders slide: only when a background is sourced; team size there, else on the facts slide", () => {
+  const founders = (b: ReturnType<typeof buildSpotlight>) =>
+    b.post.slides.filter((s) => s.template === "LightFacts").map((s) => s.props as Data).find((p) => /^Founder/.test(p.label));
+  const f = founders(build("total"));
+  assert.deepEqual(f.facts.map((r: Data) => `${r.label}: ${r.value}`), ["CEO: Eva Janssen, a former radiologist", "CTO: Tomas Brandt", "Team: 45 employees, per the company"]);
+  assert.equal(f.money, undefined);
+  assert.match(f.source, /Lumora Health press release/);
+  assert.equal(founders(build("noTotal")), undefined);
+  // Backgrounds only with a valid source; long roles move into the value; one founder still gets 2 rows.
+  assert.throws(() => validate("total", (d) => (d.company.founders[0].background.source = 9)), /out of range/);
+  const solo = founders(
+    build("total", (d) => {
+      d.company.founders = [{ name: "Eva Janssen", role: "Co-founder and chief executive", background: { text: "a former radiologist", source: 0 } }];
+      delete d.company.employees;
+    }),
+  );
+  assert.equal(solo.label, "Founder");
+  assert.deepEqual(solo.facts.map((r: Data) => `${r.label}: ${r.value}`), ["Co-founder: Eva Janssen (Co-founder and chief executive), a former radiologist", "Founded: 2022"]);
+  // Without a Founders slide, a full facts slide can't take the team row too.
+  assert.throws(() => factRows(validate("noTotal", (d) => (d.traction = { customers: { names: ["Al Waha Utilities"], source: 1 } }))), /would have 8 rows \(max 7\)/);
+  // Max 7 slides with every optional slide.
+  assert.ok(build("total").post.slides.length <= 7);
 });
 
 test("caption: 50–120 words, facts first, attributed claims, Our read last", () => {
@@ -192,7 +222,9 @@ test("caption: 50–120 words, facts first, attributed claims, Our read last", (
     /has 1\d\d words; it must be 50–120/,
   );
   assert.match(build("total").caption.text, /Lumora's software flags urgent X-rays to read first, the company says\./);
-  assert.match(build("total").caption.text, /Founded in 2022 by CEO Eva Janssen \(a former radiologist\) and CTO Tomas Brandt, Lumora Health is based in Utrecht, the Netherlands\./);
+  // Founders by name and role only: backgrounds and team size are on the slides.
+  assert.match(build("total").caption.text, /Founded in 2022 by CEO Eva Janssen and CTO Tomas Brandt, Lumora Health is based in Utrecht, the Netherlands\./);
+  for (const k of Object.keys(FILES) as Kind[]) assert.ok(!/radiologist\)|employees/.test(build(k).caption.mainText), k);
 });
 
 test("funding-alert link must match the funding log", () => {

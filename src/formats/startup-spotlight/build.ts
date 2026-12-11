@@ -5,9 +5,12 @@
  *   DarkStatement the problem: headline = copy.statement, optional highlight, body = problem
  *   LightText     "How it works": headline = solution, body = business model (facts)
  *   LightFacts    BigNumber = total raised to date (only if a source states it; otherwise
- *                 no big number); rows: Founded, HQ, Founders, Last round (if any),
+ *                 no big number and the rows start under the label); rows: Founded, HQ,
+ *                 Founders (unless there is a Founders slide), Last round (if any),
  *                 Raised to date "Not disclosed" (no total), Markets, Notable customers
- *                 (if any); chips = sectors
+ *                 (if any), Team (employees, if no Founders slide); chips = sectors
+ *   LightFacts    "Founders", only when a founder background is sourced: one row per
+ *                 founder (role · name, background) + Team (employees, if stated)
  *   LightText     "Analysis": whyWatch (opinion)
  *   Outro         tagline + disclosure line when disclosure.relationship
  *
@@ -41,22 +44,56 @@ export const postIdFor = (d: SpotlightInput) => storyPostId(FORMAT_ID, d.file);
 const sourcesAt = (d: SpotlightData, idx: (number | undefined)[]) =>
   [...new Set(idx.filter((i): i is number => i !== undefined))].map((i) => d.sources[i]);
 
+type Row = { label: string; value: string };
+
+/** The Founders slide exists only when at least one founder background is sourced. */
+export const hasFoundersSlide = (d: Pick<SpotlightData, "company">) => d.company.founders.some((f) => f.background);
+
+/** "45 employees", "45 employees, per the company" (company-only source). */
+const teamRow = (d: SpotlightData): Row | null =>
+  d.company.employees
+    ? { label: "Team", value: `${d.company.employees.count} employees${d.sources[d.company.employees.source]?.type === "company" ? ", per the company" : ""}` }
+    : null;
+
+/** Fits the fact-row label column (one line, uppercase); longer roles move into the value. */
+const ROLE_LABEL_MAX = 14;
+
+/** Founders slide rows: "CEO | Eva Janssen, a former radiologist", then Team; at least 2 rows (Founded as filler). */
+export const founderRows = (d: SpotlightData): Row[] => {
+  const rows: Row[] = d.company.founders.map((f) => {
+    const short = f.role.length <= ROLE_LABEL_MAX;
+    const who = short ? f.name : `${f.name} (${f.role})`;
+    return { label: short ? f.role : "Co-founder", value: f.background ? `${who}, ${f.background.text}` : who };
+  });
+  const team = teamRow(d);
+  if (team) rows.push(team);
+  if (rows.length < 2) rows.push({ label: "Founded", value: String(d.company.foundedYear) });
+  return rows;
+};
+
 /** Fact rows (4–7). */
-export const factRows = (d: SpotlightData): { label: string; value: string }[] => {
+export const factRows = (d: SpotlightData): Row[] => {
   const c = d.company;
   const r = d.funding?.lastRound;
   const founders = c.founders.length > 3 ? nameList(c.founders.map((f) => f.name)) : c.founders.map((f) => `${f.name} (${f.role})`).join(", ");
-  return [
+  const withFoundersSlide = hasFoundersSlide(d);
+  const team = withFoundersSlide ? null : teamRow(d);
+  const rows: Row[] = [
     { label: "Founded", value: String(c.foundedYear) },
     { label: "HQ", value: `${c.hq.city}, ${c.hq.country}` },
-    { label: c.founders.length > 1 ? "Founders" : "Founder", value: founders },
+    ...(withFoundersSlide ? [] : [{ label: c.founders.length > 1 ? "Founders" : "Founder", value: founders }]),
     ...(r
       ? [{ label: "Last round", value: [STAGES[r.stage].label, r.amount === "undisclosed" ? "Undisclosed" : formatMoney(r.amount), monthYear(r.date)].join(" · ") }]
       : []),
     ...(d.funding?.totalRaised ? [] : [{ label: MONEY_LABEL, value: "Not disclosed" }]),
     { label: "Markets", value: d.markets.countries ? nameList(d.markets.countries) : d.markets.regions.map(regionLabel).join(", ") },
     ...(d.traction?.customers ? [{ label: "Notable customers", value: nameList(d.traction.customers.names) }] : []),
+    ...(team ? [team] : []),
   ];
+  if (rows.length > 7) {
+    throw new Error(`The facts slide would have ${rows.length} rows (max 7): leave out company.employees or traction.customers, or add a sourced founder background (team size then moves to the Founders slide).`);
+  }
+  return rows;
 };
 
 /** Copy guard over everything we write: hype words and unattributed superlatives. */
@@ -124,6 +161,20 @@ export const buildSpotlight = (d: SpotlightInput): BuiltSpotlight => {
         ),
       },
     },
+    ...(hasFoundersSlide(d)
+      ? [
+          {
+            template: "LightFacts" as const,
+            props: {
+              label: d.company.founders.length > 1 ? "Founders" : "Founder",
+              facts: founderRows(d),
+              source: sourceLine(
+                sourcesAt(d, [d.company.profileSource, ...d.company.founders.map((f) => f.background?.source), d.company.employees?.source]),
+              ),
+            },
+          },
+        ]
+      : []),
     analysisSlide(d.context.whyWatch, d.sources),
     {
       template: "Outro",

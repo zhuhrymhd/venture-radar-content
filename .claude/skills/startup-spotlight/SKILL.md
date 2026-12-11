@@ -47,7 +47,9 @@ Copy rules (all in AGENTS.md):
 - `hook.highlight`: the hook in a few words ("Series A, December 2026"); no typed amounts. `hook.text`: one factual sentence, except for funding hooks (the round sentence is built from `funding.lastRound`).
 - `problem`, `solution` (≤ 75 characters, a full sentence), `businessModel`: short, factual, each with its source; attributed when the source is the company.
 - `context.whyWatch`: **opinion**, clearly ours: why investors should pay attention. It becomes the "Analysis" slide and "Our read:".
+- Founder `background` and `employees` go on the slides, not in the caption: a sourced background adds the "Founders" slide (role, name, background, team size); the caption names founders by name and role only.
 - Leave optional fields out rather than guessing (`employees`, `traction`, `competitors`, founder `background`).
+- The caption stays within 120 words: it doesn't need every fact, because the slides carry the detail. If it's too long, shorten the texts or drop traction facts / competitors from the caption's data, not the facts from the slides.
 
 ### 6. Build and self-review
 

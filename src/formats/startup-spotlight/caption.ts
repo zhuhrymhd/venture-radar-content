@@ -5,7 +5,7 @@
  * the attribution; generated sentences add it for company-only sources), then
  * "Our read:" for the analysis, then the disclosure line when there is one.
  *
- *   ¶1 hook (the round, or hook.text) · founded / founders / HQ · employees · funding
+ *   ¶1 hook (the round, or hook.text) · founded / founders (names and roles only) / HQ · funding
  *      (markets, HQ, founders and funding are profile facts and need no attribution)
  *   ¶2 problem · solution · business model · traction · customers · markets · competitors
  *   ¶3 Our read: whyWatch.body
@@ -34,9 +34,8 @@ const isCompany = (d: SpotlightData, i: number) => d.sources[i]?.type === "compa
 export const totalRaisedText = (d: Pick<SpotlightData, "funding">) =>
   d.funding?.totalRaised ? formatMoney({ amount: d.funding.totalRaised.amount, currency: d.funding.totalRaised.currency }) : null;
 
-/** "CEO Ana Lopez (a former radiologist at Erasmus MC) and CTO Ben Ko". */
-export const foundersText = (d: SpotlightData) =>
-  listJoin(d.company.founders.map((f) => `${f.role} ${f.name}${f.background ? ` (${f.background.text})` : ""}`));
+/** "CEO Ana Lopez and CTO Ben Ko": names and roles only (backgrounds and team size are on the Founders slide). */
+export const foundersText = (d: SpotlightData) => listJoin(d.company.founders.map((f) => `${f.role} ${f.name}`));
 
 /** The funding round as the hook: "Lumora Health raised €28M in a Series A round led by Brightwater Ventures on 2 Dec 2026." */
 export const roundSentence = (d: SpotlightData): string => {
@@ -72,12 +71,7 @@ export const companyParagraph = (d: SpotlightData): string => {
   const c = d.company;
   const hook = d.hook.type === "funding" ? roundSentence(d) : ensurePeriod(d.hook.text!);
   const profile = `Founded in ${c.foundedYear} by ${foundersText(d)}, ${c.name} is based in ${c.hq.city}, ${countryPhrase(c.hq.country)}.`;
-  const employees = c.employees
-    ? isCompany(d, c.employees.source)
-      ? `The company says it has ${c.employees.count} employees.`
-      : `It has ${c.employees.count} employees.`
-    : null;
-  return [hook, profile, employees, fundingSentence(d)].filter(Boolean).join(" ");
+  return [hook, profile, fundingSentence(d)].join(" ");
 };
 
 export const businessParagraph = (d: SpotlightData): string => {
@@ -134,7 +128,7 @@ export const buildSpotlightCaption = (d: SpotlightData, headline: string): Capti
     disclosure: d.disclosure.relationship ? d.disclosure.text : undefined,
     fix: {
       short: "Add sourced traction facts, customers or a fuller whyWatch.",
-      long: "Shorten problem / solution / businessModel / whyWatch, or drop traction facts, founder backgrounds or competitors.",
+      long: "Shorten problem / solution / businessModel / whyWatch, or drop traction facts or competitors (the slides carry the detail).",
     },
   });
 

@@ -52,7 +52,7 @@ export const spotlightSourceSchema = z.strictObject({
 });
 export type SpotlightSource = z.infer<typeof spotlightSourceSchema>;
 
-/** A short lowercase phrase that fits in brackets after a founder's name: "a former radiologist at Erasmus MC". */
+/** A short phrase after a founder's name on the Founders slide: "a former radiologist at Erasmus MC". */
 const backgroundPhrase = text
   .refine((s) => wordCount(s) <= 12, "background is a short phrase: max 12 words.")
   .refine((s) => !/[.!?]$/.test(s), "background is a phrase, not a sentence: no final punctuation.");

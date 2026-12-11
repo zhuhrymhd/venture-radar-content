@@ -18,7 +18,11 @@
         "role": "CTO"
       }
     ],
-    "profileSource": 0
+    "profileSource": 0,
+    "employees": {
+      "count": 22,
+      "source": 0
+    }
   },
   "hook": {
     "type": "customer",

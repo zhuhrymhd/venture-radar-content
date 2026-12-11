@@ -28,7 +28,16 @@ export const LightFacts: React.FC<{ props: LightFactsProps; ctx: SlideContext }>
         content (no min-height: 0), so overflow still pushes the source line past
         the safe area and SafeArea fails the render.
       */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", paddingBottom: spacing.md }}>
+      {/* Without a big number (spotlight profiles) the rows start right under the label / chips. */}
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: props.money || props.figureText ? "center" : "flex-start",
+          paddingBottom: spacing.md,
+        }}
+      >
         {props.money || props.figureText ? (
           <>
             <BigNumber money={props.money} text={props.figureText} label={props.moneyLabel} countUp theme="light" delay={4} static={ctx.isStatic} />
